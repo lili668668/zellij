@@ -1176,6 +1176,8 @@ pub struct ModeUpdatePayload {
     pub remote_client: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, repeated, tag = "24")]
     pub hidden_bars: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
+    #[prost(bool, optional, tag = "25")]
+    pub prefix_pending: ::core::option::Option<bool>,
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InputModeKeybinds {

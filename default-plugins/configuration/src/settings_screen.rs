@@ -511,7 +511,15 @@ impl SettingsScreen {
             .snapshot
             .keybindings
             .iter()
-            .map(|entry| format!("{} {}", entry.key, entry.actions.join(" ")))
+            .map(|entry| {
+                format!(
+                    "{} {} {} {}",
+                    entry.key,
+                    entry.key.pressed_label(" "),
+                    entry.key.pressed_label(", "),
+                    entry.actions.join(" ")
+                )
+            })
             .collect();
         let mousebindings = self
             .snapshot
@@ -1259,7 +1267,7 @@ impl SettingsScreen {
             close_self();
         } else {
             self.notice = Some(format!(
-                "{} unsaved change{} stay applied to this session. Ctrl+a in settings saves them.",
+                "{} unsaved change{} stay applied to this session. Ctrl a + a in settings saves them.",
                 unsaved,
                 if unsaved == 1 { "" } else { "s" }
             ));
@@ -2705,9 +2713,9 @@ impl SettingsScreen {
         };
         let hints = page_hints.unwrap_or_else(|| {
             vec![
-                ("<Ctrl a>", "save"),
-                ("<Ctrl r>", "revert all"),
-                ("<Ctrl w>", "setup wizard"),
+                ("<Ctrl a> <a>", "save"),
+                ("<Ctrl a> <r>", "revert all"),
+                ("<Ctrl a> <w>", "setup wizard"),
             ]
         });
         let mut header = key_hints(&format!("{} · ", count), &hints, cols);

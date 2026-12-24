@@ -227,7 +227,7 @@ fn attach_window_and_wait_for_the_prompt(zellij: &TestSession) -> WindowClient {
 }
 
 fn open_a_floating_pane(zellij: &TestSession, window: &mut WindowClient) -> PaneRect {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -480,7 +480,7 @@ fn another_users_cursor_reaches_the_window_as_a_coloured_cell() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let mut window = attach_window_and_wait_for_the_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);

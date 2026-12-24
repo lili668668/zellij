@@ -388,11 +388,11 @@ mod tests {
                 &mode_info,
                 &[pane(ClickedPaneAction::ToggleFocusFullscreen)]
             ),
-            Some("Ctrl p, f".to_owned())
+            Some("Ctrl a, p, f".to_owned())
         );
         assert_eq!(
             shortcut_for(&mode_info, &[pane(ClickedPaneAction::CloseFocus)]),
-            Some("Ctrl p, x".to_owned())
+            Some("Ctrl a, p, x".to_owned())
         );
     }
 
@@ -401,7 +401,7 @@ mod tests {
         let mode_info = mode_info(InputMode::Normal);
         assert_eq!(
             shortcut_for(&mode_info, &[tab(ClickedTabAction::Close)]),
-            Some("Ctrl t, x".to_owned())
+            Some("Ctrl a, t, x".to_owned())
         );
         assert_eq!(
             shortcut_for(&mode_info, &[tab(ClickedTabAction::Move(Direction::Left))]),
@@ -418,11 +418,11 @@ mod tests {
         let mode_info = mode_info(InputMode::Normal);
         assert_eq!(
             shortcut_for(&mode_info, &[pane(ClickedPaneAction::StartRename)]),
-            Some("Ctrl p, c".to_owned())
+            Some("Ctrl a, p, c".to_owned())
         );
         assert_eq!(
             shortcut_for(&mode_info, &[tab(ClickedTabAction::StartRename)]),
-            Some("Ctrl t, r".to_owned())
+            Some("Ctrl a, t, r".to_owned())
         );
     }
 
@@ -434,7 +434,7 @@ mod tests {
                 &mode_info,
                 &[plugin_launch("configuration", &[("x", "y")], false).into()]
             ),
-            Some("Ctrl o, c".to_owned())
+            Some("Ctrl a, o, c".to_owned())
         );
         assert_eq!(
             shortcut_for(
@@ -469,14 +469,14 @@ mod tests {
         mode_info.mode = InputMode::Pane;
         assert_eq!(
             shortcut_for(&mode_info, &[Action::Detach.into()]),
-            Some("Ctrl o, d".to_owned())
+            Some("Ctrl a, o, d".to_owned())
         );
         assert_eq!(
             shortcut_for(
                 &mode_info,
                 &[pane(ClickedPaneAction::ToggleFocusFullscreen)]
             ),
-            Some("Ctrl p, f".to_owned())
+            Some("Ctrl a, p, f".to_owned())
         );
     }
 
@@ -501,11 +501,11 @@ mod tests {
         ));
         assert_eq!(
             shortcut_for(&mode_info, &[pane(ClickedPaneAction::CloseFocus)]),
-            Some("Ctrl p, x".to_owned())
+            Some("Ctrl a, p, x".to_owned())
         );
         assert_eq!(
             shortcut_for(&mode_info, &[pane(ClickedPaneAction::ToggleInGroup)]),
-            Some("Ctrl b, z".to_owned())
+            Some("Ctrl a, b, z".to_owned())
         );
     }
 

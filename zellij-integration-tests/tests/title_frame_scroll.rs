@@ -30,8 +30,8 @@ fn single_pane_scroll_shows_on_the_tab_line() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
 
     let grid_snapshot = zellij.wait_until(
         "scroll indicator appears on the tab line",

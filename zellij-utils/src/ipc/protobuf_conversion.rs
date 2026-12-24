@@ -1174,7 +1174,6 @@ impl From<crate::input::options::Options>
                 .keybinds_dir
                 .map(|p| p.to_string_lossy().to_string()),
             keybinds_preset: options.keybinds_preset,
-            keybinds_primary: options.keybinds_primary,
             keybinds_secondary: options.keybinds_secondary,
             keybinds_unlock: options.keybinds_unlock,
             mouse_mode: options.mouse_mode,
@@ -1320,7 +1319,6 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Options>
             theme_dir: options.theme_dir.map(std::path::PathBuf::from),
             keybinds_dir: options.keybinds_dir.map(std::path::PathBuf::from),
             keybinds_preset: options.keybinds_preset,
-            keybinds_primary: options.keybinds_primary,
             keybinds_secondary: options.keybinds_secondary,
             keybinds_unlock: options.keybinds_unlock,
             mouse_mode: options.mouse_mode,

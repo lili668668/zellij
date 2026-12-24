@@ -4,6 +4,12 @@ pub const fn ctrl(character: char) -> [u8; 1] {
     [(character as u8) & 0x1f]
 }
 
+pub const PREFIX: [u8; 1] = ctrl('a');
+
+pub const fn prefixed_ctrl(character: char) -> [u8; 2] {
+    [PREFIX[0], character as u8]
+}
+
 pub const fn alt(character: char) -> [u8; 2] {
     [ESC_BYTE, character as u8]
 }
@@ -21,8 +27,8 @@ pub const SPACE: [u8; 1] = [b' '];
 pub const TAB: [u8; 1] = [b'\t'];
 pub const F8: [u8; 5] = *b"\x1b[19~";
 pub const F9: [u8; 5] = *b"\x1b[20~";
-pub const INBOX_KEY: [u8; 2] = [0x0f, b'i'];
-pub const INBOX_KEY_FROM_LOCKED: [u8; 3] = [0x07, b'o', b'i'];
+pub const INBOX_KEY: [u8; 3] = [PREFIX[0], b'o', b'i'];
+pub const INBOX_KEY_FROM_LOCKED: [u8; 4] = [PREFIX[0], b'g', b'o', b'i'];
 pub const UP: [u8; 3] = *b"\x1b[A";
 pub const DOWN: [u8; 3] = *b"\x1b[B";
 pub const RIGHT: [u8; 3] = *b"\x1b[C";

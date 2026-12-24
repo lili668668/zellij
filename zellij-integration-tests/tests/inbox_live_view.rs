@@ -437,7 +437,7 @@ fn two_clients_each_see_their_own_item_live_and_type_only_into_it() {
     second.wait_until("the second client is attached", |grid_snapshot| {
         grid_snapshot.status_bar_appears()
     });
-    second.send_stdin(&keys::ctrl('t'));
+    second.send_stdin(&keys::prefixed_ctrl('t'));
     second.send_stdin(&keys::key('n'));
     let second_tab_terminal = zellij.expect_pty_spawn();
     second_tab_terminal.output(b"$ ");
@@ -1286,7 +1286,7 @@ fn esc_then_a_key_that_runs_a_keybinding_then_esc_does_not_stop_typing() {
     wait_for_the_view_of(&zellij, &other, "bound key between");
     start_typing(&zellij);
     let mut presses = keys::ESC_KEY.to_vec();
-    presses.extend_from_slice(&keys::ctrl('g'));
+    presses.extend_from_slice(&keys::prefixed_ctrl('g'));
     presses.extend_from_slice(&keys::ESC_KEY);
     zellij.send_stdin(&presses);
     type_into(&zellij, &terminal, "still typing");
@@ -1445,7 +1445,7 @@ fn a_viewing_client_that_detaches_gives_the_panes_it_browsed_their_size_back() {
     second.wait_until("the second client is attached", |grid_snapshot| {
         grid_snapshot.status_bar_appears()
     });
-    second.send_stdin(&keys::ctrl('t'));
+    second.send_stdin(&keys::prefixed_ctrl('t'));
     second.send_stdin(&keys::key('n'));
     let second_tab_terminal = zellij.expect_pty_spawn();
     second_tab_terminal.output(b"$ ");

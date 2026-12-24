@@ -6,9 +6,10 @@ use zellij_utils::input::config_blocks::keybind_change_kdl;
 
 use crate::action_picker::{size_button, ActionPicker, PickerResponse, DELETE_WIDTH};
 use crate::bindings_list::{mode_name, BindingsList, ListEntry, ListResponse, ListTexts};
+use crate::keys_screen::pressed_modifiers;
 use crate::page::{
-    actions_summary, changed_by, is_plain, is_shift_tab, note_overlay, render_frame, truncate,
-    typed, Effect, Page, PageResponse,
+    actions_summary, changed_by, is_plain, is_shift_tab, note_overlay, print_dim, render_frame,
+    truncate, typed, Effect, Page, PageResponse,
 };
 
 const FORM_LABEL_WIDTH: usize = 9;
@@ -16,6 +17,7 @@ const KEY_GETTING_READY: &str = "getting ready…";
 const FORM_DIALOG_MIN_WIDTH: usize = 30;
 const FORM_DIALOG_WIDE_WIDTH: usize = 84;
 const FORM_DIALOG_TALL_HEIGHT: usize = 24;
+const CTRL_CAPTURE_NOTE: &str = "For a Ctrl binding press Ctrl a, then the key";
 
 pub fn is_save_key(key: &KeyWithModifier) -> bool {
     key.is_key_with_ctrl_modifier(BareKey::Char('a'))
@@ -30,6 +32,10 @@ pub fn same_mode_binding<'a>(
     entries.iter().find(|entry| {
         entry.mode == mode && &entry.key == key && !entry.unbound && Some(&entry.key) != ignore
     })
+}
+
+fn shown_key_name(key: &KeyWithModifier) -> String {
+    key.pressed_label(", ")
 }
 
 fn modifier_names(key: &KeyWithModifier) -> BTreeSet<String> {
@@ -52,20 +58,20 @@ pub fn leader_warnings(
         .and_then(|value| KeyWithModifier::from_str(value).ok())
     {
         if &unlock == key {
-            warnings.push(format!("{} is the unlock key of this preset", key));
+            warnings.push(format!(
+                "{} is the unlock key of this preset",
+                shown_key_name(key)
+            ));
         }
     }
     let pressed = modifier_names(key);
-    for placeholder in ["primary", "secondary"] {
-        let Some(value) = selection.active_values.get(placeholder) else {
-            continue;
-        };
+    if let Some(value) = selection.active_values.get("secondary") {
         let leader: BTreeSet<String> = value
             .split_whitespace()
             .map(|word| word.to_lowercase())
             .collect();
         if leader.is_empty() || leader != pressed {
-            continue;
+            return warnings;
         }
         let leader_mode = entries.iter().find(|entry| {
             &entry.key == key
@@ -76,10 +82,9 @@ pub fn leader_warnings(
         });
         if let Some(entry) = leader_mode {
             warnings.push(format!(
-                "{} is a {} leader key ({}) in {} mode",
-                key,
-                placeholder,
-                value,
+                "{} is a secondary leader key ({}) in {} mode",
+                shown_key_name(key),
+                pressed_modifiers(value),
                 mode_name(entry.mode)
             ));
         }
@@ -216,7 +221,7 @@ impl ListEntry for KeybindingEntry {
         Some(self.mode)
     }
     fn label(&self) -> String {
-        self.key.to_string()
+        shown_key_name(&self.key)
     }
     fn bound_actions(&self) -> Option<&[String]> {
         if self.unbound {
@@ -254,13 +259,13 @@ pub fn removal_effects(entry: &KeybindingEntry) -> Result<Vec<Effect>, String> {
     if entry.unbound {
         return Err(format!(
             "{} is already deleted; r brings back the preset's binding",
-            entry.key
+            shown_key_name(&entry.key)
         ));
     }
     match entry.source {
         KeybindingSource::Layout => Err(format!(
             "{} comes from the layout and cannot be changed here",
-            entry.key
+            shown_key_name(&entry.key)
         )),
         KeybindingSource::Preset => keybind_change_kdl(entry.mode, &entry.key, None)
             .map(|kdl| vec![Effect::Reconfigure(kdl)]),
@@ -403,7 +408,7 @@ impl KeybindingsScreen {
         if entry.source == KeybindingSource::Layout {
             self.notice = Some(format!(
                 "{} comes from the layout and cannot be changed here",
-                entry.key
+                shown_key_name(&entry.key)
             ));
             return;
         }
@@ -432,9 +437,9 @@ impl KeybindingsScreen {
         let mode = form.mode;
         if is_save_key(&key) {
             self.open_dialog(
-                "Ctrl a is the save key",
+                "Ctrl a, then a is the save key",
                 format!(
-                    "Ctrl a saves the settings. Bound in {} mode it may no longer reach this screen. Bind it anyway?",
+                    "Ctrl a, then a saves the settings. Bound in {} mode it may no longer reach this screen. Bind it anyway?",
                     mode_name(mode)
                 ),
                 vec!["Bind it", "Cancel"],
@@ -454,7 +459,7 @@ impl KeybindingsScreen {
         {
             let message = format!(
                 "{} is already bound in {} mode to {}. Replace it?",
-                key,
+                shown_key_name(&key),
                 mode_name(mode),
                 truncate(&actions_summary(&existing.actions), 40)
             );
@@ -537,7 +542,11 @@ impl KeybindingsScreen {
         match binding_effects(form.mode, form.original.as_ref(), &key, &actions) {
             Ok(effects) => {
                 self.effects.extend(effects);
-                self.notice = Some(format!("Bound {} in {} mode", key, mode_name(form.mode)));
+                self.notice = Some(format!(
+                    "Bound {} in {} mode",
+                    shown_key_name(&key),
+                    mode_name(form.mode)
+                ));
             },
             Err(error) => {
                 self.notice = Some(error);
@@ -680,7 +689,7 @@ impl KeybindingsScreen {
         } else {
             form.key
                 .as_ref()
-                .map(|key| key.to_string())
+                .map(shown_key_name)
                 .unwrap_or_else(|| "none".to_owned())
         };
         let showing_actions = form.key.is_some() && !form.capturing;
@@ -700,7 +709,13 @@ impl KeybindingsScreen {
         };
         let (dialog_width, dialog_height) = match wanted {
             Some(picker_rows) if form.picker.is_listing() || !showing_actions => {
+                let note_width = if form.capturing {
+                    content_column + CTRL_CAPTURE_NOTE.chars().count() + 4
+                } else {
+                    0
+                };
                 let width = (content_column + natural_button_width + DELETE_WIDTH + 4)
+                    .max(note_width)
                     .max(FORM_DIALOG_MIN_WIDTH)
                     .min(max_width);
                 let height = 5 + form.warnings.len() + picker_rows;
@@ -762,7 +777,15 @@ impl KeybindingsScreen {
         form.key_button.render(x + content_column, y);
         form.picker.set_button_width(button_width);
         let mut row = y + 1;
-        for warning in &form.warnings {
+        if form.capturing {
+            print_dim(
+                CTRL_CAPTURE_NOTE,
+                x + content_column,
+                row,
+                width.saturating_sub(content_column),
+            );
+        }
+        for warning in form.warnings.iter().filter(|_| !form.capturing) {
             print_text_with_coordinates(
                 Text::from(truncate(
                     &format!("⚠ {}", warning),
@@ -941,7 +964,7 @@ mod tests {
         let mut selection = KeybindsSelectionSnapshot::default();
         selection
             .active_values
-            .insert("primary".to_owned(), "Ctrl".to_owned());
+            .insert("secondary".to_owned(), "Alt".to_owned());
         selection
             .active_values
             .insert("unlock".to_owned(), "Ctrl g".to_owned());
@@ -970,16 +993,18 @@ mod tests {
 
     #[test]
     fn leader_and_unlock_keys_are_warned_about() {
-        let entries = vec![entry(InputMode::Normal, "Ctrl p", KeybindingSource::Preset)];
-        let warnings = leader_warnings(&entries, &selection(), InputMode::Pane, &key("Ctrl p"));
+        let entries = vec![entry(InputMode::Normal, "Alt p", KeybindingSource::Preset)];
+        let warnings = leader_warnings(&entries, &selection(), InputMode::Pane, &key("Alt p"));
         assert_eq!(warnings.len(), 1);
-        assert!(warnings[0].contains("primary leader key"));
+        assert!(warnings[0].contains("secondary leader key"));
         let warnings = leader_warnings(&entries, &selection(), InputMode::Tab, &key("Ctrl g"));
         assert_eq!(
             warnings,
-            vec!["Ctrl g is the unlock key of this preset".to_owned()]
+            vec!["Ctrl a, g is the unlock key of this preset".to_owned()]
         );
-        assert!(leader_warnings(&entries, &selection(), InputMode::Pane, &key("Alt p")).is_empty());
+        assert!(
+            leader_warnings(&entries, &selection(), InputMode::Pane, &key("Super p")).is_empty()
+        );
         assert!(is_save_key(&key("Ctrl a")));
         assert!(!is_save_key(&key("Alt a")));
     }
@@ -1065,6 +1090,57 @@ mod tests {
             &entry(InputMode::Normal, "Alt n", KeybindingSource::Preset)
         )
         .is_none());
+    }
+
+    #[test]
+    fn a_ctrl_binding_is_listed_and_found_by_stored_and_pressed_keys() {
+        let binding = entry(InputMode::Normal, "Ctrl p", KeybindingSource::Preset);
+        assert_eq!(binding.label(), "Ctrl a, p");
+        assert!(match_entry("Ctrl p", &binding).is_some());
+        assert!(match_entry("Ctrl a p", &binding).is_some());
+        assert!(match_entry("Ctrl a q", &binding).is_none());
+    }
+
+    #[test]
+    fn warnings_and_notices_name_the_pressed_keys() {
+        let mut with_control_leader = selection();
+        with_control_leader
+            .active_values
+            .insert("secondary".to_owned(), "Ctrl Alt".to_owned());
+        let entries = vec![entry(
+            InputMode::Normal,
+            "Ctrl Alt p",
+            KeybindingSource::Preset,
+        )];
+        assert_eq!(
+            leader_warnings(
+                &entries,
+                &with_control_leader,
+                InputMode::Pane,
+                &key("Ctrl Alt p")
+            ),
+            vec![
+                "Ctrl a, Alt p is a secondary leader key (Ctrl a + Alt) in Normal mode".to_owned()
+            ]
+        );
+        let layout = entry(InputMode::Normal, "Ctrl y", KeybindingSource::Layout);
+        assert_eq!(
+            removal_effects(&layout).unwrap_err(),
+            "Ctrl a, y comes from the layout and cannot be changed here"
+        );
+    }
+
+    #[test]
+    fn capturing_the_key_bound_to_saving_asks_first() {
+        let mut screen = KeybindingsScreen::default();
+        screen.set_entries(vec![], selection());
+        screen.open_add();
+        screen.handle_key(&key("Ctrl a"));
+        assert!(screen.dialog.is_open());
+        assert!(matches!(
+            screen.dialog_purpose,
+            Some(DialogPurpose::SaveKey(_))
+        ));
     }
 
     #[test]

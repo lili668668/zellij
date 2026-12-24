@@ -45,7 +45,7 @@ fn quit_and_resurrect_session() {
     let mut zellij = start_serializing_session("");
     wait_for_layout_loaded(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let new_pane = zellij.expect_pty_spawn();
     new_pane.output(PROMPT);
@@ -116,7 +116,7 @@ fn assert_bars_stay_in_place_after_closing_a_resurrected_pane(config: &str, save
     let first = zellij.expect_pty_spawn();
     first.output(PROMPT);
     for _ in 0..2 {
-        zellij.send_stdin(&keys::ctrl('p'));
+        zellij.send_stdin(&keys::prefixed_ctrl('p'));
         zellij.send_stdin(&keys::key('n'));
         let pane = zellij.expect_pty_spawn();
         pane.output(PROMPT);
@@ -137,7 +137,7 @@ fn assert_bars_stay_in_place_after_closing_a_resurrected_pane(config: &str, save
             && grid_snapshot.status_bar_appears()
             && grid_snapshot.contains("Pane #3")
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::key('x'));
 

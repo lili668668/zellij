@@ -692,18 +692,12 @@ fn second_line(client: &ClientState, tip_name: &str, cols: usize) -> LinePart {
     }
 }
 
-pub fn get_common_modifiers(mut keyvec: Vec<&KeyWithModifier>) -> Vec<KeyModifier> {
-    if keyvec.is_empty() {
-        return vec![];
-    }
-    let mut common_modifiers = keyvec.pop().unwrap().key_modifiers.clone();
-    for key in keyvec {
-        common_modifiers = common_modifiers
-            .intersection(&key.key_modifiers)
-            .cloned()
-            .collect();
-    }
-    common_modifiers.into_iter().collect()
+pub fn get_common_modifiers(keyvec: Vec<&KeyWithModifier>) -> Vec<KeyModifier> {
+    KeyWithModifier::shared_modifiers(keyvec)
+}
+
+pub(crate) fn is_prefix_pending(mode_info: &ModeInfo) -> bool {
+    mode_info.prefix_pending == Some(true)
 }
 
 pub fn bars_hint(mode_info: &ModeInfo) -> (&'static str, &'static str) {
@@ -760,11 +754,7 @@ pub fn style_key_with_modifier(keyvec: &[KeyWithModifier]) -> Vec<Painted<'stati
     let common_modifiers = get_common_modifiers(keyvec.iter().collect());
 
     let no_common_modifier = common_modifiers.is_empty();
-    let modifier_str = common_modifiers
-        .iter()
-        .map(|m| m.to_string())
-        .collect::<Vec<_>>()
-        .join("-");
+    let modifier_str = KeyModifier::pressed_label(&common_modifiers, "-");
     if !modifier_str.is_empty() {
         ret.push(
             PaintStyle::new()
@@ -781,7 +771,7 @@ pub fn style_key_with_modifier(keyvec: &[KeyWithModifier]) -> Vec<Painted<'stati
         .iter()
         .map(|key| {
             if no_common_modifier {
-                format!("{}", key)
+                key.pressed_label(", ")
             } else {
                 let key_modifier_for_key = key
                     .key_modifiers
@@ -1044,7 +1034,7 @@ pub mod tests {
         let ret = style_key_with_modifier(&keyvec);
         let ret = plain_text(&PaintedLine(&ret));
 
-        assert_eq!(ret, "Ctrl + <a|b|c|d>".to_string())
+        assert_eq!(ret, "Ctrl a + <a|b|c|d>".to_string())
     }
 
     #[test]
@@ -1088,7 +1078,7 @@ pub mod tests {
         let ret = style_key_with_modifier(&keyvec);
         let ret = plain_text(&PaintedLine(&ret));
 
-        assert_eq!(ret, "<Alt a|Ctrl b|c>".to_string())
+        assert_eq!(ret, "<Alt a|Ctrl a, b|c>".to_string())
     }
 
     #[test]
@@ -1127,7 +1117,7 @@ pub mod tests {
         let ret = style_key_with_modifier(&keyvec);
         let ret = plain_text(&PaintedLine(&ret));
 
-        assert_eq!(ret, "Ctrl + <ENTER|SPACE|TAB>".to_string())
+        assert_eq!(ret, "Ctrl a + <ENTER|SPACE|TAB>".to_string())
     }
 
     #[test]

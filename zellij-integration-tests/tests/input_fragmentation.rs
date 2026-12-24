@@ -14,14 +14,14 @@ const PASTE_FRAGMENT_SIZE: usize = 4_000;
 const PASTE_SEGMENTS: u32 = 15_000;
 
 fn lock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface locked", |grid_snapshot| {
         grid_snapshot.contains("LOCK") && !grid_snapshot.contains("PANE")
     });
 }
 
 fn unlock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked", |grid_snapshot| {
         grid_snapshot.contains("PANE")
     });

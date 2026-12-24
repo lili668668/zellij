@@ -87,7 +87,7 @@ pub fn back_keys_text(mode_info: &ModeInfo) -> Option<String> {
     let keys = keys_to_action(mode_info, &Action::ToggleSession)?;
     Some(
         keys.iter()
-            .map(|key| key.to_string())
+            .map(|key| key.pressed_label(", "))
             .collect::<Vec<_>>()
             .join(", "),
     )
@@ -362,7 +362,7 @@ mod tests {
                 session_mode(),
             ],
         );
-        assert_eq!(back_keys_text(&info).as_deref(), Some("Ctrl o, TAB"));
+        assert_eq!(back_keys_text(&info).as_deref(), Some("Ctrl a, o, TAB"));
     }
 
     #[test]
@@ -378,7 +378,7 @@ mod tests {
                 session_mode(),
             ],
         );
-        assert_eq!(back_keys_text(&info).as_deref(), Some("Ctrl g, o, TAB"));
+        assert_eq!(back_keys_text(&info).as_deref(), Some("Ctrl a, g, o, TAB"));
     }
 
     #[test]

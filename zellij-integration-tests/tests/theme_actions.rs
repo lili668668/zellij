@@ -1,7 +1,7 @@
 #![cfg(unix)]
 
 use zellij_integration_tests::{
-    claim_first_terminal_and_wait_for_prompt, TestRunner, TestSession, TERMINAL_SIZE,
+    claim_first_terminal_and_wait_for_prompt, keys, TestRunner, TestSession, TERMINAL_SIZE,
 };
 
 const THEME_CONFIG: &str = r#"
@@ -57,9 +57,9 @@ keybinds {
 const DARK_MARKER: &[u8] = b"38;2;11;22;33";
 const LIGHT_MARKER: &[u8] = b"38;2;44;55;66";
 
-const SET_DARK_THEME: [u8; 1] = [0x19];
-const SET_LIGHT_THEME: [u8; 1] = [0x05];
-const TOGGLE_THEME: [u8; 1] = [0x01];
+const SET_DARK_THEME: [u8; 2] = keys::prefixed_ctrl('y');
+const SET_LIGHT_THEME: [u8; 2] = keys::prefixed_ctrl('e');
+const TOGGLE_THEME: [u8; 2] = keys::prefixed_ctrl('a');
 
 fn start_zellij() -> TestSession {
     TestRunner::new(TERMINAL_SIZE)

@@ -251,14 +251,14 @@ fn every_setting_round_trips_through_a_new_file() {
 fn keybinds_attributes_are_added_changed_and_removed_in_place() {
     let file = "// keys\nkeybinds preset=\"default\" secondary=\"Alt\" {\n    normal {\n        bind \"Alt y\" { NewTab; }\n    }\n}\n";
     let text = saved_text_after(file, |saved| {
-        let mut runtime = reconfigure(saved, "keybinds preset=\"unlock-first\" primary=\"Ctrl\"");
+        let mut runtime = reconfigure(saved, "keybinds preset=\"unlock-first\" unlock=\"Ctrl u\"");
         runtime.keybinds_layers.user.secondary = None;
         runtime.resolve_keybinds();
         runtime
     });
     assert_eq!(
         text,
-        "// keys\nkeybinds preset=\"unlock-first\" primary=\"Ctrl\" {\n    normal {\n        bind \"Alt y\" { NewTab; }\n    }\n}\n"
+        "// keys\nkeybinds preset=\"unlock-first\" unlock=\"Ctrl u\" {\n    normal {\n        bind \"Alt y\" { NewTab; }\n    }\n}\n"
     );
 }
 

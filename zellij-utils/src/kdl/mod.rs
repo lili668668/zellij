@@ -19,6 +19,7 @@ use crate::input::context_menu::{
 };
 use crate::input::keybind_presets::{
     BindChanges, KeybindChanges, KeybindsLayer, KeybindsSelection, MousebindChanges,
+    REMOVED_PRIMARY_LEADER,
 };
 use crate::input::keybinds::Keybinds;
 use crate::input::layout::{
@@ -3675,7 +3676,6 @@ impl Options {
             theme_dir,
             keybinds_dir,
             keybinds_preset: None,
-            keybinds_primary: None,
             keybinds_secondary: None,
             keybinds_unlock: None,
             mouse_mode,
@@ -6955,9 +6955,16 @@ impl KeybindsSelection {
                 None => Ok(None),
             }
         };
+        if let Some(entry) = kdl_keybinds.get(REMOVED_PRIMARY_LEADER) {
+            return Err(ConfigError::new_kdl_error(
+                "The 'primary' option was removed: Ctrl bindings are now pressed as Ctrl a, then the key. Remove 'primary' from the keybinds block."
+                    .to_owned(),
+                entry.span().offset(),
+                entry.span().len(),
+            ));
+        }
         Ok(KeybindsSelection {
             preset: string_property("preset")?,
-            primary: string_property("primary")?,
             secondary: string_property("secondary")?,
             unlock: string_property("unlock")?,
             changes: KeybindChanges::from_kdl(kdl_keybinds, config_options)?,
@@ -6973,7 +6980,6 @@ impl KeybindsSelection {
         }
         for (name, value) in [
             ("preset", &self.preset),
-            ("primary", &self.primary),
             ("secondary", &self.secondary),
             ("unlock", &self.unlock),
         ] {

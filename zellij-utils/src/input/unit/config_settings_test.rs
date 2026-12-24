@@ -29,7 +29,6 @@ fn every_option_set() -> Options {
         theme_dir: Some(PathBuf::from("/tmp/themes")),
         keybinds_dir: Some(PathBuf::from("/tmp/keybinds")),
         keybinds_preset: None,
-        keybinds_primary: None,
         keybinds_secondary: None,
         keybinds_unlock: None,
         mouse_mode: Some(false),

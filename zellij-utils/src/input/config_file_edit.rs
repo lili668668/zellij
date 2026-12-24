@@ -2420,7 +2420,6 @@ fn keybinds_equivalent(
     preset: &Keybinds,
 ) -> bool {
     if read_back.preset != expected.preset
-        || read_back.primary != expected.primary
         || read_back.secondary != expected.secondary
         || read_back.unlock != expected.unlock
         || read_back.changes.clear_defaults != expected.changes.clear_defaults

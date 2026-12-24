@@ -219,7 +219,7 @@ fn form_answers_one_json_object() {
     let (mut zellij, terminal) = start_with_terminal();
     let prompt = zellij.run_prompt(&["form"], from(&terminal).with_stdin_text(FORM));
     wait_for_prompt_showing(&zellij, "New project");
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("required field refused", |grid_snapshot| {
         grid_snapshot.contains("This field is required")
     });
@@ -229,7 +229,7 @@ fn form_answers_one_json_object() {
         zellij.send_stdin(&keys::TAB);
     }
     zellij.send_stdin(&keys::SPACE);
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     answered(
         &prompt.wait_for_exit(),
         0,
@@ -318,7 +318,7 @@ fn two_prompts_from_the_same_pane_hand_keys_back_in_order() {
 #[test]
 fn closing_the_popup_without_answering_exits_one() {
     let (mut zellij, _first_terminal) = start_with_terminal();
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -823,25 +823,25 @@ fn keybindings_work_while_a_prompt_popup_is_open() {
     let prompt = zellij.run_prompt(&["toggle", "Enable CI"], from(&terminal));
     wait_for_prompt_showing(&zellij, "Enable CI");
 
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface locked with the prompt open", |grid_snapshot| {
         grid_snapshot.contains("LOCK")
             && !grid_snapshot.contains("PANE")
             && grid_snapshot.contains(PROMPT_MARKER)
     });
     zellij.send_stdin(&keys::SPACE);
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked with the prompt open", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains(PROMPT_MARKER)
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("pane mode with the prompt open", |grid_snapshot| {
         grid_snapshot.contains("PANE")
             && !grid_snapshot.contains("LOCK")
             && grid_snapshot.contains(PROMPT_MARKER)
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until(
         "back to normal mode with the prompt open",
         |grid_snapshot| grid_snapshot.status_bar_appears() && grid_snapshot.contains(PROMPT_MARKER),
@@ -859,7 +859,7 @@ fn esc_reaches_the_prompt_popup_in_pane_mode() {
     let (mut zellij, terminal) = start_with_terminal();
     let prompt = confirm(&zellij, &terminal, "Force push?");
     wait_for_prompt_showing(&zellij, "Force push?");
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("pane mode with the prompt open", |grid_snapshot| {
         grid_snapshot.contains("PANE")
             && !grid_snapshot.contains("LOCK")
@@ -878,7 +878,7 @@ fn esc_reaches_the_prompt_popup_in_pane_mode() {
 #[test]
 fn switching_tabs_with_keys_closes_the_prompt_popup() {
     let (mut zellij, _first_terminal) = start_with_terminal();
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -887,7 +887,7 @@ fn switching_tabs_with_keys_closes_the_prompt_popup() {
     });
     let prompt = confirm(&zellij, &second_terminal, "Leave?");
     wait_for_prompt_showing(&zellij, "Leave?");
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('1'));
     answered(&prompt.wait_for_exit(), 1, "");
     wait_for_prompts_to_close(&zellij);
@@ -1033,7 +1033,7 @@ fn rename_first_tab(zellij: &TestSession, name: &str) {
 }
 
 fn open_second_tab(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -1178,7 +1178,7 @@ fn a_notice_stays_with_the_user_across_tab_switches_until_dismissed() {
     zellij.wait_until("notice shown", |grid_snapshot| {
         grid_snapshot.contains("Follows you")
     });
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('1'));
     zellij.wait_until("back in the first tab with the notice", |grid_snapshot| {
         grid_snapshot.contains("FIRST-TAB-CONTENT")

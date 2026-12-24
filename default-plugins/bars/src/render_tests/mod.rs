@@ -3,6 +3,7 @@ mod fixtures;
 mod harness;
 mod logic;
 mod mode_hints;
+mod prefix_key;
 mod status_bar;
 mod tab_bar;
 

@@ -82,7 +82,7 @@ fn a_dead_session_with_a_serialized_layout_resolves_to_a_resurrection_that_opens
     zellij.wait_until("the layout is up", |grid_snapshot| {
         grid_snapshot.contains("alpha") && grid_snapshot.status_bar_appears()
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let new_pane = zellij.expect_pty_spawn();
     new_pane.output(PROMPT);

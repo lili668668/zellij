@@ -26,14 +26,14 @@ fn start_zellij_with_a_silent_host() -> TestSession {
 }
 
 fn lock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface locked", |grid_snapshot| {
         grid_snapshot.contains("LOCK") && !grid_snapshot.contains("PANE")
     });
 }
 
 fn unlock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked", |grid_snapshot| {
         grid_snapshot.contains("PANE")
     });
@@ -203,7 +203,7 @@ fn a_detaching_client_waits_for_the_host_to_stop_reporting_and_drops_input_meanw
     terminal.disable_echo();
     zellij.send_stdin(PRIMARY_DA_REPLY);
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('d'));
     zellij.wait_until_raw_output(
         "the client turned host reporting off and asked the host to confirm",

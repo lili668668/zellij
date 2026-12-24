@@ -22,7 +22,7 @@ const THEMES_PAGE: (usize, usize) = (1, 4);
 const PLUGINS_PAGE: (usize, usize) = (11, 0);
 
 fn open_settings(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("settings screen opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
@@ -67,7 +67,7 @@ fn type_text(zellij: &TestSession, text: &str) {
 }
 
 fn save_and_wait(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("config saved", |grid_snapshot| {
         grid_snapshot.contains("Saved") && grid_snapshot.contains("0 unsaved changes")
     });
@@ -129,10 +129,10 @@ fn the_keys_page_shows_the_preset_above_the_keybindings() {
     open_settings(&zellij);
     open_page(&zellij, KEYS_PAGE, "Save as a preset");
     let grid_snapshot = zellij.wait_until("preset and keybindings on one page", |grid_snapshot| {
-        grid_snapshot.contains("Mark all") && grid_snapshot.contains("Primary key")
+        grid_snapshot.contains("Mark all") && grid_snapshot.contains("Secondary key")
     });
     assert!(
-        grid_snapshot.row_of_line("Primary key").unwrap()
+        grid_snapshot.row_of_line("Secondary key").unwrap()
             < grid_snapshot.row_of_line("Mark all").unwrap()
     );
     zellij.quit();
@@ -147,7 +147,7 @@ fn up_from_the_keybindings_goes_back_to_the_preset_fields() {
         zellij.send_stdin(ARROW_UP);
     }
     zellij.wait_until("the preset fields are focused again", |grid_snapshot| {
-        grid_snapshot.contains("<Space> - change") && grid_snapshot.contains("Primary key")
+        grid_snapshot.contains("<Space> - change") && grid_snapshot.contains("Secondary key")
     });
     zellij.quit();
 }
@@ -494,7 +494,7 @@ fn a_new_right_click_menu_item_shows_in_the_menu_with_its_shortcut() {
     zellij.wait_until("the item is listed with its shortcut", |grid_snapshot| {
         grid_snapshot
             .row_of_line("Hello")
-            .map(|row| grid_snapshot.lines()[row].contains("Ctrl t, n"))
+            .map(|row| grid_snapshot.lines()[row].contains("Ctrl a, t, n"))
             .unwrap_or(false)
             && grid_snapshot.contains("1 unsaved change ")
     });
@@ -503,7 +503,7 @@ fn a_new_right_click_menu_item_shows_in_the_menu_with_its_shortcut() {
     right_click(&zellij, 30, 10);
     zellij.wait_until(
         "the menu shows the new item and its shortcut",
-        |grid_snapshot| grid_snapshot.contains("Hello") && grid_snapshot.contains("Ctrl t, n"),
+        |grid_snapshot| grid_snapshot.contains("Hello") && grid_snapshot.contains("Ctrl a, t, n"),
     );
     zellij.send_stdin(&keys::ESC);
     zellij.wait_until("menu closed", |grid_snapshot| {
@@ -608,11 +608,11 @@ fn menu_columns_line_up_and_rows_show_the_hover() {
     });
     assert_eq!(
         column_of_text(&grid_snapshot, "New pane", "Alt n"),
-        column_of_text(&grid_snapshot, "New floating pane", "Ctrl p, a")
+        column_of_text(&grid_snapshot, "New floating pane", "Ctrl a, p, a")
     );
     assert_eq!(
         column_of_text(&grid_snapshot, "New pane", "NewPane"),
-        column_of_text(&grid_snapshot, "New floating pane", "NewFloatin")
+        column_of_text(&grid_snapshot, "New floating pane", "NewFloa")
     );
     assert!(
         column_of_text(&grid_snapshot, "New pane", "NewPane")
@@ -690,7 +690,7 @@ fn a_colour_of_the_active_config_file_theme_applies_live_and_saves() {
     zellij.wait_until("the new colour previews on the tab bar", |grid_snapshot| {
         tab_background(grid_snapshot) != before
     });
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("the colour is applied", |grid_snapshot| {
         grid_snapshot.contains("Colors of mine applied")
     });
@@ -1012,12 +1012,9 @@ fn switching_the_preset_updates_the_leader_keys_of_the_mouse_bindings() {
     let keybinds_dir = tempfile::tempdir().unwrap();
     let default_preset = include_str!("../../zellij-utils/assets/keybinds/default.kdl");
     let swapped_preset = default_preset
-        .replace(
-            "primary \"Ctrl\"\n        secondary \"Alt\"",
-            "primary \"Alt\"\n        secondary \"Ctrl\"",
-        )
+        .replace("secondary \"Alt\"", "secondary \"Ctrl Alt\"")
         .replace("name \"Default\"", "name \"Swapped\"");
-    assert!(swapped_preset.contains("primary \"Alt\""));
+    assert!(swapped_preset.contains("secondary \"Ctrl Alt\""));
     std::fs::write(keybinds_dir.path().join("swapped.kdl"), swapped_preset).unwrap();
     let mut zellij = TestRunner::new(TERMINAL_SIZE)
         .with_config(&format!(
@@ -1027,13 +1024,10 @@ fn switching_the_preset_updates_the_leader_keys_of_the_mouse_bindings() {
         .start();
     claim_first_terminal_and_wait_for_prompt(&zellij);
     open_mouse_binding_search(&zellij);
-    type_text(&zellij, "resizepane");
+    type_text(&zellij, "grouptoggle");
     zellij.wait_until(
-        "the frame resize binding uses the default primary key",
-        |grid_snapshot| {
-            grid_snapshot.contains("Ctrl Left · frame")
-                && !grid_snapshot.contains("Alt Left · frame")
-        },
+        "the group toggle binding uses the default secondary key",
+        |grid_snapshot| grid_snapshot.contains("Alt Left") && !grid_snapshot.contains("Ctrl Alt Left"),
     );
     zellij.send_stdin(ARROW_DOWN);
     zellij.wait_until("search results focused", |grid_snapshot| {
@@ -1057,7 +1051,11 @@ fn switching_the_preset_updates_the_leader_keys_of_the_mouse_bindings() {
     zellij.send_stdin(ARROW_DOWN);
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("the swapped preset is applied", |grid_snapshot| {
-        grid_snapshot.contains("Alt +") && grid_snapshot.contains("[ swapped")
+        grid_snapshot.contains("[ swapped")
+            && grid_snapshot
+                .lines()
+                .iter()
+                .any(|line| line.contains("Secondary key") && line.contains("Ctrl a + Alt"))
     });
 
     zellij.send_stdin(&keys::key('/'));
@@ -1083,11 +1081,8 @@ fn switching_the_preset_updates_the_leader_keys_of_the_mouse_bindings() {
     wait_for_mouse_bindings_page(&zellij);
     enter_mouse_binding_search(&zellij);
     zellij.wait_until(
-        "the frame resize binding follows the new primary key",
-        |grid_snapshot| {
-            grid_snapshot.contains("Alt Left · frame")
-                && !grid_snapshot.contains("Ctrl Left · frame")
-        },
+        "the group toggle binding follows the new secondary key",
+        |grid_snapshot| grid_snapshot.contains("Ctrl Alt Left"),
     );
     zellij.kill_session();
 }

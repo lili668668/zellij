@@ -10,7 +10,7 @@ pub const GO_KEY: &str = "<ENTER> go";
 pub const TYPE_INTO_IT: &str = "<Alt ENTER> type";
 pub const TYPE_INTO_IT_HINT: &str = "<Alt ENTER> type into it";
 pub const TYPING_INTO: &str = "typing into";
-pub const RELEASE_KEY_HINT: &str = "<Ctrl o> <i>";
+pub const RELEASE_KEY_HINT: &str = "<Ctrl a> <o> <i>";
 pub const SESSIONS_HELP: &str = "<F1> all keys";
 pub const ATTENTION_CONFIG: &str = "session_indicator true\nmouse_mode true";
 

@@ -80,7 +80,7 @@ fn a_background_command_from_a_focused_plugin_pane_has_no_terminal_pane_id() {
     let env_file = temp_dir.path().join("env");
     let mut zellij = start_with_background_binding(&env_file);
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('a'));
     zellij.wait_until("about plugin shown", |grid_snapshot| {
         grid_snapshot.contains("About Zellij")

@@ -452,7 +452,7 @@ impl GridSnapshot {
             })
     }
     pub fn status_bar_appears(&self) -> bool {
-        self.text.contains("Ctrl +") && self.text.contains("LOCK")
+        self.text.contains("Ctrl a +") && self.text.contains("LOCK")
     }
     pub fn tab_bar_appears(&self) -> bool {
         self.text.contains("Tab #1")

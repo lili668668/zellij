@@ -1128,8 +1128,8 @@ e: fg=text_unselected.bg bg=text_unselected.bg
 
 == descended with ascend keys, Rgb
 == width 200
- 0 │ Zellij (outer ▸ my-session)  NORMAL  Tab #1  Tab #2  Tab #3                                                                                                          Ascend: <Ctrl o> + <Alt ESC>│
-   │aaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaacddddddddecddddddddecddddddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggghhhhhhhhiiihhhhhhhhh│
+ 0 │ Zellij (outer ▸ my-session)  NORMAL  Tab #1  Tab #2  Tab #3                                                                                                    Ascend: <Ctrl a> + <o> + <Alt ESC>│
+   │aaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaacddddddddecddddddddecddddddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggghhhhhhhhiiihhhiiihhhhhhhhh│
 
 a: fg=text_unselected.base bg=text_unselected.bg italic
 b: bg=text_unselected.bg dim
@@ -1216,8 +1216,8 @@ e: fg=text_unselected.bg bg=text_unselected.bg
 
 == descended with ascend keys, EightBit
 == width 200
- 0 │ Zellij (outer ▸ my-session)  NORMAL  Tab #1  Tab #2  Tab #3                                                                                                          Ascend: <Ctrl o> + <Alt ESC>│
-   │aaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaacddddddddecddddddddecddddddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggghhhhhhhhiiihhhhhhhhh│
+ 0 │ Zellij (outer ▸ my-session)  NORMAL  Tab #1  Tab #2  Tab #3                                                                                                    Ascend: <Ctrl a> + <o> + <Alt ESC>│
+   │aaaaaaaabbbbbbbbbbbbbbbbbbbbbaaaaaaaacddddddddecddddddddecddddddddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffggggggggghhhhhhhhiiihhhiiihhhhhhhhh│
 
 a: fg=text_unselected.base bg=text_unselected.bg italic
 b: bg=text_unselected.bg dim
@@ -1458,8 +1458,8 @@ e: fg=text_unselected.bg bg=text_unselected.bg
 
 == ascended with descend keys, Rgb
 == width 200
- 0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  flash ●  rung ●  work ◐  done ✓  fail ✗  need ●  mute ⊘  users [   ] 日本語 ✓              Descend: <Ctrl o>│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaabcccccccdbcccccccccccccccccccdbcccccccccccccdbccccccceedbcccccceedbccccccffdbccccccffdbcccccceedbcccccceedbccccccggdbcccccccchijcdbccccccccffdkkkkkkkkkkkkllllllllllmmmmmmmm│
+ 0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  flash ●  rung ●  work ◐  done ✓  fail ✗  need ●  mute ⊘  users [   ] 日本語 ✓        Descend: <Ctrl a> + <o>│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaabcccccccdbcccccccccccccccccccdbcccccccccccccdbccccccceedbcccccceedbccccccffdbccccccffdbcccccceedbcccccceedbccccccggdbcccccccchijcdbccccccccffdkkkkkkllllllllllmmmmmmmmnnnmmm│
 
 a: fg=text_unselected.base bg=text_unselected.bg italic
 b: fg=text_unselected.bg bg=ribbon_unselected.bg bold
@@ -1474,6 +1474,7 @@ j: fg=text_unselected.base bg=player_3
 k: fg=text_unselected.bg bg=text_unselected.bg
 l: bg=text_unselected.bg dim italic
 m: fg=text_unselected.e0 bg=text_unselected.bg bold
+n: fg=text_unselected.base bg=text_unselected.bg
 
 == width 90
  0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  +9 →          │
@@ -1539,8 +1540,8 @@ d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 
 == ascended with descend keys, EightBit
 == width 200
- 0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  flash ●  rung ●  work ◐  done ✓  fail ✗  need ●  mute ⊘  users [   ] 日本語 ✓              Descend: <Ctrl o>│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaabcccccccdbcccccccccccccccccccdbcccccccccccccdbccccccceedbcccccceedbccccccffdbccccccffdbcccccceedbcccccceedbccccccggdbcccccccchijcdbccccccccffdkkkkkkkkkkkkllllllllllmmmmmmmm│
+ 0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  flash ●  rung ●  work ◐  done ✓  fail ✗  need ●  mute ⊘  users [   ] 日本語 ✓        Descend: <Ctrl a> + <o>│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaabcccccccdbcccccccccccccccccccdbcccccccccccccdbccccccceedbcccccceedbccccccffdbccccccffdbcccccceedbcccccceedbccccccggdbcccccccchijcdbccccccccffdkkkkkkllllllllllmmmmmmmmnnnmmm│
 
 a: fg=text_unselected.base bg=text_unselected.bg italic
 b: fg=text_unselected.bg bg=ribbon_unselected.bg bold
@@ -1555,6 +1556,7 @@ j: fg=text_unselected.base bg=player_3
 k: fg=text_unselected.bg bg=text_unselected.bg
 l: bg=text_unselected.bg dim italic
 m: fg=text_unselected.e0 bg=text_unselected.bg bold
+n: fg=text_unselected.base bg=text_unselected.bg
 
 == width 90
  0 │ Zellij (my-session) NORMAL  plain  full (FULLSCREEN)  sync (SYNC)  +9 →          │

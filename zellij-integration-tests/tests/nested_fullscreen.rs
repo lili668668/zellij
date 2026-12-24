@@ -55,7 +55,7 @@ fn guest_ui_settled(guest_grid: &GridSnapshot) -> bool {
     lines
         .first()
         .map_or(false, |first_line| first_line.contains("Tab #1"))
-        && last_line_contains(guest_grid, "Ctrl +")
+        && last_line_contains(guest_grid, "Ctrl a +")
         && guest_normal_mode_bar_settled(guest_grid)
 }
 
@@ -94,7 +94,7 @@ fn boot_and_descend_on_first_load(nested: &NestedHarness) {
 }
 
 fn enter_fullscreen_from_descended_guest(nested: &NestedHarness) {
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the fullscreen bind",
         session_mode_bar_settled,
@@ -116,7 +116,7 @@ fn depth_three_descend(nested: &NestedDepthThreeHarness) {
 }
 
 fn enter_fullscreen_from_descended_inner(nested: &NestedDepthThreeHarness) {
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.inner.wait_until(
         "inner entered session mode before the fullscreen bind",
         session_mode_bar_settled,
@@ -206,7 +206,7 @@ fn toggle_off_restores_the_host_layout_exactly() {
         });
 
     let exited = nested.mark_guest_to_host();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the toggle-off bind",
         session_mode_bar_settled,
@@ -272,7 +272,7 @@ fn fullscreen_state_reaches_the_guest_on_enter_and_exit() {
         });
 
     let exited = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the toggle-off bind",
         session_mode_bar_settled,
@@ -357,7 +357,7 @@ fn breadcrumb_is_present_only_while_fullscreened() {
     );
 
     let exited = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the toggle-off bind",
         session_mode_bar_settled,
@@ -408,7 +408,7 @@ fn standalone_no_ui_fullscreen_shows_no_breadcrumb() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('F'));
 
     let fullscreened = zellij.wait_until(
@@ -504,7 +504,7 @@ fn zoom_modal_while_outer_is_ascended_still_fullscreens_the_outer() {
     nested.middle.wait_for_app_load();
 
     let ascended = nested.mark_outer_to_middle();
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.middle.wait_until(
         "middle entered session mode before the ascend key",
         session_mode_bar_settled,
@@ -546,7 +546,7 @@ fn zoom_modal_while_outer_is_ascended_still_fullscreens_the_outer() {
 fn ascend_inner_to_middle(nested: &NestedDepthThreeHarness) {
     let requested = nested.mark_inner_to_middle();
     let ascended = nested.mark_middle_to_inner();
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.inner.wait_until(
         "inner entered session mode before ascending to the middle",
         session_mode_bar_settled,
@@ -558,7 +558,7 @@ fn ascend_inner_to_middle(nested: &NestedDepthThreeHarness) {
 
 fn redescend_middle_into_inner(nested: &NestedDepthThreeHarness) {
     let descended = nested.mark_middle_to_inner();
-    nested.outer.send_stdin(&keys::ctrl('p'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('p'));
     nested.middle.wait_until(
         "middle entered pane mode before re-descending into the inner",
         |middle_grid| {
@@ -566,7 +566,7 @@ fn redescend_middle_into_inner(nested: &NestedDepthThreeHarness) {
         },
     );
     nested.outer.send_stdin(ARROW_LEFT);
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.middle.wait_until(
         "middle entered session mode before the descend key",
         session_mode_bar_settled,
@@ -586,7 +586,7 @@ fn fullscreen_from_inner_while_middle_already_fullscreen_does_not_cancel() {
 
     ascend_inner_to_middle(&nested);
 
-    nested.outer.send_stdin(&keys::ctrl('p'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('p'));
     nested.middle.wait_until(
         "middle entered pane mode before splitting a sibling",
         |middle_grid| {
@@ -602,7 +602,7 @@ fn fullscreen_from_inner_while_middle_already_fullscreen_does_not_cancel() {
     );
 
     let outer_told_true = nested.mark_outer_to_middle();
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.middle.wait_until(
         "middle entered session mode before fullscreening itself",
         session_mode_bar_settled,
@@ -696,7 +696,7 @@ fn ascend_via_focus_host_binding(nested: &NestedHarness) {
         "guest settled in normal mode before the mode key is passed through",
         guest_ui_settled,
     );
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode after the passed-through mode key",
         session_mode_bar_settled,
@@ -707,7 +707,7 @@ fn ascend_via_focus_host_binding(nested: &NestedHarness) {
 }
 
 fn split_host_sibling(nested: &NestedHarness) {
-    nested.host.send_stdin(&keys::ctrl('p'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('p'));
     nested.host.wait_until(
         "host entered pane mode before the split key",
         pane_mode_bar_settled,
@@ -723,13 +723,13 @@ fn split_host_sibling(nested: &NestedHarness) {
 
 fn descend_into_guest_on_the_left(nested: &NestedHarness) {
     let descended = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('p'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('p'));
     nested.host.wait_until(
         "host entered pane mode before the focus-left key",
         pane_mode_bar_settled,
     );
     nested.host.send_stdin(ARROW_LEFT);
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.host.wait_until(
         "host entered session mode before the descend key",
         session_mode_bar_settled,
@@ -752,7 +752,7 @@ fn host_floating_layer_is_hidden_during_nested_fullscreen_and_reappears_on_exit(
         |host_grid| host_grid.contains("HOST-SIBLING") && last_line_contains(host_grid, "LOCK"),
     );
 
-    observer.send_stdin(&keys::ctrl('p'));
+    observer.send_stdin(&keys::prefixed_ctrl('p'));
     observer.wait_until(
         "observer entered pane mode before the floating pane",
         |host_grid| host_grid.contains("PANE") && host_grid.contains("Move"),
@@ -802,7 +802,7 @@ fn host_floating_layer_is_hidden_during_nested_fullscreen_and_reappears_on_exit(
     );
 
     let exited = nested.mark_guest_to_host();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the toggle-off bind",
         session_mode_bar_settled,
@@ -850,7 +850,7 @@ fn restoring_the_innermost_fullscreen_unzooms_the_whole_chain() {
     let bubbled = nested.mark_inner_to_middle();
     let outer_told = nested.mark_outer_to_middle();
     let middle_told = nested.mark_middle_to_inner();
-    nested.outer.send_stdin(&keys::ctrl('o'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('o'));
     nested.inner.wait_until(
         "inner entered session mode before the toggle-off bind",
         session_mode_bar_settled,

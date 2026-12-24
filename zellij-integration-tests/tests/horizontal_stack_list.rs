@@ -176,11 +176,11 @@ fn shift_s_in_pane_mode_switches_a_stack_between_a_column_and_a_row() {
     let mut zellij = start_with_stack(TERMINAL_SIZE, "", "", 3, 1);
     wait_for_column_with_selected(&zellij, "Pane #1");
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('S'));
     wait_for_row_with_selected(&zellij, "Pane #1");
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('S'));
     wait_for_column_with_selected(&zellij, "Pane #1");
     zellij.quit();
@@ -192,7 +192,7 @@ fn the_config_option_makes_new_stacks_show_their_titles_in_a_row() {
         .with_config(r#"stacked_pane_list_orientation "horizontal""#)
         .start();
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('s'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);

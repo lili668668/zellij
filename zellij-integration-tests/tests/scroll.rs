@@ -24,8 +24,8 @@ fn page_scroll_up() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
 
     let grid_snapshot = zellij.wait_until("scrolled up by a page", |grid_snapshot| {
         grid_snapshot.contains("PgDn|PgUp")
@@ -41,13 +41,13 @@ fn page_scroll_down() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
     zellij.wait_until("scrolled up by a page", |grid_snapshot| {
         grid_snapshot.contains("PgDn|PgUp") && !grid_snapshot.contains(LAST_LINE)
     });
 
-    zellij.send_stdin(&keys::ctrl('f'));
+    zellij.send_stdin(&keys::prefixed_ctrl('f'));
 
     let grid_snapshot =
         zellij.wait_until("scrolled back down toward the bottom", |grid_snapshot| {
@@ -64,7 +64,7 @@ fn half_page_scroll_up() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('u'));
 
     let grid_snapshot = zellij.wait_until("scrolled up by half a page", |grid_snapshot| {
@@ -81,7 +81,7 @@ fn half_page_scroll_down() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('u'));
     zellij.wait_until("scrolled up by half a page", |grid_snapshot| {
         grid_snapshot.contains("PgDn|PgUp") && !grid_snapshot.contains(LAST_LINE)
@@ -104,7 +104,7 @@ fn scroll_down_one_line() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('k'));
     zellij.send_stdin(&keys::key('k'));
     zellij.wait_until("scrolled up two lines", |grid_snapshot| {
@@ -125,13 +125,13 @@ fn scroll_to_bottom() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
     zellij.wait_until("scrolled up by a page", |grid_snapshot| {
         grid_snapshot.contains("PgDn|PgUp") && !grid_snapshot.contains(LAST_LINE)
     });
 
-    zellij.send_stdin(&keys::ctrl('c'));
+    zellij.send_stdin(&keys::prefixed_ctrl('c'));
 
     let grid_snapshot =
         zellij.wait_until("returned to the bottom in normal mode", |grid_snapshot| {
@@ -148,7 +148,7 @@ fn scroll_position_is_kept_when_leaving_scroll_mode() {
     let mut zellij = start_zellij();
     fill_pane_past_viewport(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     for _ in 0..4 {
         zellij.send_stdin(&keys::key('k'));
     }
@@ -156,7 +156,7 @@ fn scroll_position_is_kept_when_leaving_scroll_mode() {
         grid_snapshot.contains("SCROLL 4/") && grid_snapshot.contains("PgDn|PgUp")
     });
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
 
     let grid_snapshot = zellij.wait_until(
         "normal mode restored with the viewport left where it was",
@@ -184,7 +184,7 @@ fn focusing_a_scrolled_pane_re_enters_scroll_mode_at_the_same_offset() {
     });
 
     zellij.send_stdin(&keys::alt('k'));
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     for _ in 0..4 {
         zellij.send_stdin(&keys::key('k'));
     }
@@ -192,7 +192,7 @@ fn focusing_a_scrolled_pane_re_enters_scroll_mode_at_the_same_offset() {
         grid_snapshot.contains("SCROLL: 4/") && grid_snapshot.contains("PgDn|PgUp")
     });
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.wait_until("left scroll mode with the offset kept", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains("SCROLL: 4/")
     });

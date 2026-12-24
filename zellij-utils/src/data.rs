@@ -111,6 +111,8 @@ impl FromStr for KeyWithModifier {
     }
 }
 
+pub const PREFIX_KEY_LABEL: &str = "Ctrl a";
+
 #[derive(Debug, Clone, Eq, Serialize, Deserialize, PartialOrd, Ord)]
 pub struct KeyWithModifier {
     pub bare_key: BareKey,
@@ -306,6 +308,26 @@ pub enum KeyModifier {
     Super,
 }
 
+impl KeyModifier {
+    /// How modifiers shared by several keys are written in front of them, `Ctrl` being
+    /// pressed as the prefix key.
+    pub fn pressed_label(modifiers: &[KeyModifier], separator: &str) -> String {
+        let held = modifiers
+            .iter()
+            .filter(|modifier| **modifier != KeyModifier::Ctrl)
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(separator);
+        if !modifiers.contains(&KeyModifier::Ctrl) {
+            held
+        } else if held.is_empty() {
+            PREFIX_KEY_LABEL.to_owned()
+        } else {
+            format!("{} + {}", PREFIX_KEY_LABEL, held)
+        }
+    }
+}
+
 impl FromStr for KeyModifier {
     type Err = Box<dyn std::error::Error>;
     fn from_str(key_str: &str) -> Result<Self, Self::Err> {
@@ -468,6 +490,55 @@ impl KeyWithModifier {
     pub fn with_ctrl_modifier(mut self) -> Self {
         self.key_modifiers.insert(KeyModifier::Ctrl);
         self
+    }
+    /// The key that has to be pressed and released before any `Ctrl` binding.
+    pub fn prefix() -> Self {
+        KeyWithModifier::new(BareKey::Char('a')).with_ctrl_modifier()
+    }
+    pub fn is_prefix(&self) -> bool {
+        *self == Self::prefix()
+    }
+    /// The keys to press one after the other in order to trigger a binding stored as `self`.
+    pub fn pressed_sequence(&self) -> Vec<KeyWithModifier> {
+        if self.key_modifiers.contains(&KeyModifier::Ctrl) {
+            let mut after_prefix = self.clone();
+            after_prefix.key_modifiers.remove(&KeyModifier::Ctrl);
+            vec![Self::prefix(), after_prefix]
+        } else {
+            vec![self.clone()]
+        }
+    }
+    /// The keys of `pressed_sequence` written out and joined by `separator`.
+    pub fn pressed_label(&self, separator: &str) -> String {
+        self.pressed_sequence()
+            .iter()
+            .map(ToString::to_string)
+            .collect::<Vec<_>>()
+            .join(separator)
+    }
+    /// The keys of `pressed_sequence`, each in its own brackets: `<Ctrl a> <p>`.
+    pub fn bracketed_label(&self) -> String {
+        format!("<{}>", self.pressed_label("> <"))
+    }
+    /// The modifiers that can be written once in front of all of `keys`. There are none if
+    /// only some of the keys need the prefix.
+    pub fn shared_modifiers<'a>(
+        keys: impl IntoIterator<Item = &'a KeyWithModifier>,
+    ) -> Vec<KeyModifier> {
+        let mut shared: Option<BTreeSet<KeyModifier>> = None;
+        let mut needs_prefix = false;
+        for key in keys {
+            needs_prefix |= key.key_modifiers.contains(&KeyModifier::Ctrl);
+            shared = Some(match shared {
+                Some(shared) => shared.intersection(&key.key_modifiers).copied().collect(),
+                None => key.key_modifiers.clone(),
+            });
+        }
+        let shared = shared.unwrap_or_default();
+        if needs_prefix && !shared.contains(&KeyModifier::Ctrl) {
+            return vec![];
+        }
+        shared.into_iter().collect()
     }
     pub fn with_super_modifier(mut self) -> Self {
         self.key_modifiers.insert(KeyModifier::Super);
@@ -2871,6 +2942,8 @@ pub struct ModeInfo {
     pub remote_client: Option<String>,
     #[serde(default)]
     pub hidden_bars: HiddenBars,
+    #[serde(default)]
+    pub prefix_pending: Option<bool>,
 }
 
 pub const ALL_BARS: &str = "all";
@@ -3095,7 +3168,6 @@ pub struct KeybindPresetWithError {
 #[derive(Debug, Clone, Default, PartialEq, Eq, Deserialize, Serialize)]
 pub struct KeybindsSelectionSnapshot {
     pub preset: Option<String>,
-    pub primary: Option<String>,
     pub secondary: Option<String>,
     pub unlock: Option<String>,
     pub clears_defaults: bool,

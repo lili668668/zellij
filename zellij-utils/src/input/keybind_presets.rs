@@ -17,7 +17,8 @@ use std::str::FromStr;
 use std::sync::Arc;
 
 pub const DEFAULT_KEYBIND_PRESET: &str = "default";
-pub const LEADER_PLACEHOLDERS: [&str; 3] = ["primary", "secondary", "unlock"];
+pub const LEADER_PLACEHOLDERS: [&str; 2] = ["secondary", "unlock"];
+pub const REMOVED_PRIMARY_LEADER: &str = "primary";
 
 pub const DEFAULT_KEYBIND_PRESET_ASSET: &str = include_str!(concat!(
     env!("CARGO_MANIFEST_DIR"),
@@ -200,7 +201,6 @@ impl MousebindChanges {
 #[derive(Debug, Clone, PartialEq, Default, Serialize, Deserialize)]
 pub struct KeybindsSelection {
     pub preset: Option<String>,
-    pub primary: Option<String>,
     pub secondary: Option<String>,
     pub unlock: Option<String>,
     pub changes: KeybindChanges,
@@ -209,14 +209,12 @@ pub struct KeybindsSelection {
 impl KeybindsSelection {
     pub fn is_empty(&self) -> bool {
         self.preset.is_none()
-            && self.primary.is_none()
             && self.secondary.is_none()
             && self.unlock.is_none()
             && self.changes.is_empty()
     }
     pub fn leader(&self, placeholder: &str) -> Option<&String> {
         match placeholder {
-            "primary" => self.primary.as_ref(),
             "secondary" => self.secondary.as_ref(),
             "unlock" => self.unlock.as_ref(),
             _ => None,
@@ -224,7 +222,6 @@ impl KeybindsSelection {
     }
     pub fn set_leader(&mut self, placeholder: &str, value: Option<String>) {
         match placeholder {
-            "primary" => self.primary = value,
             "secondary" => self.secondary = value,
             "unlock" => self.unlock = value,
             _ => {},
@@ -373,9 +370,15 @@ fn collect_placeholders(node: &KdlNode, found: &mut BTreeSet<String>) -> Result<
             }
             if let Some(text) = entry.value().as_string() {
                 for placeholder in placeholders_in(text) {
+                    if placeholder == REMOVED_PRIMARY_LEADER {
+                        return Err(format!(
+                            "The key '{}' uses {{primary}}, which was removed: write 'Ctrl' instead (Ctrl bindings are pressed as Ctrl a, then the key)",
+                            text
+                        ));
+                    }
                     if !LEADER_PLACEHOLDERS.contains(&placeholder.as_str()) {
                         return Err(format!(
-                            "Unknown placeholder '{{{}}}' in key '{}'; the known placeholders are {{primary}}, {{secondary}} and {{unlock}}",
+                            "Unknown placeholder '{{{}}}' in key '{}'; the known placeholders are {{secondary}} and {{unlock}}",
                             placeholder, text
                         ));
                     }
@@ -447,9 +450,15 @@ impl KeybindPreset {
             if let Some(default_values) = header.get("defaults").and_then(|node| node.children()) {
                 for node in default_values.nodes() {
                     let name = node.name().value();
+                    if name == REMOVED_PRIMARY_LEADER {
+                        return Err(
+                            "The 'primary' default in the preset header was removed: write 'Ctrl' in the keys instead (Ctrl bindings are pressed as Ctrl a, then the key)"
+                                .to_owned(),
+                        );
+                    }
                     if !LEADER_PLACEHOLDERS.contains(&name) {
                         return Err(format!(
-                            "Unknown default '{}' in the preset header; the known values are primary, secondary and unlock",
+                            "Unknown default '{}' in the preset header; the known values are secondary and unlock",
                             name
                         ));
                     }
@@ -504,17 +513,11 @@ impl KeybindPreset {
             }
             values.insert(placeholder.clone(), value);
         }
-        if let (Some(primary), Some(secondary)) = (values.get("primary"), values.get("secondary")) {
-            let modifier_set = |value: &str| -> BTreeSet<String> {
-                value
-                    .split_whitespace()
-                    .map(|part| part.to_lowercase())
-                    .collect()
-            };
-            if modifier_set(primary) == modifier_set(secondary) {
+        if let Some(secondary) = values.get("secondary") {
+            if secondary.eq_ignore_ascii_case("ctrl") {
                 return Err(format!(
-                    "The primary and secondary values are both '{}'; they must differ",
-                    primary
+                    "The secondary value is '{}', which is taken by the Ctrl bindings (pressed as Ctrl a, then the key); choose something else",
+                    secondary
                 ));
             }
         }
@@ -976,7 +979,6 @@ impl Config {
     pub fn command_line_keybinds(&self) -> KeybindsSelection {
         KeybindsSelection {
             preset: self.options.keybinds_preset.clone(),
-            primary: self.options.keybinds_primary.clone(),
             secondary: self.options.keybinds_secondary.clone(),
             unlock: self.options.keybinds_unlock.clone(),
             changes: KeybindChanges::default(),
@@ -987,7 +989,6 @@ impl Config {
     }
     pub fn set_command_line_keybinds(&mut self, options: &Options) {
         self.options.keybinds_preset = options.keybinds_preset.clone();
-        self.options.keybinds_primary = options.keybinds_primary.clone();
         self.options.keybinds_secondary = options.keybinds_secondary.clone();
         self.options.keybinds_unlock = options.keybinds_unlock.clone();
     }
@@ -1099,7 +1100,6 @@ impl Config {
         let layers = &self.keybinds_layers;
         KeybindsSelectionSnapshot {
             preset: layers.user.preset.clone(),
-            primary: layers.user.primary.clone(),
             secondary: layers.user.secondary.clone(),
             unlock: layers.user.unlock.clone(),
             clears_defaults: layers.user.changes.clear_defaults,

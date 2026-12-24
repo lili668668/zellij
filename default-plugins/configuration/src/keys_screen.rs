@@ -1,4 +1,5 @@
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+use std::str::FromStr;
 
 use zellij_tile::prelude::*;
 
@@ -6,13 +7,11 @@ use crate::settings::kdl_string;
 use crate::ui_components::{print_link, request_close};
 
 const LABEL_WIDTH: usize = 16;
-const PRESET_EXPLANATION: &str =
-    "Presets change how modes are reached and help avoid key clashes with other programs";
+const PRESET_EXPLANATION: &str = "Presets change which keys are bound and how modes are reached";
 const FIELD_WIDTH: usize = 44;
 const CUSTOM_PRESET: &str = "custom";
 const SAVED_PRESET_NAME: &str = "my-keybindings";
-const MODIFIER_CHOICES: [&str; 8] = [
-    "Ctrl",
+const MODIFIER_CHOICES: [&str; 7] = [
     "Alt",
     "Super",
     "Ctrl Alt",
@@ -25,7 +24,6 @@ const MODIFIER_CHOICES: [&str; 8] = [
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum KeysField {
     Preset,
-    Primary,
     Secondary,
     Unlock,
     SaveAsPreset,
@@ -72,7 +70,7 @@ enum SetupAction {
 }
 
 const SETUP_ACTIONS: [(&str, &str, SetupAction); 2] = [
-    ("<Ctrl a>", "Save and finish", SetupAction::Finish),
+    ("<Ctrl a> <a>", "Save and finish", SetupAction::Finish),
     ("<Esc>", "Go back", SetupAction::Back),
 ];
 
@@ -90,9 +88,36 @@ fn preset_label(name: &str) -> String {
         .collect();
     let label = words.join(" ");
     if name == "unlock-first" {
-        format!("{} (Avoids Collisions)", label)
+        format!("{} (Single Keys Once Unlocked)", label)
     } else {
         label
+    }
+}
+
+fn pressed_keys(keys: &str) -> String {
+    keys.split(" + ")
+        .map(|part| {
+            KeyWithModifier::from_str(part)
+                .map(|key| key.pressed_label(" + "))
+                .unwrap_or_else(|_| part.to_owned())
+        })
+        .collect::<Vec<_>>()
+        .join(" + ")
+}
+
+pub fn pressed_modifiers(modifiers: &str) -> String {
+    modifiers
+        .split_whitespace()
+        .map(KeyModifier::from_str)
+        .collect::<Result<Vec<_>, _>>()
+        .map(|modifiers| KeyModifier::pressed_label(&modifiers, " "))
+        .unwrap_or_else(|_| modifiers.to_owned())
+}
+
+fn pressed_leader_value(placeholder: &str, value: &str) -> String {
+    match placeholder {
+        "secondary" => pressed_modifiers(value),
+        _ => pressed_keys(value),
     }
 }
 
@@ -209,7 +234,6 @@ impl KeysScreen {
             .get(placeholder)
             .cloned()
             .or_else(|| match placeholder {
-                "primary" => self.selection.primary.clone(),
                 "secondary" => self.selection.secondary.clone(),
                 "unlock" => self.selection.unlock.clone(),
                 _ => None,
@@ -276,30 +300,27 @@ impl KeysScreen {
                     Button::new("Save as a preset").accent_brackets(),
                 );
             }
-            for (field, placeholder, label) in [
-                (KeysField::Primary, "primary", "Primary key"),
-                (KeysField::Secondary, "secondary", "Secondary key"),
-            ] {
-                if self.uses(placeholder) {
-                    let current = self.leader_value(placeholder);
-                    let choices = self.modifier_choices(&current);
-                    let selected = current
-                        .and_then(|current| choices.iter().position(|c| *c == current))
-                        .unwrap_or(0);
-                    self.elements.add(
-                        field,
-                        Dropdown::new(label, choices)
-                            .selected(selected)
-                            .label_width(LABEL_WIDTH)
-                            .accent_brackets(),
-                    );
-                }
+            if self.uses("secondary") {
+                let current = self.leader_value("secondary");
+                let choices = self.modifier_choices(&current);
+                let selected = current
+                    .and_then(|current| choices.iter().position(|c| *c == current))
+                    .unwrap_or(0);
+                let choices: Vec<String> = choices.iter().map(|c| pressed_modifiers(c)).collect();
+                self.elements.add(
+                    KeysField::Secondary,
+                    Dropdown::new("Secondary key", choices)
+                        .selected(selected)
+                        .label_width(LABEL_WIDTH)
+                        .accent_brackets(),
+                );
             }
             if self.uses("unlock") {
                 let label = if self.capturing_unlock {
                     "press a key…".to_owned()
                 } else {
                     self.leader_value("unlock")
+                        .map(|value| pressed_keys(&value))
                         .unwrap_or_else(|| "not set".to_owned())
                 };
                 self.elements.add(
@@ -373,41 +394,23 @@ impl KeysScreen {
         }
         self.apply(format!("keybinds preset={}", kdl_string(name)));
     }
-    fn modifier_set(value: &str) -> BTreeSet<String> {
-        value
-            .split_whitespace()
-            .map(|part| part.to_lowercase())
-            .collect()
-    }
     fn set_leader(&mut self, placeholder: &str, value: String) {
         if value.trim().is_empty() {
             self.notice = Some(format!("The {} key cannot be empty", placeholder));
             self.rebuild();
             return;
         }
-        let other = match placeholder {
-            "primary" => Some("secondary"),
-            "secondary" => Some("primary"),
-            _ => None,
-        };
-        if let Some(other) = other.filter(|other| self.uses(other)) {
-            if let Some(other_value) = self.leader_value(other) {
-                if Self::modifier_set(&other_value) == Self::modifier_set(&value) {
-                    self.notice = Some(format!(
-                        "The primary and secondary keys must differ (both would be {})",
-                        value
-                    ));
-                    self.rebuild();
-                    return;
-                }
-            }
+        if placeholder == "secondary" && value.trim().eq_ignore_ascii_case("ctrl") {
+            self.notice = Some("The secondary key cannot be Ctrl".to_owned());
+            self.rebuild();
+            return;
         }
         if self.leader_value(placeholder).as_deref() == Some(value.as_str()) {
             return;
         }
         if self.selection.set_on_command_line {
             let mut attributes = format!("preset={}", kdl_string(&self.selection.active.name));
-            for other in ["primary", "secondary", "unlock"] {
+            for other in ["secondary", "unlock"] {
                 if other == placeholder || !self.uses(other) {
                     continue;
                 }
@@ -701,15 +704,19 @@ impl KeysScreen {
                         };
                         self.choose_preset(&name)
                     },
-                    (KeysField::Primary, UiResponse::Changed(UiValue::Choice { label, .. })) => {
-                        self.set_leader("primary", label)
-                    },
-                    (KeysField::Secondary, UiResponse::Changed(UiValue::Choice { label, .. })) => {
-                        self.set_leader("secondary", label)
+                    (
+                        KeysField::Secondary,
+                        UiResponse::Changed(UiValue::Choice { index, label }),
+                    ) => {
+                        let choices = self.modifier_choices(&self.leader_value("secondary"));
+                        self.set_leader("secondary", choices.get(index).cloned().unwrap_or(label))
                     },
                     (KeysField::Unlock, UiResponse::Activated) => {
                         self.capturing_unlock = true;
-                        self.notice = Some("Press the new unlock key (Esc cancels)".to_owned());
+                        self.notice = Some(
+                            "Press the new unlock key (for Ctrl: Ctrl a, then the key; Esc cancels)"
+                                .to_owned(),
+                        );
                         self.rebuild();
                     },
                     (KeysField::SaveAsPreset, UiResponse::Activated) => {
@@ -855,15 +862,18 @@ impl KeysScreen {
     }
     fn with_leader_values(&self, text: &str) -> String {
         let mut substituted = text.to_owned();
-        for placeholder in ["primary", "secondary", "unlock"] {
+        for placeholder in ["secondary", "unlock"] {
             if let Some(value) = self.leader_value(placeholder) {
-                substituted = substituted.replace(&format!("{{{}}}", placeholder), &value);
+                substituted = substituted.replace(
+                    &format!("{{{}}}", placeholder),
+                    &pressed_leader_value(placeholder, &value),
+                );
             }
         }
         substituted
     }
     fn example_line(&self, keys: &str, text: &str, width: usize) -> Text {
-        let keys = self.with_leader_values(keys);
+        let keys = self.with_leader_values(&pressed_keys(keys));
         let text = self.with_leader_values(text);
         let prefix = "";
         let line = format!("{}{} {}", prefix, keys, text);
@@ -907,12 +917,17 @@ impl KeysScreen {
         if self.is_custom() {
             return "Every key is defined in your config file".to_owned();
         }
-        let leaders: Vec<String> = ["primary", "secondary", "unlock"]
+        let leaders: Vec<String> = ["secondary", "unlock"]
             .iter()
             .filter(|placeholder| self.selection.active.uses_placeholder(placeholder))
             .filter_map(|placeholder| {
-                self.leader_value(placeholder)
-                    .map(|value| format!("{} {}", placeholder, value))
+                self.leader_value(placeholder).map(|value| {
+                    format!(
+                        "{} {}",
+                        placeholder,
+                        pressed_leader_value(placeholder, &value)
+                    )
+                })
             })
             .collect();
         if leaders.is_empty() {
@@ -1029,12 +1044,10 @@ impl KeysScreen {
             }
             row += 1;
             let mut has_leaders = false;
-            for field in [KeysField::Primary, KeysField::Secondary] {
-                if self.elements.get(&field).is_some() {
-                    rows.push((field, row));
-                    row += 1;
-                    has_leaders = true;
-                }
+            if self.elements.get(&KeysField::Secondary).is_some() {
+                rows.push((KeysField::Secondary, row));
+                row += 1;
+                has_leaders = true;
             }
             if self.elements.get(&KeysField::Unlock).is_some() {
                 lines.push((row, Text::from("Unlock key")));
@@ -1329,7 +1342,55 @@ mod setup_label_tests {
         assert_eq!(preset_label("my_own-keys"), "My Own Keys");
         assert_eq!(
             preset_label("unlock-first"),
-            "Unlock First (Avoids Collisions)"
+            "Unlock First (Single Keys Once Unlocked)"
         );
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn screen_with_unlock_first() -> KeysScreen {
+        let mut screen = KeysScreen::new(false);
+        screen.selection.active.name = "unlock-first".to_owned();
+        screen
+            .selection
+            .active_values
+            .insert("secondary".to_owned(), "Ctrl Alt".to_owned());
+        screen
+            .selection
+            .active_values
+            .insert("unlock".to_owned(), "Ctrl g".to_owned());
+        screen.selection.active.description =
+            Some("Single key modes available after unlocking with {unlock}, eg.:".to_owned());
+        screen
+    }
+
+    #[test]
+    fn example_keys_are_written_as_they_are_pressed() {
+        assert_eq!(pressed_keys("Ctrl p"), "Ctrl a + p");
+        assert_eq!(pressed_keys("Alt n"), "Alt n");
+        assert_eq!(pressed_keys("Ctrl g + p"), "Ctrl a + g + p");
+        assert_eq!(pressed_modifiers("Alt"), "Alt");
+        assert_eq!(pressed_modifiers("Ctrl Alt"), "Ctrl a + Alt");
+    }
+
+    #[test]
+    fn leader_placeholders_are_filled_with_the_pressed_keys() {
+        let screen = screen_with_unlock_first();
+        assert_eq!(
+            screen.with_leader_values("unlocking with {unlock}"),
+            "unlocking with Ctrl a + g"
+        );
+        assert_eq!(screen.with_leader_values("{secondary} n"), "Ctrl a + Alt n");
+    }
+
+    #[test]
+    fn plain_control_is_not_offered_as_the_secondary_key() {
+        let screen = KeysScreen::new(false);
+        let choices = screen.modifier_choices(&None);
+        assert!(!choices.iter().any(|choice| choice == "Ctrl"));
+        assert!(choices.iter().any(|choice| choice == "Ctrl Alt"));
     }
 }

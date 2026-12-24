@@ -86,12 +86,12 @@ fn wait_for(what: &str, condition: impl Fn() -> bool) {
 }
 
 fn open_setup_from_settings(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("settings screen opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
     });
-    zellij.send_stdin(&keys::ctrl('w'));
+    zellij.send_stdin(&keys::prefixed_ctrl('w'));
     wait_for_setup_items(zellij);
 }
 
@@ -142,7 +142,7 @@ fn approve_with_nothing_ticked(zellij: &TestSession) {
 }
 
 fn assert_no_setup_screen(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until("session manager opened", |grid_snapshot| {
         grid_snapshot.contains("Session: ")

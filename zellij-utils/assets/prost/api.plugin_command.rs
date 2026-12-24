@@ -572,8 +572,6 @@ pub struct LeaderValue {
 pub struct KeybindsSelectionSnapshot {
     #[prost(string, optional, tag = "1")]
     pub preset: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag = "2")]
-    pub primary: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "3")]
     pub secondary: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "4")]

@@ -17,7 +17,7 @@ fn cannot_split_terminals_vertically_when_active_terminal_is_too_small() {
     });
     let (width_before_split, _) = terminal.wait_for_size("first terminal sized", |_, _| true);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
 
     terminal.output(b"done");
@@ -26,7 +26,6 @@ fn cannot_split_terminals_vertically_when_active_terminal_is_too_small() {
         "split attempt processed, chrome rendered",
         |grid_snapshot| {
             grid_snapshot.contains("done")
-                && grid_snapshot.contains("Ctrl +")
                 && grid_snapshot
                     .lines()
                     .first()
@@ -44,7 +43,7 @@ fn key_after_mode_switch_is_interpreted_in_new_mode_not_leaked_to_pane() {
     let mut zellij = start_zellij();
     let first_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
 
     let second_terminal = zellij.expect_pty_spawn();
@@ -63,7 +62,7 @@ fn toggle_pane_fullscreen() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
 
     let grid_snapshot = zellij.wait_until("focused pane is fullscreen", |grid_snapshot| {
@@ -81,7 +80,7 @@ fn new_pane_while_fullscreen_breaks_out_of_fullscreen() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
     zellij.wait_until("focused pane is fullscreen", |grid_snapshot| {
         grid_snapshot.contains("(FULLSCREEN)")
@@ -115,7 +114,7 @@ fn closing_the_fullscreen_pane_restores_the_remaining_layout() {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(62).row(2))
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let third_terminal = zellij.expect_pty_spawn();
     third_terminal.output(PROMPT);
@@ -123,13 +122,13 @@ fn closing_the_fullscreen_pane_restores_the_remaining_layout() {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(62).row(13))
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
     zellij.wait_until("third pane is fullscreen", |grid_snapshot| {
         grid_snapshot.contains("(FULLSCREEN)")
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
     let after_close = zellij.wait_until(
         "fullscreen pane closed, two panes restored",
@@ -154,7 +153,7 @@ fn close_pane() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
 
     let grid_snapshot =
@@ -170,7 +169,7 @@ fn closing_last_pane_exits_zellij() {
     let zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
 
     zellij.wait_until(
@@ -200,7 +199,7 @@ fn toggle_floating_panes() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -218,7 +217,7 @@ fn undo_rename_pane() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('c'));
     zellij.send_stdin(b"aa");
 
@@ -277,7 +276,7 @@ fn move_focus_up_in_pane_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_down_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('k'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -294,7 +293,7 @@ fn move_focus_down_in_pane_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_down_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('k'));
     zellij.wait_until("focus moved to the upper pane", |grid_snapshot| {
         grid_snapshot.cursor_is_at(col(2).row(2))
@@ -321,7 +320,7 @@ fn move_pane_swaps_with_neighbor() {
         appears_in_order(grid_snapshot, &["AAA", "BBB"])
     });
 
-    zellij.send_stdin(&keys::ctrl('h'));
+    zellij.send_stdin(&keys::prefixed_ctrl('h'));
     zellij.send_stdin(&keys::key('n'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -343,7 +342,7 @@ fn move_pane_backwards_swaps_with_neighbor() {
         appears_in_order(grid_snapshot, &["AAA", "BBB"])
     });
 
-    zellij.send_stdin(&keys::ctrl('h'));
+    zellij.send_stdin(&keys::prefixed_ctrl('h'));
     zellij.send_stdin(&keys::key('p'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -365,7 +364,7 @@ fn move_pane_left() {
         appears_in_order(grid_snapshot, &["AAA", "BBB"])
     });
 
-    zellij.send_stdin(&keys::ctrl('h'));
+    zellij.send_stdin(&keys::prefixed_ctrl('h'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -387,7 +386,7 @@ fn move_pane_down() {
         appears_in_order(grid_snapshot, &["AAA", "BBB"])
     });
 
-    zellij.send_stdin(&keys::ctrl('h'));
+    zellij.send_stdin(&keys::prefixed_ctrl('h'));
     zellij.send_stdin(&keys::key('k'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -404,7 +403,7 @@ fn toggle_pane_embed_or_floating() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('e'));
 
     let grid_snapshot = zellij.wait_until("focused pane became floating", |grid_snapshot| {
@@ -419,7 +418,7 @@ fn toggle_pane_pinned() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -427,7 +426,7 @@ fn toggle_pane_pinned() {
         grid_snapshot.cursor_is_at(col(33).row(8))
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('i'));
 
     let grid_snapshot = zellij.wait_until("floating pane pinned", |grid_snapshot| {
@@ -463,7 +462,7 @@ fn move_focus_or_tab_switches_tab_when_single_pane() {
         grid_snapshot.contains("oneone")
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -486,7 +485,7 @@ fn new_pane_in_pane_mode() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('n'));
     let grid_snapshot = spawn_second_pane_and_wait_for_grid(&zellij, col(62).row(2));
     assert_snapshot!(normalized(&grid_snapshot));
@@ -509,7 +508,7 @@ fn split_pane_downward() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let grid_snapshot = spawn_second_pane_and_wait_for_grid(&zellij, col(2).row(13));
     assert_snapshot!(normalized(&grid_snapshot));
@@ -521,7 +520,7 @@ fn new_stacked_pane() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('s'));
     let grid_snapshot = spawn_second_pane_and_wait_for_grid(&zellij, col(2).row(4));
     assert_snapshot!(normalized(&grid_snapshot));
@@ -534,7 +533,7 @@ fn move_focus_left_in_pane_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -551,7 +550,7 @@ fn move_focus_right_in_pane_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('h'));
     zellij.wait_until("focus moved to the left pane", |grid_snapshot| {
         grid_snapshot.cursor_is_at(col(2).row(2))
@@ -573,7 +572,7 @@ fn switch_focus_in_pane_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('p'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -585,7 +584,7 @@ fn switch_focus_in_pane_mode() {
 }
 
 fn cycle_pane_frames(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('z'));
 }
 
@@ -665,7 +664,7 @@ fn toggle_frames_with_floating_pane() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -697,7 +696,7 @@ fn toggle_frames_with_stacked_panes() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('s'));
     spawn_second_pane_and_wait_for_grid(&zellij, col(2).row(4));
 
@@ -739,7 +738,7 @@ fn start_without_pane_frames() {
         },
     );
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);

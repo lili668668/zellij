@@ -53,7 +53,7 @@ fn claim_framed_terminal(zellij: &TestSession, marker: &'static str) -> FakePtyH
 }
 
 fn split_right_framed(zellij: &TestSession, marker: &'static str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(marker.as_bytes());
@@ -64,7 +64,7 @@ fn split_right_framed(zellij: &TestSession, marker: &'static str) -> FakePtyHand
 }
 
 fn open_floating_framed(zellij: &TestSession, marker: &'static str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(marker.as_bytes());
@@ -134,14 +134,14 @@ fn double_clicking_a_floating_pane_frame_toggles_fullscreen() {
 }
 
 fn lock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface locked", |grid_snapshot| {
         grid_snapshot.contains("LOCK") && !grid_snapshot.contains("PANE")
     });
 }
 
 fn unlock_interface(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked", |grid_snapshot| {
         grid_snapshot.status_bar_appears()
     });

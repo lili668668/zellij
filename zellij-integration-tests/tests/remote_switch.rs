@@ -162,7 +162,7 @@ fn switching_to_a_remote_session_and_toggling_back_and_forth_with_the_history_ke
     open_the_remote_session_from_the_sessions_list(&zellij);
     follow_into_the_remote_session(&mut zellij);
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode offers the way home", |grid_snapshot| {
         grid_snapshot.contains("SESSION")
             && (grid_snapshot.contains(&format!("back to {}", HOME))
@@ -171,7 +171,7 @@ fn switching_to_a_remote_session_and_toggling_back_and_forth_with_the_history_ke
     zellij.send_stdin(&keys::TAB);
     follow_back_home(&mut zellij);
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode offers the remote session", |grid_snapshot| {
         grid_snapshot.contains("SESSION")
             && (grid_snapshot.contains(&format!("back to {}", REMOTE))
@@ -217,7 +217,7 @@ fn detaching_inside_the_remote_session_returns_to_the_session_it_was_opened_from
     let mut zellij = start_home();
     open_the_remote_session_from_the_sessions_list(&zellij);
     follow_into_the_remote_session(&mut zellij);
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode", |grid_snapshot| {
         grid_snapshot.contains("SESSION")
     });
@@ -260,7 +260,7 @@ fn share_this_machine_and_copy_the_connection_line(machine: &TestSession) -> Str
     machine.wait_until("the session manager opens", |grid_snapshot| {
         grid_snapshot.contains("Sessions (")
     });
-    machine.send_stdin(&keys::ctrl('e'));
+    machine.send_stdin(&keys::prefixed_ctrl('e'));
     machine.wait_until("the remote machines dialog opens", |grid_snapshot| {
         grid_snapshot.contains("Share this machine")
     });
@@ -314,7 +314,7 @@ fn add_the_other_machine_with_its_connection_line(zellij: &TestSession, line: &s
     zellij.wait_until("the session manager opens", |grid_snapshot| {
         grid_snapshot.contains("Sessions (")
     });
-    zellij.send_stdin(&keys::ctrl('e'));
+    zellij.send_stdin(&keys::prefixed_ctrl('e'));
     zellij.wait_until("the remote servers page opens", |grid_snapshot| {
         grid_snapshot.contains("+ Add a server…") && grid_snapshot.contains("<→> - open")
     });
@@ -444,7 +444,7 @@ fn see_this_machine_connected_on_the_other_one(machine: &TestSession) {
     machine.wait_until("the session manager opens", |grid_snapshot| {
         grid_snapshot.contains("Sessions (")
     });
-    machine.send_stdin(&keys::ctrl('e'));
+    machine.send_stdin(&keys::prefixed_ctrl('e'));
     machine.wait_until("the remote machines dialog opens", |grid_snapshot| {
         grid_snapshot.contains("Connected machines (")
     });

@@ -1,5 +1,7 @@
 use crate::click_actions::ClickRegion;
-use crate::compact_bar::keybind_utils::{KeybindProcessor, TooltipEntry};
+use crate::compact_bar::keybind_utils::{KeybindProcessor, TooltipEntry, PRESSED_KEY_SEPARATOR};
+use crate::painting::highlight_pending_prefix;
+use crate::status_bar::is_prefix_pending;
 use zellij_tile::graphemes::display_width;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
@@ -42,6 +44,25 @@ impl NormalComponent {
             1
         }
     }
+}
+
+fn take_shared_prefix(entries: &mut [TooltipEntry]) -> Option<String> {
+    let prefix = format!("{}{}", PREFIX_KEY_LABEL, PRESSED_KEY_SEPARATOR);
+    let all_need_prefix = !entries.is_empty()
+        && entries
+            .iter()
+            .flat_map(|entry| &entry.chunks)
+            .filter(|chunk| chunk.actions.is_some())
+            .all(|chunk| chunk.text.starts_with(&prefix));
+    if !all_need_prefix {
+        return None;
+    }
+    for chunk in entries.iter_mut().flat_map(|entry| &mut entry.chunks) {
+        if let Some(key) = chunk.text.strip_prefix(&prefix) {
+            chunk.text = key.to_owned();
+        }
+    }
+    Some(prefix)
 }
 
 fn is_hovered(hovered: Option<&Vec<Action>>, actions: &Option<Vec<Action>>) -> bool {
@@ -101,11 +122,13 @@ impl<'a> TooltipRenderer<'a> {
         KeybindProcessor::get_tooltip_entries(self.mode_info, mode)
     }
 
-    fn normal_components(&self, mode: InputMode) -> (Vec<NormalComponent>, usize) {
-        let mut running_x = 0;
+    fn normal_components(&self, mode: InputMode) -> (Option<String>, Vec<NormalComponent>, usize) {
+        let mut entries = self.entries(mode);
+        let header = take_shared_prefix(&mut entries);
+        let mut running_x = header.as_deref().map(display_width).unwrap_or(0);
         let mut components = Vec::new();
-        let mut max_columns = 0;
-        for (index, entry) in self.entries(mode).into_iter().enumerate() {
+        let mut max_columns = running_x;
+        for (index, entry) in entries.into_iter().enumerate() {
             let is_first = index == 0;
             let key_len = display_width(&entry.key_text());
             let description_len = display_width(&entry.description);
@@ -122,7 +145,7 @@ impl<'a> TooltipRenderer<'a> {
             running_x += line_length + 5;
             max_columns = max_columns.max(running_x);
         }
-        (components, max_columns)
+        (header, components, max_columns)
     }
 
     fn table_widths(entries: &[TooltipEntry]) -> (usize, usize) {
@@ -139,7 +162,7 @@ impl<'a> TooltipRenderer<'a> {
         let current_mode = self.mode_info.mode;
         let mut regions = vec![];
         if current_mode == InputMode::Normal {
-            let (components, tooltip_columns) = self.normal_components(current_mode);
+            let (_, components, tooltip_columns) = self.normal_components(current_mode);
             let base_x = cols.saturating_sub(tooltip_columns) / 2;
             let base_y = rows.saturating_sub(1) / 2;
             for component in components {
@@ -215,10 +238,22 @@ impl<'a> TooltipRenderer<'a> {
         let current_mode = self.mode_info.mode;
 
         if current_mode == InputMode::Normal {
-            let (components, tooltip_columns) = self.normal_components(current_mode);
+            let (header, components, tooltip_columns) = self.normal_components(current_mode);
             let base_x = cols.saturating_sub(tooltip_columns) / 2;
             let base_y = rows.saturating_sub(1) / 2;
             let (origin_x, origin_y) = self.origin;
+            let pending = is_prefix_pending(self.mode_info);
+
+            if let Some(header) = header {
+                let header = highlight_pending_prefix(Text::from(header).opaque(), pending);
+                crate::output::emit(&serialize_text_with_coordinates(
+                    &header,
+                    origin_x + base_x,
+                    origin_y + base_y,
+                    Some(cols.saturating_sub(base_x)),
+                    None,
+                ));
+            }
 
             for component in components {
                 let key_text = component.key_text();
@@ -243,6 +278,7 @@ impl<'a> TooltipRenderer<'a> {
 
                 let (text, _) =
                     styled_key_text(key_text, &component.entry, component.key_offset(), hovered);
+                let text = highlight_pending_prefix(text, pending);
                 let ribbon = Text::from(component.entry.description.clone());
                 let ribbon = if is_hovered(hovered, &component.entry.description_actions()) {
                     ribbon.selected()
@@ -282,7 +318,7 @@ impl<'a> TooltipRenderer<'a> {
     pub fn calculate_dimensions(&self, current_mode: InputMode) -> (usize, usize) {
         match current_mode {
             InputMode::Normal => {
-                let (_, tooltip_cols) = self.normal_components(current_mode);
+                let (_, _, tooltip_cols) = self.normal_components(current_mode);
                 (1, tooltip_cols)
             },
             _ => {
@@ -326,6 +362,7 @@ impl<'a> TooltipRenderer<'a> {
                     description
                 };
                 let (key, _) = styled_key_text(entry.key_text(), entry, 0, hovered);
+                let key = highlight_pending_prefix(key, is_prefix_pending(self.mode_info));
                 table = table.add_styled_row(vec![key, description]);
                 row_count += 1;
             }

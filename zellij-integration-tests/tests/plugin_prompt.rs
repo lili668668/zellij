@@ -168,7 +168,7 @@ fn choose_with_multi_returns_every_ticked_item() {
 fn a_form_returns_a_map_of_its_fields() {
     let mut zellij = start_with_the_fixture_plugin();
     ask(&zellij, "prompt_form", "Use CI");
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     wait_for_result(
         &zellij,
         r#"Answered(Form({"ci": Bool(true), "name": Text("demo"), "port": Number(8080)}))"#,

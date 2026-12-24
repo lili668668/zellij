@@ -6,6 +6,7 @@ use zellij_tile::prelude::*;
 use crate::app_panel::focus_session_pane;
 
 use crate::panel::truncate_plain;
+use crate::remote::MANAGE_KEY_UNBRACKETED;
 
 pub const JUST_NOW_SECONDS: u64 = 10;
 pub const PREFERRED_TEXT_WIDTH: usize = 24;
@@ -344,7 +345,7 @@ pub fn inbox_shortcut(mode_info: &ModeInfo) -> Option<String> {
     .filter(|keys| !keys.is_empty())
     .map(|keys| {
         keys.iter()
-            .map(|key| format!("<{}>", key))
+            .map(|key| key.bracketed_label())
             .collect::<Vec<String>>()
             .join(" ")
     })
@@ -1469,9 +1470,10 @@ impl Inbox {
             } else {
                 label_text
             };
-            if let Some(key_at) = label.rfind("Ctrl e") {
+            if let Some(key_at) = label.rfind(MANAGE_KEY_UNBRACKETED) {
                 let key_start = label[..key_at].chars().count();
-                label_text = label_text.color_range(3, key_start..key_start + "Ctrl e".len());
+                label_text =
+                    label_text.color_range(3, key_start..key_start + MANAGE_KEY_UNBRACKETED.len());
             }
             let mut button = Button::new(label_text).accent_brackets();
             let width = button.natural_width();
@@ -5265,7 +5267,10 @@ mod tests {
                 )],
             ),
         ];
-        assert_eq!(inbox_shortcut(&mode_info), Some("<Ctrl o> <i>".to_owned()));
+        assert_eq!(
+            inbox_shortcut(&mode_info),
+            Some("<Ctrl a> <o> <i>".to_owned())
+        );
         mode_info.base_mode = Some(InputMode::Locked);
         assert_eq!(inbox_shortcut(&mode_info), None);
     }

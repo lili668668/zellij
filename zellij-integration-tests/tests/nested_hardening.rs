@@ -66,7 +66,7 @@ fn guest_ui_settled(guest_grid: &GridSnapshot) -> bool {
     lines
         .first()
         .map_or(false, |first_line| first_line.contains("Tab #1"))
-        && last_line_contains(guest_grid, "Ctrl +")
+        && last_line_contains(guest_grid, "Ctrl a +")
         && guest_normal_mode_bar_settled(guest_grid)
 }
 
@@ -101,7 +101,7 @@ fn ascend_via_focus_host_binding(nested: &NestedHarness) {
         "guest settled in normal mode before the mode key is passed through",
         guest_ui_settled,
     );
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode after the passed-through mode key",
         session_mode_bar_settled,
@@ -112,7 +112,7 @@ fn ascend_via_focus_host_binding(nested: &NestedHarness) {
 }
 
 fn split_host_sibling(nested: &NestedHarness) -> FakePtyHandle {
-    nested.host.send_stdin(&keys::ctrl('p'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('p'));
     nested.host.wait_until(
         "host entered pane mode before the split key",
         pane_mode_bar_settled,
@@ -129,13 +129,13 @@ fn split_host_sibling(nested: &NestedHarness) -> FakePtyHandle {
 
 fn descend_into_guest_on_the_left(nested: &NestedHarness) {
     let descended = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('p'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('p'));
     nested.host.wait_until(
         "host entered pane mode before the focus-left key",
         pane_mode_bar_settled,
     );
     nested.host.send_stdin(ARROW_LEFT);
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.host.wait_until(
         "host entered session mode before the descend key",
         session_mode_bar_settled,
@@ -230,7 +230,7 @@ fn resizing_the_terminal_while_nested_fullscreen_keeps_the_guest_filling_the_dis
     boot_and_descend_on_first_load(&nested);
 
     let entered = nested.mark_guest_to_host();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the fullscreen bind",
         session_mode_bar_settled,
@@ -280,7 +280,7 @@ fn resizing_the_terminal_while_nested_fullscreen_keeps_the_guest_filling_the_dis
     );
 
     let exited = nested.mark_guest_to_host();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the toggle-off bind",
         session_mode_bar_settled,
@@ -316,7 +316,7 @@ fn host_scrollback_on_a_guest_pane_scrolls_the_host_not_the_guest() {
     boot_and_descend_on_first_load(&nested);
     ascend_via_focus_host_binding(&nested);
 
-    nested.host.send_stdin(&keys::ctrl('s'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('s'));
     nested.host.wait_until(
         "the host enters scroll mode over the guest pane",
         scroll_mode_bar_settled,
@@ -357,7 +357,7 @@ fn host_search_over_a_guest_pane_stays_host_side() {
     boot_and_descend_on_first_load(&nested);
     ascend_via_focus_host_binding(&nested);
 
-    nested.host.send_stdin(&keys::ctrl('s'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('s'));
     nested.host.wait_until(
         "the host enters scroll mode over the guest pane",
         scroll_mode_bar_settled,
@@ -491,7 +491,7 @@ fn opening_the_host_session_manager_with_a_guest_pane_does_not_misbehave() {
     boot_and_descend_on_first_load(&nested);
     ascend_via_focus_host_binding(&nested);
 
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.host.wait_until(
         "the host entered session mode before launching the session manager",
         session_mode_bar_settled,
@@ -502,7 +502,7 @@ fn opening_the_host_session_manager_with_a_guest_pane_does_not_misbehave() {
         |host_grid| host_grid.contains("Session Manager") && host_grid.status_bar_appears(),
     );
 
-    nested.host.send_stdin(&keys::ctrl('c'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('c'));
     nested.host.wait_until(
         "the host session manager closed and normal chrome returned",
         |host_grid| !host_grid.contains("Session Manager") && normal_mode_bar_settled(host_grid),

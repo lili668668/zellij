@@ -109,8 +109,8 @@ fn the_app_panel_ignores_zellij_keybindings_and_closes_from_its_cross() {
         "the panel draws no zellij frame: {}",
         grid_snapshot.lines()[0]
     );
-    panel.send_stdin(&keys::ctrl('g'));
-    panel.send_stdin(&keys::ctrl('t'));
+    panel.send_stdin(&keys::prefixed_ctrl('g'));
+    panel.send_stdin(&keys::prefixed_ctrl('t'));
     panel.send_stdin(&keys::key('n'));
     std::thread::sleep(Duration::from_millis(500));
     let after = panel.snapshot();
@@ -614,7 +614,7 @@ fn delete_and_rename_do_nothing_on_the_exited_header_and_it_has_no_preview() {
     std::thread::sleep(Duration::from_millis(300));
     let before = panel.snapshot().text;
     panel.send_stdin(DELETE);
-    panel.send_stdin(&keys::ctrl('r'));
+    panel.send_stdin(&keys::prefixed_ctrl('r'));
     std::thread::sleep(Duration::from_millis(500));
     let after = panel.snapshot();
     assert_eq!(before, after.text, "a key changed the screen on the header");
@@ -882,10 +882,11 @@ fn alt_x_and_ctrl_a_are_not_offered_in_the_app_panel() {
     });
     panel.send_stdin(&keys::F1);
     let all_keys = panel.wait_until("the panel lists all keys", |grid_snapshot| {
-        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl r>")
+        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl a> <r>")
     });
     assert!(
-        !all_keys.contains("disconnect others from this session") && !all_keys.contains("<Ctrl a>"),
+        !all_keys.contains("disconnect others from this session")
+            && !all_keys.contains("<Ctrl a> <a>"),
         "{}",
         all_keys.text
     );
@@ -911,12 +912,12 @@ fn alt_x_and_ctrl_a_are_not_offered_in_the_app_panel() {
     });
     zellij.send_stdin(&keys::F1);
     let all_keys = zellij.wait_until("all keys are listed", |grid_snapshot| {
-        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl r>")
+        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl a> <r>")
     });
     assert!(
         all_keys.contains("<Alt x>")
             && all_keys.contains("disconnect others from this session")
-            && all_keys.contains("<Ctrl a>"),
+            && all_keys.contains("<Ctrl a> <a>"),
         "{}",
         all_keys.text
     );

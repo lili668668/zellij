@@ -2125,8 +2125,6 @@ pub struct Options {
     pub keybinds_dir: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "71")]
     pub keybinds_preset: ::core::option::Option<::prost::alloc::string::String>,
-    #[prost(string, optional, tag = "72")]
-    pub keybinds_primary: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "73")]
     pub keybinds_secondary: ::core::option::Option<::prost::alloc::string::String>,
     #[prost(string, optional, tag = "74")]

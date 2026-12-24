@@ -132,8 +132,8 @@ row 13 4..7 [NewPane { direction: Some(Right), pane_name: None, start_suppressed
 == Normal
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -142,7 +142,7 @@ b: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 c: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 tooltip regions
-row 1 48..54 [SwitchToMode { input_mode: Locked }]
+row 1 44..54 [SwitchToMode { input_mode: Locked }]
 row 1 55..63 [SwitchToMode { input_mode: Locked }]
 row 1 64..65 [SwitchToMode { input_mode: Pane }]
 row 1 66..74 [SwitchToMode { input_mode: Pane }]
@@ -156,5 +156,5 @@ row 1 109..110 [SwitchToMode { input_mode: Scroll }]
 row 1 111..121 [SwitchToMode { input_mode: Scroll }]
 row 1 122..123 [SwitchToMode { input_mode: Session }]
 row 1 124..135 [SwitchToMode { input_mode: Session }]
-row 1 136..142 [Quit]
-row 1 143..151 [Quit]
+row 1 136..146 [Quit]
+row 1 147..155 [Quit]

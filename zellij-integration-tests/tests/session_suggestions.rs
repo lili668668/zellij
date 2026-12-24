@@ -103,7 +103,7 @@ fn open_the_sessions_tab_with_the_inbox_key(zellij: &TestSession) {
 }
 
 fn open_and_close_session_manager(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until("session manager opened", |grid_snapshot| {
         grid_snapshot.contains("Session: ")
@@ -429,7 +429,7 @@ fn space_in_tab_mode_changes_the_layout_and_shows_a_notification() {
         .start();
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::SPACE);
     zellij.wait_until("the layout notification is shown", |grid_snapshot| {
         grid_snapshot.contains("Layout:")
@@ -444,7 +444,7 @@ fn automatic_layout_changes_do_not_show_a_notification() {
         .start();
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let third_terminal = zellij.expect_pty_spawn();
     third_terminal.output(PROMPT);
@@ -463,7 +463,7 @@ fn the_card_shows_the_running_count_and_its_controls() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     wait_for_card(&zellij, 2);
     let grid_snapshot = zellij.wait_until("the card shows the inbox key", |grid_snapshot| {
-        grid_snapshot.contains("<Ctrl o> <i>")
+        grid_snapshot.contains("<Ctrl a> <o> <i>")
     });
     assert!(grid_snapshot.contains("Open inbox ›"));
     assert!(grid_snapshot.contains(DONT_SHOW_AGAIN));
@@ -746,7 +746,7 @@ fn the_inbox_key_opens_and_closes_the_browser_from_locked_mode_of_the_unlock_fir
     });
     zellij.send_stdin(&keys::INBOX_KEY_FROM_LOCKED);
     wait_for_the_browser_to_close(&zellij);
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("the session is unlocked", |grid_snapshot| {
         grid_snapshot.contains("PANE")
     });
@@ -1031,7 +1031,7 @@ fn ctrl_r_renames_the_current_session() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let new_name = format!("{}-rn", zellij.session_name());
     open_the_sessions_tab_with_the_inbox_key(&zellij);
-    zellij.send_stdin(&keys::ctrl('r'));
+    zellij.send_stdin(&keys::prefixed_ctrl('r'));
     zellij.wait_until("the rename prompt is shown", |grid_snapshot| {
         grid_snapshot.contains("<ENTER> rename")
             && grid_snapshot.contains("New name for current session: _")

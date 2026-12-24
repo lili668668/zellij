@@ -3,7 +3,7 @@ use super::super::config::Config;
 use super::super::keybind_presets::*;
 use super::super::keybinds::Keybinds;
 use super::super::options::Options;
-use crate::data::{InputMode, KeyWithModifier, KeybindPresetSource};
+use crate::data::{InputMode, KeyModifier, KeyWithModifier, KeybindPresetSource, PREFIX_KEY_LABEL};
 use kdl::KdlDocument;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -85,13 +85,13 @@ const PLACEHOLDER_PRESET: &str = r#"
 preset {
     name "Leaders"
     defaults {
-        primary "Ctrl"
+        unlock "Ctrl"
         secondary "Alt"
     }
 }
 keybinds {
     normal {
-        bind "{primary} p" { SwitchToMode "Pane"; }
+        bind "{unlock} p" { SwitchToMode "Pane"; }
         bind "{secondary} n" { NewPane; }
     }
 }
@@ -222,7 +222,7 @@ fn a_layout_keybinds_block_is_applied_on_top_of_the_user_keybindings() {
 fn a_layout_preset_overrides_the_config_preset_and_keeps_user_changes_on_top() {
     let config = user_config(
         r#"
-        keybinds preset="default" primary="Alt" secondary="Ctrl" {
+        keybinds preset="default" secondary="Super" {
             locked {
                 bind "Alt u" { SwitchToMode "Normal"; }
             }
@@ -360,16 +360,13 @@ fn a_missing_preset_falls_back_to_the_default_preset_with_an_error() {
 
 #[test]
 fn placeholders_take_the_block_attributes_first() {
-    let config = user_config("keybinds primary=\"Alt\" secondary=\"Ctrl\"");
+    let config = user_config("keybinds secondary=\"Super\"");
+    assert!(actions_for(&config, InputMode::Normal, "Super n").is_some());
+    assert_eq!(actions_for(&config, InputMode::Normal, "Alt n"), None);
     assert_eq!(
-        actions_for(&config, InputMode::Normal, "Alt p"),
+        actions_for(&config, InputMode::Normal, "Ctrl p"),
         Some(switch_to(InputMode::Pane))
     );
-    assert_eq!(
-        actions_for(&config, InputMode::Normal, "Alt n"),
-        Some(switch_to(InputMode::Resize))
-    );
-    assert!(actions_for(&config, InputMode::Normal, "Ctrl n").is_some());
     assert_eq!(
         actions_for(&config, InputMode::Scroll, "Ctrl c"),
         Some(vec![
@@ -386,9 +383,9 @@ fn placeholders_take_the_block_attributes_first() {
 fn placeholders_fall_back_to_the_header_defaults() {
     let preset = KeybindPreset::from_kdl(PLACEHOLDER_PRESET).unwrap();
     let mut requested = BTreeMap::new();
-    requested.insert("primary".to_owned(), "Super".to_owned());
+    requested.insert("unlock".to_owned(), "Super".to_owned());
     let values = preset.leader_values(&requested).unwrap();
-    assert_eq!(values.get("primary").map(|s| s.as_str()), Some("Super"));
+    assert_eq!(values.get("unlock").map(|s| s.as_str()), Some("Super"));
     assert_eq!(values.get("secondary").map(|s| s.as_str()), Some("Alt"));
     let keybinds = preset.keybinds(&values, &Options::default()).unwrap();
     let normal = keybinds.0.get(&InputMode::Normal).unwrap();
@@ -420,7 +417,7 @@ fn a_placeholder_without_any_value_is_an_error() {
 
 #[test]
 fn an_empty_value_for_a_used_placeholder_is_an_error_and_falls_back_to_the_default_preset() {
-    let config = user_config("keybinds primary=\"\"");
+    let config = user_config("keybinds secondary=\"\"");
     assert_eq!(*config.keybinds, today_default_keybinds());
     assert!(config
         .keybinds_layers
@@ -432,16 +429,106 @@ fn an_empty_value_for_a_used_placeholder_is_an_error_and_falls_back_to_the_defau
 }
 
 #[test]
-fn equal_primary_and_secondary_values_are_an_error() {
-    let config = user_config("keybinds primary=\"Alt Ctrl\" secondary=\"Ctrl Alt\"");
-    assert_eq!(*config.keybinds, today_default_keybinds());
-    assert!(config
-        .keybinds_layers
-        .active
-        .error
-        .as_deref()
-        .unwrap()
-        .contains("must differ"));
+fn a_secondary_value_of_ctrl_is_an_error_and_falls_back_to_the_default_preset() {
+    for value in ["Ctrl", "ctrl", " Ctrl "] {
+        let config = user_config(&format!("keybinds secondary={}", kdl_string(value)));
+        assert_eq!(*config.keybinds, today_default_keybinds());
+        assert!(config
+            .keybinds_layers
+            .active
+            .error
+            .as_deref()
+            .unwrap()
+            .contains("secondary"));
+    }
+    let config = user_config("keybinds secondary=\"Ctrl Alt\"");
+    assert_eq!(config.keybinds_layers.active.error, None);
+}
+
+#[test]
+fn the_primary_option_refuses_to_load_in_a_config_or_a_layout() {
+    let base = Config::from_default_assets().unwrap();
+    for text in [
+        "keybinds primary=\"Ctrl\"",
+        "keybinds primary=\"Alt\" secondary=\"Super\" {\n}",
+    ] {
+        for error in [
+            Config::from_kdl(text, Some(base.clone())).unwrap_err(),
+            Config::from_layout_kdl(text, Some(base.clone())).unwrap_err(),
+        ] {
+            let message = config_error_text(&error);
+            assert!(
+                message.contains("'primary' option was removed"),
+                "{}",
+                message
+            );
+            assert!(message.contains("Ctrl a, then the key"), "{}", message);
+        }
+    }
+}
+
+#[test]
+fn a_preset_that_uses_primary_fails_to_load_and_the_default_preset_is_used() {
+    let uses_placeholder =
+        "keybinds {\n normal {\n bind \"{primary} y\" { SwitchToMode \"Locked\"; }\n }\n}";
+    let sets_default = "preset {\n defaults {\n primary \"Ctrl\"\n }\n}\nkeybinds {\n}";
+    for preset in [uses_placeholder, sets_default] {
+        let error = KeybindPreset::from_kdl(preset).unwrap_err();
+        assert!(error.contains("removed"), "{}", error);
+        assert!(error.contains("Ctrl a, then the key"), "{}", error);
+        let config_dir = tempfile::tempdir().unwrap();
+        write_preset(&config_dir.path().join("keybinds"), "old", preset);
+        let config = user_config_in_dir("keybinds preset=\"old\"", config_dir.path());
+        assert_eq!(*config.keybinds, today_default_keybinds());
+        assert_eq!(
+            config.keybinds_layers.active.error.as_deref(),
+            Some(error.as_str())
+        );
+    }
+}
+
+#[test]
+fn a_stored_binding_is_pressed_after_the_prefix() {
+    let pressed = |binding: &str| -> Vec<String> {
+        key(binding)
+            .pressed_sequence()
+            .iter()
+            .map(|key| key.to_string())
+            .collect()
+    };
+    assert_eq!(pressed("Ctrl p"), vec![PREFIX_KEY_LABEL, "p"]);
+    assert_eq!(pressed("Ctrl Shift i"), vec![PREFIX_KEY_LABEL, "Shift i"]);
+    assert_eq!(pressed("Ctrl a"), vec![PREFIX_KEY_LABEL, "a"]);
+    assert_eq!(pressed("Alt n"), vec!["Alt n"]);
+    assert_eq!(KeyWithModifier::prefix().to_string(), PREFIX_KEY_LABEL);
+    assert!(key("Ctrl a").is_prefix());
+    assert!(!key("Ctrl Shift a").is_prefix());
+    assert!(!key("Ctrl Alt a").is_prefix());
+}
+
+#[test]
+fn pressed_forms_are_written_with_the_prefix() {
+    assert_eq!(key("Ctrl p").pressed_label(", "), "Ctrl a, p");
+    assert_eq!(key("Ctrl p").pressed_label(" + "), "Ctrl a + p");
+    assert_eq!(key("Ctrl c").bracketed_label(), "<Ctrl a> <c>");
+    assert_eq!(key("Ctrl a").bracketed_label(), "<Ctrl a> <a>");
+    assert_eq!(key("Ctrl Alt x").bracketed_label(), "<Ctrl a> <Alt x>");
+    assert_eq!(key("Alt n").bracketed_label(), "<Alt n>");
+}
+
+#[test]
+fn only_keys_that_all_need_the_prefix_share_it() {
+    let shared = |bindings: &[&str]| {
+        let keys: Vec<KeyWithModifier> = bindings.iter().map(|binding| key(binding)).collect();
+        KeyModifier::pressed_label(&KeyWithModifier::shared_modifiers(&keys), "-")
+    };
+    assert_eq!(shared(&["Ctrl p", "Ctrl t"]), "Ctrl a");
+    assert_eq!(shared(&["Alt n", "Alt f"]), "Alt");
+    assert_eq!(shared(&["Ctrl Alt x", "Ctrl Alt y"]), "Ctrl a + Alt");
+    assert_eq!(shared(&["Ctrl p", "Alt n"]), "");
+    assert_eq!(shared(&["Ctrl Alt x", "Alt y"]), "");
+    assert_eq!(shared(&["Ctrl p", "t"]), "");
+    assert_eq!(shared(&[]), "");
 }
 
 #[test]
@@ -468,7 +555,7 @@ fn a_hard_coded_preset_ignores_leader_values() {
         HARD_CODED_PRESET,
     );
     let config = user_config_in_dir(
-        "keybinds preset=\"fixed\" primary=\"\" secondary=\"Alt\" unlock=\"Ctrl u\"",
+        "keybinds preset=\"fixed\" secondary=\"\" unlock=\"Ctrl u\"",
         config_dir.path(),
     );
     assert_eq!(config.keybinds_layers.active.error, None);
@@ -481,9 +568,8 @@ fn a_hard_coded_preset_ignores_leader_values() {
 
 #[test]
 fn choosing_another_preset_forgets_the_leader_values_of_the_previous_one() {
-    let config = user_config("keybinds primary=\"Alt\" secondary=\"Ctrl\"");
+    let config = user_config("keybinds secondary=\"Super\"");
     let config = Config::from_kdl("keybinds preset=\"unlock-first\"", Some(config)).unwrap();
-    assert_eq!(config.keybinds_layers.user.primary, None);
     assert_eq!(config.keybinds_layers.user.secondary, None);
     assert_eq!(config.keybinds_layers.active.error, None);
 }
@@ -599,12 +685,9 @@ fn listing_presets_shows_folder_and_builtin_presets_and_broken_files() {
     );
     assert!(fixed.placeholders.is_empty());
     let leaders = presets.iter().find(|p| p.name == "leaders").unwrap();
-    assert_eq!(leaders.placeholders, vec!["primary", "secondary"]);
+    assert_eq!(leaders.placeholders, vec!["secondary", "unlock"]);
     let unlock_first = presets.iter().find(|p| p.name == "unlock-first").unwrap();
-    assert_eq!(
-        unlock_first.placeholders,
-        vec!["primary", "secondary", "unlock"]
-    );
+    assert_eq!(unlock_first.placeholders, vec!["secondary", "unlock"]);
     assert_eq!(errors.len(), 1);
     assert_eq!(errors[0].name, "broken");
 }
@@ -643,10 +726,10 @@ fn an_empty_keybinds_block_with_only_attributes_is_valid() {
     assert_eq!(*config.keybinds, today_default_keybinds());
 }
 
-fn command_line_options(preset: Option<&str>, primary: Option<&str>) -> Options {
+fn command_line_options(preset: Option<&str>, secondary: Option<&str>) -> Options {
     Options {
         keybinds_preset: preset.map(|p| p.to_owned()),
-        keybinds_primary: primary.map(|p| p.to_owned()),
+        keybinds_secondary: secondary.map(|s| s.to_owned()),
         ..Default::default()
     }
 }
@@ -669,17 +752,9 @@ fn a_command_line_preset_beats_the_config_and_the_layout() {
 
 #[test]
 fn command_line_leader_values_beat_the_config_values_for_the_same_preset() {
-    let mut config = user_config("keybinds primary=\"Super\" secondary=\"Ctrl\"");
-    config.apply_command_line_keybinds(&command_line_options(None, Some("Alt")));
-    assert_eq!(
-        config
-            .keybinds_layers
-            .active
-            .values
-            .get("primary")
-            .map(|v| v.as_str()),
-        Some("Alt")
-    );
+    let mut config =
+        user_config("keybinds preset=\"unlock-first\" secondary=\"Super\" unlock=\"Ctrl u\"");
+    config.apply_command_line_keybinds(&command_line_options(None, Some("Ctrl Alt")));
     assert_eq!(
         config
             .keybinds_layers
@@ -687,22 +762,31 @@ fn command_line_leader_values_beat_the_config_values_for_the_same_preset() {
             .values
             .get("secondary")
             .map(|v| v.as_str()),
-        Some("Ctrl")
+        Some("Ctrl Alt")
+    );
+    assert_eq!(
+        config
+            .keybinds_layers
+            .active
+            .values
+            .get("unlock")
+            .map(|v| v.as_str()),
+        Some("Ctrl u")
     );
 }
 
 #[test]
 fn config_leader_values_are_not_used_for_a_different_command_line_preset() {
-    let mut config = user_config("keybinds primary=\"Super\" secondary=\"Ctrl\"");
+    let mut config = user_config("keybinds secondary=\"Super\" unlock=\"Ctrl u\"");
     config.apply_command_line_keybinds(&command_line_options(Some("unlock-first"), None));
     assert_eq!(
         config
             .keybinds_layers
             .active
             .values
-            .get("primary")
+            .get("unlock")
             .map(|v| v.as_str()),
-        Some("Ctrl")
+        Some("Ctrl g")
     );
     assert_eq!(
         config
@@ -718,7 +802,7 @@ fn config_leader_values_are_not_used_for_a_different_command_line_preset() {
 #[test]
 fn command_line_keybinds_are_neither_written_nor_read_from_the_config_file() {
     let mut config = user_config("mouse_mode false");
-    config.apply_command_line_keybinds(&command_line_options(Some("unlock-first"), Some("Alt")));
+    config.apply_command_line_keybinds(&command_line_options(Some("unlock-first"), Some("Super")));
     let text = config.to_string(false);
     assert!(!text.contains("unlock-first"), "{}", text);
     assert!(!text.contains("keybinds_preset"), "{}", text);
@@ -729,9 +813,9 @@ fn command_line_keybinds_are_neither_written_nor_read_from_the_config_file() {
         "{}",
         text
     );
-    let read = user_config("keybinds_preset \"unlock-first\"\nkeybinds_primary \"Alt\"");
+    let read = user_config("keybinds_preset \"unlock-first\"\nkeybinds_secondary \"Super\"");
     assert_eq!(read.options.keybinds_preset, None);
-    assert_eq!(read.options.keybinds_primary, None);
+    assert_eq!(read.options.keybinds_secondary, None);
     assert_eq!(read.keybinds_layers.active.info.name, "default");
 }
 

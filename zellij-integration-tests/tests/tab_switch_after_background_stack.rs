@@ -42,7 +42,7 @@ fn new_pane_action(stacked: bool, no_focus: bool, tab_id: Option<usize>) -> CliA
 }
 
 fn open_new_tab_and_wait_for_prompt(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);

@@ -15,7 +15,8 @@ const FORM_WIDTH: usize = 80;
 const FORM_LABEL_WIDTH: usize = 14;
 const BUTTON_GAP: usize = 2;
 const ROW_INDENT: usize = 2;
-pub const MANAGE_KEY: &str = "<Ctrl e>";
+pub const MANAGE_KEY: &str = "<Ctrl a> <e>";
+pub const MANAGE_KEY_UNBRACKETED: &str = "Ctrl a, e";
 pub const TITLE: &str = "Remote machines";
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -432,7 +433,7 @@ impl TokenForm {
 
     fn explanation(&self) -> &'static str {
         if self.read_only {
-            "A read-only token lets another machine watch the sessions you share here (Ctrl s in the Sessions list). It cannot type, and it cannot see sessions you do not share."
+            "A read-only token lets another machine watch the sessions you share here (Ctrl a, then s in the Sessions list). It cannot type, and it cannot see sessions you do not share."
         } else {
             "A login token lets another machine log in to this one. It gives full access to this account, like a password: the other machine can open, watch and type into every session here."
         }
@@ -513,7 +514,7 @@ impl Remote {
                         };
                         let check = match pending.matches_expected() {
                             Some(true) => "It matches the fingerprint in the connection line you pasted.",
-                            _ => "Compare it with the one shown on that machine (Ctrl e in the session manager there, or `zellij web --status`).",
+                            _ => "Compare it with the one shown on that machine (Ctrl a, then e in the session manager there, or `zellij web --status`).",
                         };
                         let message = format!(
                             "{}\n\nFingerprint:\n{}\n\n{}",
@@ -1436,7 +1437,7 @@ impl Remote {
             Some(line) => {
                 body.push(Text::from("Connection line").color_all(2));
                 for part in wrap(
-                    "On the other machine, open the session manager, press Ctrl e for Remote machines, choose Add a server and paste this into Address. It holds the address, the token and the certificate fingerprint.",
+                    "On the other machine, open the session manager, press Ctrl a, then e for Remote machines, choose Add a server and paste this into Address. It holds the address, the token and the certificate fingerprint.",
                     inner,
                 ) {
                     body.push(Text::from(part.as_str()).dim_all());
@@ -1693,7 +1694,7 @@ impl Remote {
                 "Makes a token with full access to this account, like a password. Give it to the other machine; it is shown only once.".to_owned()
             },
             Row::NewToken(true) => {
-                "Makes a token that can only watch sessions you share (Ctrl s in the Sessions list). It is shown only once.".to_owned()
+                "Makes a token that can only watch sessions you share (Ctrl a, then s in the Sessions list). It is shown only once.".to_owned()
             },
             Row::Server(url) => match self.server(url) {
                 Some(server) if server.status == RemoteServerStatus::Online => format!(
@@ -1989,7 +1990,7 @@ impl Remote {
                 info.push(("Problem".to_owned(), error.clone(), None));
             }
         } else {
-            intro = Some("On the other machine, open the session manager, press Ctrl e for Remote machines, go to Share this machine and make a login token. Paste its connection line into Address to fill in everything.");
+            intro = Some("On the other machine, open the session manager, press Ctrl a, then e for Remote machines, go to Share this machine and make a login token. Paste its connection line into Address to fill in everything.");
         }
         if let Some(expected) = form.expected_fingerprint.as_ref() {
             info.push((
@@ -2163,7 +2164,7 @@ impl Remote {
     pub fn tab_entry(&self) -> Vec<(String, bool)> {
         let problems = self.servers_needing_attention();
         let count = self.servers().len();
-        let key = "Ctrl e";
+        let key = MANAGE_KEY_UNBRACKETED;
         if problems > 0 {
             return vec![
                 (
@@ -2506,7 +2507,7 @@ mod tests {
         let mut remote = Remote::default();
         assert_eq!(
             remote.tab_entry().first().map(|(label, _)| label.as_str()),
-            Some("+ Connect another machine  Ctrl e")
+            Some("+ Connect another machine  Ctrl a, e")
         );
         remote.update(RemoteConnections {
             servers: vec![server(
@@ -2521,7 +2522,7 @@ mod tests {
         assert!(entry.iter().all(|(_, warning)| *warning));
         assert_eq!(
             entry.first().map(|(label, _)| label.as_str()),
-            Some("⚠ Remote machines: 1 needs attention  Ctrl e")
+            Some("⚠ Remote machines: 1 needs attention  Ctrl a, e")
         );
     }
 

@@ -11,7 +11,7 @@ const ARROW_DOWN: &[u8] = b"\x1b[B";
 const HIDE_SESSION_NAME_INDEX: usize = 10;
 
 fn open_settings(zellij: &TestSession) -> GridSnapshot {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("settings screen opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
@@ -140,7 +140,7 @@ fn a_restart_only_setting_is_written_to_the_file_on_save() {
             && grid_snapshot.contains("1 unsaved change ")
     });
 
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("save reported with a restart note", |grid_snapshot| {
         grid_snapshot.contains("Restart Zellij to apply: Scrollback lines")
     });
@@ -170,7 +170,7 @@ fn ctrl_r_reverts_all_unsaved_changes() {
             && grid_snapshot.contains("1 unsaved change ")
     });
 
-    zellij.send_stdin(&keys::ctrl('r'));
+    zellij.send_stdin(&keys::prefixed_ctrl('r'));
     zellij.wait_until("revert confirm dialog shown", |grid_snapshot| {
         grid_snapshot.contains("Revert all?")
     });
@@ -236,7 +236,7 @@ fn a_terminal_setting_is_saved_inside_the_terminal_block() {
         grid_snapshot.contains("● unsaved") && grid_snapshot.contains("1 unsaved change ")
     });
 
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("save reported", |grid_snapshot| {
         grid_snapshot.contains("Saved to")
     });
@@ -328,7 +328,7 @@ fn the_attention_settings_are_listed_and_saved() {
     zellij.wait_until("the setting changed", |grid_snapshot| {
         grid_snapshot.contains("1 unsaved change ")
     });
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij_integration_tests::wait_for("the setting to be written", || {
         let written = std::fs::read_to_string(&config_file_path).unwrap_or_default();
         written.contains("attention {") && written.contains("frame_markers false")

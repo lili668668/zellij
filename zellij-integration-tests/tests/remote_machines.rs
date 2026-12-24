@@ -7,7 +7,7 @@ const TALL: Size = Size {
     cols: 140,
     rows: 44,
 };
-const TAB_LINE_ENTRY: &str = "+ Connect another machine  Ctrl e";
+const TAB_LINE_ENTRY: &str = "+ Connect another machine  Ctrl a, e";
 const DIALOG_TITLE: &str = "Remote machines";
 const ADD_SERVER: &str = "+ Add a server…";
 const FORM_TITLE: &str = "Add a remote server";
@@ -28,7 +28,7 @@ fn open_dialog(zellij: &TestSession) {
     zellij.wait_until("the tab line offers remote machines", |grid_snapshot| {
         grid_snapshot.contains(TAB_LINE_ENTRY)
     });
-    zellij.send_stdin(&keys::ctrl('e'));
+    zellij.send_stdin(&keys::prefixed_ctrl('e'));
     zellij.wait_until("the remote machines dialog opens", |grid_snapshot| {
         grid_snapshot.contains(DIALOG_TITLE)
             && grid_snapshot.contains("Remote servers (0)")

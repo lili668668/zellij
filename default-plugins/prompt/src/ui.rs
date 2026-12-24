@@ -375,7 +375,11 @@ impl Screen {
                 ("<Enter>", "confirm"),
                 ("<Esc>", "cancel"),
             ],
-            Screen::Form(_) => &[("<Tab>", "next"), ("<Ctrl a>", "save"), ("<Esc>", "cancel")],
+            Screen::Form(_) => &[
+                ("<Tab>", "next"),
+                ("<Ctrl a> <a>", "save"),
+                ("<Esc>", "cancel"),
+            ],
             Screen::Notify(_) | Screen::Info(_) => &[],
         }
     }

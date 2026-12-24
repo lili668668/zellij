@@ -60,8 +60,8 @@ fn modal_renders_expected_ui() {
     assert!(host_with_modal.contains("What would you like to do?"));
     assert!(host_with_modal.contains("Zoom in and control this session"));
     assert!(host_with_modal.contains("Control this session on focus"));
-    assert!(host_with_modal.contains("<Ctrl y>"));
-    assert!(host_with_modal.contains("<Ctrl u>"));
+    assert!(host_with_modal.contains("<Ctrl a> + <y>"));
+    assert!(host_with_modal.contains("<Ctrl a> + <u>"));
     assert!(host_with_modal.contains("<↓↑> select"));
 
     let steady_modal = nested.host.wait_until(
@@ -70,8 +70,8 @@ fn modal_renders_expected_ui() {
             modal_visible(host_grid)
                 && host_grid.contains("What would you like to do?")
                 && host_grid.contains("Control this session on focus")
-                && host_grid.contains("<Ctrl y>")
-                && host_grid.contains("<Ctrl u>")
+                && host_grid.contains("<Ctrl a> + <y>")
+                && host_grid.contains("<Ctrl a> + <u>")
                 && host_grid.contains("<↓↑> select")
         },
     );
@@ -201,7 +201,7 @@ fn focus_guest_session_redescends_after_ascending() {
     nested.guest.wait_for_app_load();
 
     let ascended = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('o'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('o'));
     nested.guest.wait_until(
         "guest entered session mode before the ascend key",
         |guest_grid| last_line_contains(guest_grid, "SESSION"),
@@ -210,7 +210,7 @@ fn focus_guest_session_redescends_after_ascending() {
     nested.wait_for_host_to_ascend_from_guest_after(ascended);
 
     let redescended = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('y'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('y'));
     nested.wait_for_host_to_descend_into_guest_after(redescended);
 
     nested.host.send_stdin(&keys::alt('n'));

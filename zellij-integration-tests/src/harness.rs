@@ -25,7 +25,7 @@ pub fn claim_first_terminal_and_wait_for_prompt(zellij: &TestSession) -> FakePty
 }
 
 fn enter_pane_mode_and_wait_for_status_bar(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("status bar shows pane mode", |grid_snapshot| {
         grid_snapshot.contains("<p> PANE")
             && grid_snapshot.contains("Fullscreen")

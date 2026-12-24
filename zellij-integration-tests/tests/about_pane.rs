@@ -38,7 +38,7 @@ fn hidden_startup_tip_stays_hidden_after_terminal_resize() {
         grid_snapshot.status_bar_appears()
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("pane mode entered after the resize", |grid_snapshot| {
         grid_snapshot
             .lines()

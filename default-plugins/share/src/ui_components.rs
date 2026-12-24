@@ -20,8 +20,8 @@ pub const WEB_SERVER_TITLE: &str = "Web server: ";
 pub const WEB_SERVER_RUNNING: &str = "RUNNING ";
 pub const WEB_SERVER_NOT_RUNNING: &str = "NOT RUNNING";
 pub const WEB_SERVER_INCOMPATIBLE_PREFIX: &str = "RUNNING INCOMPATIBLE VERSION ";
-pub const CTRL_C_STOP: &str = "(<Ctrl c> - Stop)";
-pub const CTRL_C_STOP_OTHER: &str = "<Ctrl c> - Stop other server";
+pub const CTRL_C_STOP: &str = "(<Ctrl a> <c> - Stop)";
+pub const CTRL_C_STOP_OTHER: &str = "<Ctrl a> <c> - Stop other server";
 pub const PRESS_ENTER_START: &str = "Press <ENTER> to start";
 pub const ERROR_PREFIX: &str = "ERROR: ";
 pub const URL_TITLE: &str = "URL: ";
@@ -408,7 +408,7 @@ impl WebServerStatusSection {
         ColoredTextBuilder::new(full_text)
             .highlight_range(0, WEB_SERVER_TITLE.chars().count(), COLOR_INDEX_0)
             .highlight_substring(WEB_SERVER_RUNNING.trim(), COLOR_HIGHLIGHT)
-            .highlight_substring("<Ctrl c>", COLOR_HIGHLIGHT)
+            .highlight_substring("<Ctrl a> <c>", COLOR_HIGHLIGHT)
             .build()
     }
 
@@ -429,7 +429,7 @@ impl WebServerStatusSection {
     }
 
     fn web_server_different_version_error_component(&self, _version: &str) -> (Text, usize) {
-        create_highlighted_shortcut(CTRL_C_STOP_OTHER, "<Ctrl c>", COLOR_HIGHLIGHT)
+        create_highlighted_shortcut(CTRL_C_STOP_OTHER, "<Ctrl a> <c>", COLOR_HIGHLIGHT)
     }
 }
 

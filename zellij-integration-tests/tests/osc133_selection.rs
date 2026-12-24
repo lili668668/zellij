@@ -124,7 +124,7 @@ fn a_triple_click_selection_survives_scrollback_movement() {
         },
     );
 
-    zellij.send_stdin(&keys::ctrl('y'));
+    zellij.send_stdin(&keys::prefixed_ctrl('y'));
 
     zellij.wait_until_raw_output(
         "the same selection was copied again after it moved into the scrollback",

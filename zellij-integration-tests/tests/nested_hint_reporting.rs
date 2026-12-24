@@ -103,7 +103,7 @@ fn the_guest_reports_its_mode_as_the_user_switches_modes_inside_it() {
     nested.wait_for_host_to_descend_into_guest();
 
     let since = nested.mark_guest_to_host();
-    nested.host.send_stdin(&keys::ctrl('p'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('p'));
     nested.guest_to_host().wait_for_after(
         since,
         "the guest to report that it entered pane mode",
@@ -152,7 +152,7 @@ fn a_middle_session_reports_and_answers_for_the_session_its_keys_go_to() {
     );
 
     let since = nested.mark_middle_to_outer();
-    nested.outer.send_stdin(&keys::ctrl('p'));
+    nested.outer.send_stdin(&keys::prefixed_ctrl('p'));
     nested.middle_to_outer_frames().wait_for_after(
         since,
         "the middle session to pass the inner session's switch to pane mode up to the outer session",

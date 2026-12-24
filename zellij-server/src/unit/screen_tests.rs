@@ -3,6 +3,9 @@ use super::{
 };
 use crate::panes::kitty_graphics::{KittyHostCapability, KittyImageStore};
 use crate::panes::PaneId;
+use crate::route::key_dispatch;
+use crate::route::prefix_keys::{advance_prefix, KeyDelivery, PressedKey};
+use crate::route::PopupKeyAction;
 use crate::{
     channels::SenderWithContext, os_input_output::ServerOsApi, route::route_action,
     thread_bus::Bus, ClientId, ServerInstruction, SessionMetaData, ThreadSenders,
@@ -11,11 +14,14 @@ use insta::assert_snapshot;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 use zellij_utils::cli::CliAction;
-use zellij_utils::data::{Event, EventType, Resize, Style, WebSharing};
+use zellij_utils::data::{
+    BareKey, Event, EventType, KeyWithModifier, LiveView, PaneAddress, Resize, Style, WebSharing,
+};
 use zellij_utils::errors::{prelude::*, ErrorContext};
 use zellij_utils::input::actions::Action;
 use zellij_utils::input::command::{RunCommand, TerminalAction};
 use zellij_utils::input::config::Config;
+use zellij_utils::input::keybinds::Keybinds;
 use zellij_utils::input::layout::{
     FloatingPaneLayout, Layout, PercentOrFixed, PluginAlias, PluginUserConfiguration, Run,
     RunPlugin, RunPluginLocation, RunPluginOrAlias, SplitDirection, TiledPaneLayout,
@@ -26,6 +32,10 @@ use zellij_utils::input::options::{
     DEFAULT_WORD_SEPARATORS,
 };
 use zellij_utils::ipc::IpcReceiverWithContext;
+use zellij_utils::pane_mirror::{
+    MirrorAttach, MirrorConnector, MirrorEventSink, MirrorFrameEncoder, MirrorInput, MirrorScreen,
+    MirrorTransport, MirrorTransportEvent, SourceMessage, ViewerMessage,
+};
 use zellij_utils::pane_size::{Size, SizeInPixels};
 use zellij_utils::position::Position;
 
@@ -786,6 +796,7 @@ impl MockScreen {
             popup_clients: self.session_metadata.popup_clients.clone(),
             modal_popup_clients: self.session_metadata.modal_popup_clients.clone(),
             live_view_captures: self.session_metadata.live_view_captures.clone(),
+            pending_prefixes: Default::default(),
             terminal_command_submitted: self.session_metadata.terminal_command_submitted.clone(),
         }
     }
@@ -850,6 +861,7 @@ impl MockScreen {
             popup_clients: Default::default(),
             modal_popup_clients: Default::default(),
             live_view_captures: Default::default(),
+            pending_prefixes: Default::default(),
             terminal_command_submitted: Default::default(),
         };
 
@@ -21760,4 +21772,384 @@ pub fn the_queues_section_covers_the_screen_and_the_threads_it_sends_to() {
         .collect();
     assert_eq!(names.first(), Some(&"screen"));
     assert!(names.contains(&"plugin"), "{names:?}");
+}
+
+struct PrefixKeyboard {
+    keybinds: Keybinds,
+    mode: InputMode,
+    pending: HashMap<ClientId, PressedKey>,
+}
+
+impl PrefixKeyboard {
+    fn new(mode: InputMode) -> Self {
+        PrefixKeyboard {
+            keybinds: (*Config::from_default_assets().unwrap().keybinds).clone(),
+            mode,
+            pending: HashMap::new(),
+        }
+    }
+    fn press(&mut self, pressed: PressedKey) -> Vec<KeyDelivery> {
+        let (keystroke, _) = advance_prefix(&mut self.pending, 1, pressed, false);
+        let Some(keystroke) = keystroke else {
+            return vec![];
+        };
+        key_dispatch(
+            &self.keybinds,
+            &self.mode,
+            InputMode::Normal,
+            &keystroke,
+            false,
+            false,
+            false,
+        )
+        .into_iter()
+        .filter_map(|action| match action {
+            PopupKeyAction::Deliver(delivery) => Some(delivery),
+            PopupKeyAction::Route(Action::NoOp) => None,
+            other => panic!("unexpected action for a delivered key: {:?}", other),
+        })
+        .collect()
+    }
+    fn prefix_then(&mut self, pressed: PressedKey) -> Vec<KeyDelivery> {
+        let mut deliveries = self.press(ctrl_press('a', 1));
+        deliveries.extend(self.press(pressed));
+        deliveries
+    }
+}
+
+fn ctrl_press(character: char, raw_byte: u8) -> PressedKey {
+    PressedKey {
+        key: KeyWithModifier::new(BareKey::Char(character)).with_ctrl_modifier(),
+        raw_bytes: vec![raw_byte],
+        is_kitty_keyboard_protocol: false,
+    }
+}
+
+fn plain_press(character: char) -> PressedKey {
+    PressedKey {
+        key: KeyWithModifier::new(BareKey::Char(character)),
+        raw_bytes: vec![character as u8],
+        is_kitty_keyboard_protocol: false,
+    }
+}
+
+fn send_deliveries(to_screen: &SenderWithContext<ScreenInstruction>, deliveries: Vec<KeyDelivery>) {
+    for delivery in deliveries {
+        let (completion_tx, completion_rx) = tokio::sync::oneshot::channel();
+        let _ = to_screen.send(ScreenInstruction::DeliverKey(
+            delivery,
+            1,
+            Some(crate::route::NotificationEnd::new(completion_tx)),
+        ));
+        let _ = crate::route::wait_for_action_completion(completion_rx, "DeliverKey", false);
+    }
+}
+
+#[test]
+fn a_direct_ctrl_key_is_ignored_by_a_focused_popup_and_the_prefixed_one_reaches_it() {
+    let harness = MockScreenWithPrompt::new(42);
+    let mut keyboard = PrefixKeyboard::new(InputMode::Normal);
+    send_deliveries(
+        &harness.mock_screen.to_screen,
+        keyboard.press(ctrl_press('c', 3)),
+    );
+    assert!(harness.keys_sent_to_plugin(42).is_empty());
+    assert!(harness.pty_writes().is_empty());
+    send_deliveries(
+        &harness.mock_screen.to_screen,
+        keyboard.prefix_then(plain_press('c')),
+    );
+    assert_eq!(
+        harness.keys_sent_to_plugin(42),
+        vec![ctrl_press('c', 3).key]
+    );
+    assert!(harness.pty_writes().is_empty());
+    harness.teardown_and_assert_popup_was_open();
+}
+
+fn keys_written_and_sent_to_plugin_pane(
+    mode: InputMode,
+    focus_plugin_pane: bool,
+    press: impl Fn(&mut PrefixKeyboard) -> Vec<KeyDelivery>,
+) -> (Vec<Vec<u8>>, Vec<KeyWithModifier>) {
+    let mut mock_screen = MockScreen::new(Size {
+        cols: 121,
+        rows: 20,
+    });
+    let plugin_receiver = mock_screen.plugin_receiver.take().unwrap();
+    let pty_writer_receiver = mock_screen.pty_writer_receiver.take().unwrap();
+    let screen_thread = mock_screen.run(None, vec![]);
+    if focus_plugin_pane {
+        mock_screen.new_tab_with_plugins(vec![2]);
+    }
+    let mut keyboard = PrefixKeyboard::new(mode);
+    send_deliveries(&mock_screen.to_screen, press(&mut keyboard));
+    mock_screen.teardown(vec![screen_thread]);
+    let written = pty_writer_receiver
+        .try_iter()
+        .filter_map(|(instruction, _)| match instruction {
+            PtyWriteInstruction::Write(bytes, _, _) => Some(bytes),
+            _ => None,
+        })
+        .collect();
+    let sent_to_plugin = plugin_receiver
+        .try_iter()
+        .filter_map(|(instruction, _)| match instruction {
+            PluginInstruction::Update(updates) => Some(updates),
+            _ => None,
+        })
+        .flatten()
+        .filter_map(|(plugin_id, _, event)| match event {
+            Event::Key(key) if plugin_id == Some(2) => Some(key),
+            _ => None,
+        })
+        .collect();
+    (written, sent_to_plugin)
+}
+
+#[test]
+fn a_direct_ctrl_key_is_written_to_a_terminal_pane() {
+    let (written, _) = keys_written_and_sent_to_plugin_pane(InputMode::Normal, false, |keyboard| {
+        keyboard.press(ctrl_press('c', 3))
+    });
+    assert_eq!(written, vec![vec![3]]);
+}
+
+#[test]
+fn a_direct_ctrl_key_is_ignored_by_a_plugin_pane() {
+    let (written, sent_to_plugin) =
+        keys_written_and_sent_to_plugin_pane(InputMode::Normal, true, |keyboard| {
+            keyboard.press(ctrl_press('c', 3))
+        });
+    assert!(written.is_empty());
+    assert!(sent_to_plugin.is_empty());
+}
+
+#[test]
+fn a_prefixed_key_reaches_a_plugin_pane_with_ctrl() {
+    let (written, sent_to_plugin) =
+        keys_written_and_sent_to_plugin_pane(InputMode::Normal, true, |keyboard| {
+            keyboard.prefix_then(plain_press('c'))
+        });
+    assert!(written.is_empty());
+    assert_eq!(sent_to_plugin, vec![ctrl_press('c', 3).key]);
+}
+
+#[test]
+fn locked_mode_writes_both_presses_to_a_terminal_pane() {
+    let (written, _) = keys_written_and_sent_to_plugin_pane(InputMode::Locked, false, |keyboard| {
+        keyboard.prefix_then(plain_press('x'))
+    });
+    assert_eq!(written, vec![vec![1], vec![b'x']]);
+}
+
+#[test]
+fn a_direct_ctrl_key_closes_a_held_command_pane() {
+    let mut screen = create_new_screen(
+        Size {
+            cols: 121,
+            rows: 20,
+        },
+        true,
+        true,
+    );
+    new_tab(&mut screen, 1, 0);
+    new_tab(&mut screen, 2, 1);
+    let held_pane = PaneId::Terminal(2);
+    screen.get_active_tab_mut(1).unwrap().hold_pane(
+        held_pane,
+        Some(0),
+        false,
+        RunCommand::default(),
+    );
+    let mut keyboard = PrefixKeyboard::new(InputMode::Normal);
+    for delivery in keyboard.press(ctrl_press('c', 3)) {
+        screen.deliver_key(delivery, 1, None).unwrap();
+    }
+    assert!(!screen
+        .tabs
+        .values()
+        .any(|tab| tab.has_pane_with_pid(&held_pane)));
+}
+
+fn screen_with_plugin_pane() -> (Screen, Receiver<(PluginInstruction, ErrorContext)>) {
+    let (mut screen, plugin_receiver) = screen_capturing_plugin_instructions();
+    screen
+        .get_active_tab_mut(1)
+        .unwrap()
+        .new_pane(
+            PaneId::Plugin(7),
+            None,
+            None,
+            false,
+            true,
+            NewPanePlacement::default(),
+            Some(1),
+            None,
+        )
+        .unwrap();
+    while plugin_receiver.try_recv().is_ok() {}
+    (screen, plugin_receiver)
+}
+
+#[test]
+fn synced_panes_give_a_direct_ctrl_key_to_terminals_only() {
+    let (mut screen, _plugin_receiver) = screen_with_plugin_pane();
+    let tab = screen.get_active_tab_mut(1).unwrap();
+    tab.toggle_sync_panes_is_active();
+    let mut keyboard = PrefixKeyboard::new(InputMode::Normal);
+    let delivery = keyboard.press(ctrl_press('c', 3)).remove(0);
+    let recipients: Vec<PaneId> = tab
+        .key_recipients(&delivery, 1)
+        .into_iter()
+        .map(|(pane_id, _)| pane_id)
+        .collect();
+    assert_eq!(recipients, vec![PaneId::Terminal(1)]);
+    let delivery = keyboard.prefix_then(plain_press('c')).remove(0);
+    let recipients: Vec<PaneId> = tab
+        .key_recipients(&delivery, 1)
+        .into_iter()
+        .map(|(pane_id, _)| pane_id)
+        .collect();
+    assert_eq!(recipients, vec![PaneId::Plugin(7)]);
+}
+
+struct RecordingTransport(Arc<Mutex<Vec<MirrorInput>>>);
+
+impl MirrorTransport for RecordingTransport {
+    fn send(&self, message: ViewerMessage) -> bool {
+        if let ViewerMessage::Input(input) = message {
+            self.0.lock().unwrap().push(input);
+        }
+        true
+    }
+    fn close(&mut self) {}
+}
+
+struct RecordingConnector(Arc<Mutex<Vec<MirrorInput>>>);
+
+impl MirrorConnector for RecordingConnector {
+    fn connect(
+        &self,
+        _address: &PaneAddress,
+        _attach: MirrorAttach,
+        _sink: MirrorEventSink,
+    ) -> Box<dyn MirrorTransport> {
+        Box::new(RecordingTransport(self.0.clone()))
+    }
+}
+
+#[test]
+fn a_captured_live_view_receives_a_direct_ctrl_key() {
+    let (mut screen, _plugin_receiver) = screen_with_plugin_pane();
+    let inputs = Arc::new(Mutex::new(vec![]));
+    screen.mirror_connector = Arc::new(RecordingConnector(inputs.clone()));
+    let target = PaneAddress::local("api", zellij_utils::data::PaneId::Terminal(2));
+    screen.set_live_view(7, 1, Some(LiveView::new(target, 0, 0, 10, 3)));
+    let frame = MirrorFrameEncoder::new()
+        .encode(&MirrorScreen::blank(10, 3))
+        .unwrap()
+        .bytes;
+    screen
+        .live_views
+        .borrow_mut()
+        .get_mut(&(7, 1))
+        .unwrap()
+        .view
+        .handle_event(
+            1,
+            MirrorTransportEvent::Message(SourceMessage::Frame {
+                frame,
+                alternate_screen: false,
+            }),
+        );
+    screen.set_live_view_input(7, 1, true);
+    let mut keyboard = PrefixKeyboard::new(InputMode::Normal);
+    for delivery in keyboard.press(ctrl_press('c', 3)) {
+        screen.deliver_key(delivery, 1, None).unwrap();
+    }
+    assert_eq!(
+        *inputs.lock().unwrap(),
+        vec![MirrorInput::Key {
+            key: ctrl_press('c', 3).key,
+            raw_bytes: vec![3],
+            is_kitty_keyboard_protocol: false,
+        }]
+    );
+}
+
+#[test]
+fn a_direct_ctrl_key_adds_nothing_to_a_search_term() {
+    let mut keyboard = PrefixKeyboard::new(InputMode::EnterSearch);
+    assert!(keyboard.press(ctrl_press('c', 3)).is_empty());
+}
+
+#[test]
+fn the_pending_prefix_is_sent_to_plugins_only_when_it_changes() {
+    let (mut screen, plugin_receiver) = screen_with_plugin_pane();
+    let pending_updates = |screen: &mut Screen, pending: bool| {
+        screen.set_prefix_pending(1, pending).unwrap();
+        plugin_receiver
+            .try_iter()
+            .filter_map(|(instruction, _)| match instruction {
+                PluginInstruction::Update(updates) => Some(updates),
+                _ => None,
+            })
+            .flatten()
+            .filter_map(|(_, _, event)| match event {
+                Event::ModeUpdate(mode_info) => Some(mode_info.prefix_pending),
+                _ => None,
+            })
+            .collect::<HashSet<_>>()
+    };
+    assert_eq!(
+        pending_updates(&mut screen, true),
+        HashSet::from([Some(true)])
+    );
+    assert!(pending_updates(&mut screen, true).is_empty());
+    assert_eq!(pending_updates(&mut screen, false), HashSet::from([None]));
+}
+
+#[test]
+fn a_pending_prefix_is_dropped_when_key_passthrough_starts_or_the_client_leaves() {
+    let mut mock_screen = MockScreen::new(Size {
+        cols: 121,
+        rows: 20,
+    });
+    let screen_receiver = mock_screen.screen_receiver.take().unwrap();
+    let mut session_metadata = mock_screen.clone_session_metadata();
+    let pend = |session_metadata: &SessionMetaData| {
+        session_metadata
+            .pending_prefixes
+            .lock()
+            .unwrap()
+            .insert(1, ctrl_press('a', 1));
+    };
+    let is_pending = |session_metadata: &SessionMetaData| {
+        session_metadata
+            .pending_prefixes
+            .lock()
+            .unwrap()
+            .contains_key(&1)
+    };
+    let cancellations = || {
+        screen_receiver
+            .try_iter()
+            .filter(|(instruction, _)| {
+                matches!(instruction, ScreenInstruction::SetPrefixPending(1, false))
+            })
+            .count()
+    };
+    pend(&session_metadata);
+    session_metadata.cancel_pending_prefix_if_keys_pass_through(1);
+    assert!(is_pending(&session_metadata));
+    session_metadata
+        .key_passthrough_clients
+        .insert(1, PaneId::Terminal(0).into());
+    session_metadata.cancel_pending_prefix_if_keys_pass_through(1);
+    assert!(!is_pending(&session_metadata));
+    assert_eq!(cancellations(), 1);
+    pend(&session_metadata);
+    session_metadata.forget_window_client(1);
+    assert!(!is_pending(&session_metadata));
 }

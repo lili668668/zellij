@@ -110,7 +110,7 @@ fn never_mode_allows_manual_descend() {
     assert_eq!(nested.focus_gained_count(), 0);
 
     let descended = nested.mark_host_to_guest();
-    nested.host.send_stdin(&keys::ctrl('y'));
+    nested.host.send_stdin(&keys::prefixed_ctrl('y'));
     nested.wait_for_host_to_descend_into_guest_after(descended);
 
     nested.host.send_stdin(&keys::alt('n'));

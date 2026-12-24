@@ -11,7 +11,7 @@ use zellij_integration_tests::{
 const ARROW_DOWN: &[u8] = b"\x1b[B";
 
 fn open_settings(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("settings screen opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
@@ -87,7 +87,7 @@ fn saving_writes_only_the_changed_lines_and_keeps_comments() {
         grid_snapshot.contains("2 unsaved changes") && grid_snapshot.contains("UNLOCK")
     });
 
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     let grid_snapshot = zellij.wait_until("saved without a confirmation", |grid_snapshot| {
         grid_snapshot.contains("Saved to")
     });
@@ -114,7 +114,7 @@ fn change_then_edit_the_file_outside(zellij: &TestSession) -> (std::path::PathBu
     let mut outside = std::fs::read_to_string(&config_file_path).unwrap();
     outside.push_str("// edited in another program\n");
     std::fs::write(&config_file_path, &outside).unwrap();
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("the outside change is reported", |grid_snapshot| {
         grid_snapshot.contains("changed outside Zellij")
             && grid_snapshot.contains("Overwrite:")
@@ -153,7 +153,7 @@ fn reload_after_an_outside_edit_keeps_the_changes_unsaved() {
     });
     assert_eq!(std::fs::read_to_string(&config_file_path).unwrap(), outside);
 
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
     zellij.wait_until("saved without asking again", |grid_snapshot| {
         grid_snapshot.contains("Saved to") && grid_snapshot.contains("0 unsaved changes")
     });
@@ -197,7 +197,7 @@ fn closing_the_settings_pane_during_a_theme_preview_restores_the_theme() {
         grid_snapshot.contains("1 unsaved change ")
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
     zellij.wait_until("settings pane closed", |grid_snapshot| {
         !grid_snapshot.contains("unsaved change")
@@ -251,9 +251,9 @@ fn the_setup_screen_offers_the_desktop_items_and_the_keybindings_checkbox() {
     let mut zellij = start_setup_screen();
     zellij.wait_until("every part of the screen is shown", |grid_snapshot| {
         grid_snapshot.contains("You can always change this later.")
-            && grid_snapshot.contains("[ ] Set up keybindings to avoid collisions with editors.")
+            && grid_snapshot.contains("[ ] Choose a keybinding preset.")
             && grid_snapshot.contains("<Esc> Dismiss")
-            && grid_snapshot.contains("<Ctrl c> Don't Show Again")
+            && grid_snapshot.contains("<Ctrl a> <c> Don't Show Again")
             && !grid_snapshot.contains("Checking this computer")
     });
     let screen = zellij.wait_until(
@@ -279,7 +279,7 @@ fn ticking_the_keybindings_box_continues_to_the_keybindings_and_saves_the_preset
     zellij.send_stdin(ARROW_DOWN);
     zellij.send_stdin(&keys::SPACE);
     zellij.wait_until("the approve button now continues", |grid_snapshot| {
-        grid_snapshot.contains("[x] Set up keybindings to avoid collisions with editors.")
+        grid_snapshot.contains("[x] Choose a keybinding preset.")
             && grid_snapshot.contains("Approve and Continue")
     });
     zellij.send_stdin(&keys::ENTER);
@@ -289,14 +289,14 @@ fn ticking_the_keybindings_box_continues_to_the_keybindings_and_saves_the_preset
 
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("preset list opened", |grid_snapshot| {
-        grid_snapshot.contains("Unlock First (Avoids Collisions)")
+        grid_snapshot.contains("Unlock First (Single Keys Once Unlocked)")
     });
     zellij.send_stdin(ARROW_DOWN);
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("unlock-first applied", |grid_snapshot| {
         grid_snapshot.contains("UNLOCK")
     });
-    zellij.send_stdin(&keys::ctrl('a'));
+    zellij.send_stdin(&keys::prefixed_ctrl('a'));
 
     let written = wait_for_file_containing(&config_file_path, "keybinds preset=\"unlock-first\"");
     assert!(
@@ -316,7 +316,7 @@ fn ticking_the_keybindings_box_continues_to_the_keybindings_and_saves_the_preset
 #[test]
 fn dont_show_again_closes_the_screen_and_is_remembered() {
     let mut zellij = start_setup_screen();
-    zellij.send_stdin(&keys::ctrl('c'));
+    zellij.send_stdin(&keys::prefixed_ctrl('c'));
     let state = wait_for_state("SetupNeverShow");
     assert!(!state.contains("SetupApproved"), "{}", state);
     zellij.wait_until("the screen closed", |grid_snapshot| {
@@ -338,8 +338,8 @@ fn dismiss_closes_the_screen_without_resolving_it() {
     zellij.kill_session();
 }
 
-const KEYS_LINE: &str = "Set up keybindings to avoid collisions with editors.";
-const KEYS_INFO: &str = "Ticking this lets you";
+const KEYS_LINE: &str = "Choose a keybinding preset.";
+const KEYS_INFO: &str = "Zellij's shortcuts start with";
 
 fn click_on(zellij: &TestSession, needle: &str, offset: usize) {
     let grid_snapshot = zellij.wait_until("the text to click is shown", |grid_snapshot| {
@@ -414,7 +414,7 @@ fn go_back_on_the_keybindings_screen_returns_to_the_setup_screen() {
     zellij.wait_until("the keybindings screen follows", |grid_snapshot| {
         grid_snapshot.contains("Please Choose a Keybinding Preset")
             && grid_snapshot.contains("You can always change this later.")
-            && grid_snapshot.contains("<Ctrl a> Save and finish")
+            && grid_snapshot.contains("<Ctrl a> <a> Save and finish")
     });
     click_on(&zellij, "Go back", 0);
     zellij.wait_until("the setup screen is back", |grid_snapshot| {

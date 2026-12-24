@@ -317,7 +317,7 @@ fn alt_w_in_the_layout_picker_creates_the_named_session_in_a_new_window() {
     zellij.wait_until("the name is typed", |grid_snapshot| {
         grid_snapshot.contains("from-layout")
     });
-    zellij.send_stdin(&keys::ctrl('l'));
+    zellij.send_stdin(&keys::prefixed_ctrl('l'));
     zellij.wait_until("the layout picker is shown", |grid_snapshot| {
         grid_snapshot.contains("New session layout:") && grid_snapshot.contains("from-layout")
     });
@@ -359,7 +359,7 @@ fn alt_x_in_the_inbox_on_this_session_goes_to_the_pane_and_disconnects_the_other
     let zellij_runner = TestRunner::new(TERMINAL_SIZE).with_config(CONFIG);
     let mut zellij = zellij_runner.start();
     let first = claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second = zellij.expect_pty_spawn();
     second.output(b"$ ");

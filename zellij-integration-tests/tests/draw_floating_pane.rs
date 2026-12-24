@@ -43,7 +43,7 @@ fn claim_framed_terminal(zellij: &TestSession, marker: &'static str) -> FakePtyH
 }
 
 fn open_floating_terminal(zellij: &TestSession, marker: &'static str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(marker.as_bytes());

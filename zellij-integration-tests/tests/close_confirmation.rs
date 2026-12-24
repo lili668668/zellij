@@ -51,7 +51,7 @@ fn the_close_dialogue_renders_expected_ui() {
 fn the_quit_key_opens_the_popup_and_the_quit_choice_ends_the_session() {
     let mut zellij = start_zellij_confirming_quit();
     let _terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('q'));
+    zellij.send_stdin(&keys::prefixed_ctrl('q'));
     zellij.wait_until("quit opens the close popup", dialogue_visible);
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_for_main_client_to_exit();
@@ -65,14 +65,14 @@ fn the_popup_takes_every_key_in_any_mode() {
     zellij.wait_until("the pane shows its marker", |grid_snapshot| {
         grid_snapshot.contains("marker-before")
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("pane mode is on", |grid_snapshot| {
         grid_snapshot.contains("Fullscreen") && grid_snapshot.contains("Rename")
     });
     zellij.main_client().send_action(Action::Quit);
     zellij.wait_until("the close popup is drawn", dialogue_visible);
-    zellij.send_stdin(&keys::ctrl('q'));
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('q'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::DOWN);
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until(

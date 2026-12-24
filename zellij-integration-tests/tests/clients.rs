@@ -30,7 +30,7 @@ fn split_pane_rows_in_tab_sized(tab_size: Size) -> u16 {
 
 fn rendered_tab_height(grid_snapshot: &GridSnapshot) -> Option<usize> {
     grid_snapshot
-        .row_of_line("Ctrl +")
+        .row_of_line("Ctrl a +")
         .map(|status_bar_row| status_bar_row + 1)
 }
 
@@ -85,7 +85,7 @@ fn mark_pane(client: &TestClient, terminal: &FakePtyHandle, marker: &str) {
 }
 
 fn open_marked_tab(zellij: &TestSession, client: &TestClient, marker: &str) -> FakePtyHandle {
-    client.send_stdin(&keys::ctrl('t'));
+    client.send_stdin(&keys::prefixed_ctrl('t'));
     client.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -98,7 +98,7 @@ fn open_marked_tab(zellij: &TestSession, client: &TestClient, marker: &str) -> F
 }
 
 fn split_right_marked(zellij: &TestSession, client: &TestClient, marker: &str) -> FakePtyHandle {
-    client.send_stdin(&keys::ctrl('p'));
+    client.send_stdin(&keys::prefixed_ctrl('p'));
     client.send_stdin(&keys::key('r'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -111,12 +111,12 @@ fn split_right_marked(zellij: &TestSession, client: &TestClient, marker: &str) -
 }
 
 fn close_focused_tab(client: &TestClient) {
-    client.send_stdin(&keys::ctrl('t'));
+    client.send_stdin(&keys::prefixed_ctrl('t'));
     client.send_stdin(&keys::key('x'));
 }
 
 fn go_to_first_tab(client: &TestClient) {
-    client.send_stdin(&keys::ctrl('t'));
+    client.send_stdin(&keys::prefixed_ctrl('t'));
     client.send_stdin(&keys::key('1'));
 }
 
@@ -134,7 +134,7 @@ fn mirrored_sessions() {
             && grid_snapshot.cursor_is_at(col(2).row(1))
     });
 
-    second_client.send_stdin(&keys::ctrl('p'));
+    second_client.send_stdin(&keys::prefixed_ctrl('p'));
     second_client.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -214,7 +214,7 @@ fn multiple_users_in_different_panes_and_same_tab() {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(2).row(1))
     });
 
-    second_client.send_stdin(&keys::ctrl('p'));
+    second_client.send_stdin(&keys::prefixed_ctrl('p'));
     second_client.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -256,7 +256,7 @@ fn multiple_users_in_different_tabs() {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(2).row(1))
     });
 
-    second_client.send_stdin(&keys::ctrl('t'));
+    second_client.send_stdin(&keys::prefixed_ctrl('t'));
     second_client.send_stdin(&keys::key('n'));
     let second_tab_terminal = zellij.expect_pty_spawn();
     second_tab_terminal.output(PROMPT);
@@ -290,7 +290,7 @@ fn detach_and_attach_session() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -653,7 +653,7 @@ fn closing_a_tab_resizes_survivors_per_client() {
         (cols, rows) == pane_size_in_tab_sized(LARGER_CLIENT_SIZE)
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('2'));
     third_tab_terminal.wait_for_size(
         "the third tab shrinks once the smaller client joins it",
@@ -762,7 +762,7 @@ fn moving_a_pane_to_another_tab_recomputes_both_tabs_sizes() {
         |_, rows| rows == split_pane_rows_in_tab_sized(LARGER_CLIENT_SIZE),
     );
 
-    second_client.send_stdin(&keys::ctrl('t'));
+    second_client.send_stdin(&keys::prefixed_ctrl('t'));
     second_client.send_stdin(&keys::key('['));
 
     let second_grid = second_client.wait_until(

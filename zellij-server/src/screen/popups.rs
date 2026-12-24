@@ -1663,7 +1663,7 @@ mod tests {
         assert_eq!(without_keys, 17);
         assert_eq!(
             with_keys,
-            "Close pane".len() + 4 + "Ctrl p, x".len() + 1 + 3
+            "Close pane".len() + 4 + "Ctrl a, p, x".len() + 1 + 3
         );
     }
 }

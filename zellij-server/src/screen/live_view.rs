@@ -73,7 +73,7 @@ impl Screen {
         self.after_live_view_capture_change();
     }
 
-    fn client_is_in_a_prompt(&self, client_id: ClientId) -> bool {
+    pub(super) fn client_is_in_a_prompt(&self, client_id: ClientId) -> bool {
         matches!(
             self.get_client_input_mode(client_id),
             Some(InputMode::RenameTab | InputMode::RenamePane | InputMode::EnterSearch)

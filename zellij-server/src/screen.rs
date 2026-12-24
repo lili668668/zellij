@@ -38,6 +38,7 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use crate::diagnostics::{self, DiagnosticsReplyTo};
+use crate::route::prefix_keys::KeyDelivery;
 use crate::route::NotificationEnd;
 use crate::SharedKeybinds;
 use zellij_utils::diagnostics::{DiagnosticsReport, DiagnosticsRequest, DiagnosticsSection};
@@ -45,6 +46,7 @@ use zellij_utils::diagnostics::{DiagnosticsReport, DiagnosticsRequest, Diagnosti
 mod attention;
 mod event_subscribers;
 mod hidden_bars;
+mod key_delivery;
 mod live_view;
 mod mirror;
 mod popups;
@@ -413,6 +415,8 @@ pub enum ScreenInstruction {
         Option<NotificationEnd>,
     ), // bool ->
     // is_kitty_keyboard_protocol
+    DeliverKey(KeyDelivery, ClientId, Option<NotificationEnd>),
+    SetPrefixPending(ClientId, bool),
     KeyToPopup(
         KeyWithModifier,
         Vec<u8>,
@@ -1293,6 +1297,8 @@ impl From<&ScreenInstruction> for ScreenContext {
                 ScreenContext::AreFloatingPanesVisible
             },
             ScreenInstruction::WriteCharacter(..) => ScreenContext::WriteCharacter,
+            ScreenInstruction::DeliverKey(..) => ScreenContext::DeliverKey,
+            ScreenInstruction::SetPrefixPending(..) => ScreenContext::SetPrefixPending,
             ScreenInstruction::KeyToPopup(..) => ScreenContext::KeyToPopup,
             ScreenInstruction::Resize(.., strategy, _) => match strategy {
                 ResizeStrategy {
@@ -2055,7 +2061,10 @@ fn close_prompt_outcome(result: &zellij_utils::prompt::PromptResult) -> (CloseOu
 }
 
 fn format_guest_modal_shortcut(keys: &[KeyWithModifier]) -> Vec<String> {
-    keys.iter().map(|key| key.to_string()).collect()
+    keys.iter()
+        .flat_map(KeyWithModifier::pressed_sequence)
+        .map(|key| key.to_string())
+        .collect()
 }
 
 /// A [`Screen`] holds multiple [`Tab`]s, each one holding multiple [`panes`](crate::client::panes).
@@ -5392,6 +5401,71 @@ impl Screen {
         let _ = self.render(None);
     }
 
+    fn clear_scroll_for_client(&mut self, client_id: ClientId) -> Result<()> {
+        let was_scrolled = self.active_pane_is_scrolled(client_id);
+        active_tab_and_connected_client_id!(
+            self,
+            client_id,
+            |tab: &mut Tab, client_id: ClientId| tab.clear_active_terminal_scroll(client_id), ?
+        );
+        self.sync_scroll_mode_if_scroll_changed(client_id, was_scrolled)?;
+        self.render(None)
+    }
+
+    fn set_prefix_pending(&mut self, client_id: ClientId, pending: bool) -> Result<()> {
+        if !self.connected_clients_contains(&client_id) {
+            return Ok(());
+        }
+        let prefix_pending = pending.then_some(true);
+        let current = self
+            .mode_info
+            .get(&client_id)
+            .and_then(|mode_info| mode_info.prefix_pending);
+        if current == prefix_pending {
+            return Ok(());
+        }
+        self.ensure_client_keybinds(client_id);
+        let mut mode_info = self
+            .mode_info
+            .get(&client_id)
+            .cloned()
+            .unwrap_or_else(|| self.default_mode_info.clone());
+        mode_info.prefix_pending = prefix_pending;
+        self.mode_info.insert(client_id, mode_info.clone());
+        for tab in self.tabs.values_mut() {
+            tab.change_mode_info(mode_info.clone(), client_id);
+        }
+        for tab in self.tabs.values_mut() {
+            tab.update_input_modes()?;
+        }
+        self.update_background_plugins_with_mode_info(mode_info, client_id)?;
+        self.render(None)
+    }
+
+    fn update_background_plugins_with_mode_info(
+        &self,
+        mode_info: ModeInfo,
+        client_id: ClientId,
+    ) -> Result<()> {
+        let mut bg_updates = vec![];
+        for ((bg_pid, bg_cid), subs) in &self.background_plugin_subscriptions {
+            if subs.contains(&EventType::ModeUpdate) && *bg_cid == client_id {
+                bg_updates.push((
+                    Some(*bg_pid),
+                    Some(*bg_cid),
+                    Event::ModeUpdate(mode_info.clone()),
+                ));
+            }
+        }
+        if !bg_updates.is_empty() {
+            self.bus
+                .senders
+                .send_to_plugin(PluginInstruction::Update(bg_updates))
+                .context("failed to update background plugins with mode info")?;
+        }
+        Ok(())
+    }
+
     fn base_input_mode(&self) -> InputMode {
         self.default_mode_info.base_mode.unwrap_or_default()
     }
@@ -8452,23 +8526,7 @@ impl Screen {
             tab.mark_active_pane_for_rerender(client_id);
             tab.update_input_modes()?;
         }
-        // Notify background plugins subscribed to ModeUpdate
-        let mut bg_updates = vec![];
-        for ((bg_pid, bg_cid), subs) in &self.background_plugin_subscriptions {
-            if subs.contains(&EventType::ModeUpdate) && *bg_cid == client_id {
-                bg_updates.push((
-                    Some(*bg_pid),
-                    Some(*bg_cid),
-                    Event::ModeUpdate(mode_info.clone()),
-                ));
-            }
-        }
-        if !bg_updates.is_empty() {
-            self.bus
-                .senders
-                .send_to_plugin(PluginInstruction::Update(bg_updates))
-                .context("failed to update background plugins with mode info")?;
-        }
+        self.update_background_plugins_with_mode_info(mode_info, client_id)?;
         if self.nested_via_client_id == Some(client_id) {
             self.report_upward();
         }
@@ -11626,6 +11684,16 @@ pub(crate) fn screen_thread_main(
                         ));
                 }
             },
+            ScreenInstruction::DeliverKey(delivery, client_id, _completion_tx) => {
+                screen.deliver_key(
+                    delivery,
+                    client_id,
+                    keybind_intercepts.get(&client_id).copied(),
+                )?;
+            },
+            ScreenInstruction::SetPrefixPending(client_id, prefix_pending) => {
+                screen.set_prefix_pending(client_id, prefix_pending)?;
+            },
             ScreenInstruction::WriteCharacter(
                 key_with_modifier,
                 raw_bytes,
@@ -12668,15 +12736,7 @@ pub(crate) fn screen_thread_main(
                 screen.render(None)?;
             },
             ScreenInstruction::ClearScroll(client_id) => {
-                let was_scrolled = screen.active_pane_is_scrolled(client_id);
-                active_tab_and_connected_client_id!(
-                    screen,
-                    client_id,
-                    |tab: &mut Tab, client_id: ClientId| tab
-                        .clear_active_terminal_scroll(client_id), ?
-                );
-                screen.sync_scroll_mode_if_scroll_changed(client_id, was_scrolled)?;
-                screen.render(None)?;
+                screen.clear_scroll_for_client(client_id)?;
             },
             ScreenInstruction::CloseFocusedPane(client_id, completion_tx) => {
                 let old_pane_id = screen.get_active_pane_id(&client_id);

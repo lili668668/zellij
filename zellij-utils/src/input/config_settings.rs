@@ -116,7 +116,6 @@ fn option_values(options: &Options, values: &mut BTreeMap<SettingKey, Option<Str
         theme_dir,
         keybinds_dir,
         keybinds_preset: _keybinds_preset_is_command_line_only,
-        keybinds_primary: _keybinds_primary_is_command_line_only,
         keybinds_secondary: _keybinds_secondary_is_command_line_only,
         keybinds_unlock: _keybinds_unlock_is_command_line_only,
         mouse_mode,

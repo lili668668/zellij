@@ -26,7 +26,7 @@ fn exit_zellij() {
     let zellij = TestRunner::new(TERMINAL_SIZE).start();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('q'));
+    zellij.send_stdin(&keys::prefixed_ctrl('q'));
 
     zellij.wait_until("zellij said goodbye", |grid_snapshot| {
         !grid_snapshot.status_bar_appears() && grid_snapshot.contains("Bye from Zellij!")
@@ -52,7 +52,7 @@ fn resize_terminal_window() {
 
     let grid_snapshot =
         zellij.wait_until("app re-rendered at the new window size", |grid_snapshot| {
-            grid_snapshot.contains("Ctrl +")
+            grid_snapshot.contains("Ctrl a +")
                 && grid_snapshot.tab_bar_appears()
                 && grid_snapshot.cursor_is_at(col(52).row(2))
         });
@@ -137,7 +137,7 @@ fn edit_scrollback() {
         grid_snapshot.contains("SCROLLBACK_MARKER_TWO")
     });
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('e'));
     zellij.expect_pty_spawn();
 

@@ -45,7 +45,7 @@ fn start_with_two_panes(runner: TestRunner) -> (TestSession, FakePtyHandle, Fake
 }
 
 fn focus_left_pane(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("focus moved to the left pane", |grid_snapshot| {
@@ -58,7 +58,7 @@ fn focus_left_pane(zellij: &TestSession) {
 }
 
 fn focus_right_pane(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('l'));
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("focus moved to the right pane", |grid_snapshot| {
@@ -110,7 +110,7 @@ fn produce_steady_output(terminals: &[&FakePtyHandle], duration: Duration) {
 }
 
 fn split_right_pane_down(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let terminal = zellij.expect_pty_spawn();
     terminal.disable_echo();
@@ -536,7 +536,7 @@ fn status_bar(zellij: &TestSession) -> String {
 }
 
 fn open_second_tab(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.disable_echo();
@@ -548,7 +548,7 @@ fn open_second_tab(zellij: &TestSession) -> FakePtyHandle {
 }
 
 fn go_to_tab(zellij: &TestSession, number: char) {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key(number));
     zellij.send_stdin(&keys::ENTER);
     zellij.wait_until("the tab is shown", |grid_snapshot| {
@@ -769,7 +769,7 @@ fn muting_a_tab_hides_its_panes_and_marks_the_tab() {
 }
 
 fn press_in_mode(zellij: &TestSession, mode: char, key: char) {
-    zellij.send_stdin(&keys::ctrl(mode));
+    zellij.send_stdin(&keys::prefixed_ctrl(mode));
     zellij.send_stdin(&keys::key(key));
     zellij.wait_until("back in normal mode", |grid_snapshot| {
         grid_snapshot.status_bar_appears()
@@ -820,7 +820,7 @@ fn the_unlock_first_preset_mutes_the_pane_from_pane_mode() {
     zellij.wait_until("the session starts locked", |grid_snapshot| {
         grid_snapshot.tab_bar_appears() && grid_snapshot.contains("UNLOCK")
     });
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.send_stdin(&keys::key('p'));
     zellij.send_stdin(&keys::key('u'));
     zellij.wait_until("the status bar says the pane is muted", |grid_snapshot| {

@@ -1,6 +1,9 @@
+use crate::compact_bar::keybind_utils::PRESSED_KEY_SEPARATOR;
 use crate::compact_bar::{LinePart, TabRenderData, ARROW_SEPARATOR};
-use crate::painting::{opaque_spacer, Ink, PaintStyle, PaintedLine};
+use crate::painting::{highlight_pending_prefix, opaque_spacer, Ink, PaintStyle, PaintedLine};
 use crate::session_indicator::{IndicatorText, SessionIndicator};
+use crate::status_bar::is_prefix_pending;
+use std::str::FromStr;
 use zellij_tile::graphemes::display_width;
 use zellij_tile::prelude::*;
 
@@ -45,6 +48,7 @@ pub fn tab_line(
         breadcrumb_ancestry,
         nested_hint,
         hover,
+        prefix_pending: is_prefix_pending(mode_info),
     };
 
     let builder = TabLineBuilder::new(config, mode_info.capabilities, cols);
@@ -86,6 +90,7 @@ pub struct TabLineConfig {
     pub breadcrumb_ancestry: Vec<String>,
     pub nested_hint: NestedSessionHint,
     pub hover: CompactHover,
+    pub prefix_pending: bool,
 }
 
 fn calculate_total_length(parts: &[LinePart]) -> usize {
@@ -308,6 +313,7 @@ enum TabAction {
 struct TabLinePrefixBuilder<'a> {
     cols: usize,
     dimmed: bool,
+    prefix_pending: bool,
     breadcrumb_ancestry: &'a [String],
     hover: CompactHover,
 }
@@ -324,10 +330,12 @@ impl<'a> TabLinePrefixBuilder<'a> {
         dimmed: bool,
         breadcrumb_ancestry: &'a [String],
         hover: CompactHover,
+        prefix_pending: bool,
     ) -> Self {
         Self {
             cols,
             dimmed,
+            prefix_pending,
             breadcrumb_ancestry,
             hover,
         }
@@ -435,16 +443,25 @@ impl<'a> TabLinePrefixBuilder<'a> {
     }
 
     fn create_zellij_part(&self) -> LinePart {
-        let prefix_text = PREFIX_TEXT;
+        let prefix_text = if self.prefix_pending {
+            format!(" {} ", PREFIX_KEY_LABEL)
+        } else {
+            PREFIX_TEXT.to_owned()
+        };
         let text_style = if self.dimmed {
             PaintStyle::new().fg(Ink::Base).italic()
         } else {
             PaintStyle::new().fg(Ink::Base).bold()
         };
 
+        let len = display_width(&prefix_text);
+        let text = highlight_pending_prefix(
+            PaintedLine(&[text_style.paint(prefix_text)]).text(),
+            self.prefix_pending,
+        );
         LinePart {
-            part: PaintedLine(&[text_style.paint(prefix_text)]).opaque(),
-            len: display_width(prefix_text),
+            part: serialize_text(&text.opaque()),
+            len,
             tab_index: None,
         }
     }
@@ -524,7 +541,11 @@ impl RightSideElementsBuilder {
         let mut elements = Vec::new();
 
         if let Some(ref tooltip_key) = config.toggle_tooltip_key {
-            elements.push(self.create_tooltip_indicator(tooltip_key, config.tooltip_is_active));
+            elements.push(self.create_tooltip_indicator(
+                tooltip_key,
+                config.tooltip_is_active,
+                config.prefix_pending,
+            ));
         }
 
         let used = calculate_total_length(&elements);
@@ -554,7 +575,10 @@ impl RightSideElementsBuilder {
         let keys_text: Vec<String> = if keys.is_empty() {
             vec!["<unbound>".to_string()]
         } else {
-            keys.iter().map(|key| format!("<{}>", key)).collect()
+            keys.iter()
+                .flat_map(KeyWithModifier::pressed_sequence)
+                .map(|key| format!("<{}>", key))
+                .collect()
         };
 
         let prefix_len = display_width(prefix) + 1;
@@ -603,12 +627,20 @@ impl RightSideElementsBuilder {
         None
     }
 
-    fn create_tooltip_indicator(&self, toggle_key: &str, is_active: bool) -> LinePart {
-        let key_text = toggle_key;
+    fn create_tooltip_indicator(
+        &self,
+        toggle_key: &str,
+        is_active: bool,
+        prefix_pending: bool,
+    ) -> LinePart {
+        let key_text = KeyWithModifier::from_str(toggle_key)
+            .map(|key| key.pressed_label(PRESSED_KEY_SEPARATOR))
+            .unwrap_or_else(|_| toggle_key.to_owned());
+        let key_text = key_text.as_str();
         let key = if self.dimmed {
             Text::from(key_text).disabled().opaque()
         } else {
-            Text::from(key_text).color_all(3).opaque()
+            highlight_pending_prefix(Text::from(key_text).color_all(3).opaque(), prefix_pending)
         };
         let ribbon_text = "Tooltip";
         let mut ribbon = Text::from(ribbon_text);
@@ -661,6 +693,7 @@ impl TabLineBuilder {
             self.config.dimmed,
             breadcrumb_ancestry,
             self.config.hover,
+            self.config.prefix_pending,
         );
 
         let mut prefix_result = prefix_builder.build(session_name, self.config.mode);

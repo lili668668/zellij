@@ -103,7 +103,6 @@ Config {
         theme_dir: None,
         keybinds_dir: None,
         keybinds_preset: None,
-        keybinds_primary: None,
         keybinds_secondary: None,
         keybinds_unlock: None,
         mouse_mode: None,
@@ -765,7 +764,6 @@ Config {
     keybinds_layers: KeybindsLayers {
         user: KeybindsSelection {
             preset: None,
-            primary: None,
             secondary: None,
             unlock: None,
             changes: BindChanges {
@@ -832,7 +830,6 @@ Config {
         },
         layout: KeybindsSelection {
             preset: None,
-            primary: None,
             secondary: None,
             unlock: None,
             changes: BindChanges {
@@ -910,23 +907,21 @@ Config {
                 ),
                 source: BuiltIn,
                 placeholders: [
-                    "primary",
                     "secondary",
                 ],
                 path: None,
                 examples: [
                     (
-                        "{primary} p",
+                        "Ctrl p",
                         "to enter PANE mode",
                     ),
                     (
-                        "{primary} t",
+                        "Ctrl t",
                         "to enter TAB mode",
                     ),
                 ],
             },
             values: {
-                "primary": "Ctrl",
                 "secondary": "Alt",
             },
             error: None,

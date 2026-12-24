@@ -254,13 +254,13 @@ fn a_whole_block_clearing_the_defaults_leaves_only_the_users_bindings() {
 
 #[test]
 fn leader_values_are_used_in_mouse_triggers() {
-    let config = user_config("keybinds primary=\"Alt\" secondary=\"Ctrl\"");
+    let config = user_config("keybinds secondary=\"Ctrl Alt\"");
     assert_eq!(
         behaviour(
             &config,
             InputMode::Normal,
             MouseButton::Left,
-            &[KeyModifier::Alt],
+            &[KeyModifier::Ctrl],
             1,
             true
         ),
@@ -271,7 +271,7 @@ fn leader_values_are_used_in_mouse_triggers() {
             &config,
             InputMode::Normal,
             MouseButton::Left,
-            &[KeyModifier::Ctrl],
+            &[KeyModifier::Ctrl, KeyModifier::Alt],
             1,
             false
         ),
@@ -281,7 +281,7 @@ fn leader_values_are_used_in_mouse_triggers() {
 
 #[test]
 fn a_leader_that_resolves_to_super_skips_only_that_binding() {
-    let config = user_config("keybinds primary=\"Super\"");
+    let config = user_config("keybinds secondary=\"Super\"");
     assert_eq!(config.keybinds_layers.active.error, None);
     assert_eq!(
         behaviour(&config, InputMode::Normal, MouseButton::Left, &[], 1, false),
@@ -291,12 +291,12 @@ fn a_leader_that_resolves_to_super_skips_only_that_binding() {
         behaviour(
             &config,
             InputMode::Normal,
-            MouseButton::ScrollUp,
-            &[KeyModifier::Alt],
+            MouseButton::Left,
+            &[KeyModifier::Ctrl],
             1,
-            false
+            true
         ),
-        Some(MouseBehaviour::ScrollToPrompt(PromptDirection::Previous))
+        Some(MouseBehaviour::ResizePane)
     );
 }
 

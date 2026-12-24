@@ -1,4 +1,4 @@
-use crate::painting::{Ink, PaintStyle, PaintedLine};
+use crate::painting::{highlight_pending_prefix, Ink, PaintStyle, PaintedLine};
 use std::collections::HashMap;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
@@ -11,7 +11,7 @@ use crate::status_bar::second_line::{
     text_copied_hint,
 };
 use crate::status_bar::{
-    action_key, action_key_group, bars_hint, color_elements, MORE_MSG, TO_NORMAL,
+    action_key, action_key_group, bars_hint, color_elements, is_prefix_pending, MORE_MSG, TO_NORMAL,
 };
 use crate::status_bar::{ColoredElements, LinePart};
 use zellij_tile::graphemes::display_width;
@@ -673,44 +673,19 @@ fn shortened_modes_shortcut_list(default_keys: &Vec<KeyShortcut>, help: &ModeInf
 fn common_modifiers_in_all_modes(
     key_shortcuts: &HashMap<InputMode, Vec<KeyShortcut>>,
 ) -> Option<Vec<KeyModifier>> {
-    let Some(mut common_modifiers) = key_shortcuts.iter().next().and_then(|k| {
-        k.1.iter()
-            .next()
-            .and_then(|k| k.get_key().map(|k| k.key_modifiers.clone()))
-    }) else {
+    if key_shortcuts.values().any(|shortcuts| shortcuts.is_empty()) {
         return None;
-    };
-    for (_mode, key_shortcuts) in key_shortcuts {
-        if key_shortcuts.is_empty() {
-            return None;
-        }
-        let Some(mut common_modifiers_for_mode) = key_shortcuts
-            .iter()
-            .next()
-            .unwrap()
-            .get_key()
-            .map(|k| k.key_modifiers.clone())
-        else {
-            return None;
-        };
-        for key in key_shortcuts {
-            let Some(key) = key.get_key() else {
-                return None;
-            };
-            common_modifiers_for_mode = common_modifiers_for_mode
-                .intersection(&key.key_modifiers)
-                .cloned()
-                .collect();
-        }
-        common_modifiers = common_modifiers
-            .intersection(&common_modifiers_for_mode)
-            .cloned()
-            .collect();
     }
+    let keys = key_shortcuts
+        .values()
+        .flatten()
+        .map(KeyShortcut::get_key)
+        .collect::<Option<Vec<KeyWithModifier>>>()?;
+    let common_modifiers = KeyWithModifier::shared_modifiers(&keys);
     if common_modifiers.is_empty() {
         return None;
     }
-    Some(common_modifiers.into_iter().collect())
+    Some(common_modifiers)
 }
 
 fn render_common_modifiers(
@@ -720,31 +695,22 @@ fn render_common_modifiers(
     line_part_to_render: &mut LinePart,
     separator: &str,
 ) {
+    let modifiers = KeyModifier::pressed_label(common_modifiers, "-");
     let prefix_text = if mode_info.capabilities.arrow_fonts {
-        format!(
-            " {} + ",
-            common_modifiers
-                .iter()
-                .map(|m| m.to_string())
-                .collect::<Vec<_>>()
-                .join("-")
-        )
+        format!(" {} + ", modifiers)
     } else {
-        format!(
-            " {} +",
-            common_modifiers
-                .iter()
-                .map(|m| m.to_string())
-                .collect::<Vec<_>>()
-                .join("-")
-        )
+        format!(" {} +", modifiers)
     };
     let prefix_text_len = display_width(&prefix_text);
 
     let prefix = if mode_info.session_dimmed.unwrap_or(false) {
         serialize_text(&Text::from(prefix_text).disabled().opaque())
     } else {
-        serialize_text(&Text::from(prefix_text).opaque())
+        let text = highlight_pending_prefix(
+            Text::from(prefix_text).opaque(),
+            is_prefix_pending(mode_info),
+        );
+        serialize_text(&text)
     };
     let suffix_separator =
         PaintedLine(&[palette.superkey_suffix_separator.paint(separator)]).opaque();
@@ -938,16 +904,15 @@ fn secondary_keybinds(help: &ModeInfo, tab_info: Option<&TabInfo>, max_len: usiz
         .map(|t| t.are_floating_panes_visible)
         .unwrap_or(false);
 
-    let common_modifiers = get_common_modifiers(
+    let common_modifiers = KeyWithModifier::shared_modifiers(
         [
-            new_pane_key_to_display.clone(),
-            move_focus_shortcuts.clone(),
-            resize_shortcuts.clone(),
-            toggle_floating_key_to_display.clone(),
+            &new_pane_key_to_display,
+            &move_focus_shortcuts,
+            &resize_shortcuts,
+            &toggle_floating_key_to_display,
         ]
-        .iter()
-        .flatten()
-        .collect(),
+        .into_iter()
+        .flatten(),
     );
     let no_common_modifier = common_modifiers.is_empty();
     let hint_line = |new_pane_text: &str, focus_text: &str| -> LinePart {
@@ -985,16 +950,10 @@ fn secondary_keybinds(help: &ModeInfo, tab_info: Option<&TabInfo>, max_len: usiz
             ));
         } else {
             let modifier_str = text_as_line_part_with_emphasis(
-                format!(
-                    "{} + ",
-                    common_modifiers
-                        .iter()
-                        .map(|m| m.to_string())
-                        .collect::<Vec<_>>()
-                        .join("-")
-                ),
+                format!("{} + ", KeyModifier::pressed_label(&common_modifiers, "-")),
                 0,
                 help.session_dimmed.unwrap_or(false),
+                is_prefix_pending(help),
             );
             line.append(&modifier_str);
             let strip = |keys: &Vec<KeyWithModifier>| -> Vec<KeyWithModifier> {
@@ -1061,12 +1020,18 @@ fn secondary_keybinds(help: &ModeInfo, tab_info: Option<&TabInfo>, max_len: usiz
     }
 }
 
-fn text_as_line_part_with_emphasis(text: String, emphases_index: usize, dimmed: bool) -> LinePart {
+fn text_as_line_part_with_emphasis(
+    text: String,
+    emphases_index: usize,
+    dimmed: bool,
+    prefix_pending: bool,
+) -> LinePart {
     let text_width = display_width(&text);
     let part = if dimmed {
         serialize_text(&Text::from(text).disabled().opaque())
     } else {
-        serialize_text(&Text::from(text).color_range(emphases_index, ..).opaque())
+        let text = Text::from(text).color_range(emphases_index, ..).opaque();
+        serialize_text(&highlight_pending_prefix(text, prefix_pending))
     };
     LinePart {
         part,
@@ -1237,7 +1202,13 @@ fn add_shortcut(
 
     let targets = key_targets(help, keys, &[]);
     let hover = hint_hover(help, &targets);
-    let (key_part, key_ranges) = style_key_with_modifier(&keys, key_color_index, dimmed, hover.key);
+    let (key_part, key_ranges) = style_key_with_modifier(
+        &keys,
+        key_color_index,
+        dimmed,
+        hover.key,
+        is_prefix_pending(help),
+    );
     ret.append(&key_part);
     let supports_arrow_fonts = !help.capabilities.arrow_fonts;
     let ribbon = if hover.any() {
@@ -1275,7 +1246,7 @@ fn add_shortcut_with_inline_key(
 
     let targets = key_targets(help, &key, stripped_modifiers);
     let hover = hint_hover(help, &targets);
-    let labels: Vec<String> = key.iter().map(|k| k.to_string()).collect();
+    let labels: Vec<String> = key.iter().map(|k| k.pressed_label(" + ")).collect();
     let key_separator = inline_key_separator(&labels.join(""));
     let key_string = labels.join(key_separator);
 
@@ -1325,7 +1296,7 @@ fn add_shortcut_with_key_only(
 
     let targets = key_targets(help, &key, stripped_modifiers);
     let hover = hint_hover(help, &targets);
-    let labels: Vec<String> = key.iter().map(|k| k.to_string()).collect();
+    let labels: Vec<String> = key.iter().map(|k| k.pressed_label(" + ")).collect();
     let key_string = labels.join("-");
     let supports_arrow_fonts = !help.capabilities.arrow_fonts;
 
@@ -1781,6 +1752,7 @@ fn styled_key_piece(
     hovered: bool,
     color_index: Option<usize>,
     dimmed: bool,
+    prefix_pending: bool,
 ) -> String {
     let piece = Text::from(text);
     let piece = if dimmed {
@@ -1798,7 +1770,10 @@ fn styled_key_piece(
     } else {
         piece
     };
-    serialize_text(&piece.opaque())
+    serialize_text(&highlight_pending_prefix(
+        piece.opaque(),
+        prefix_pending && !dimmed,
+    ))
 }
 
 fn style_key_with_modifier(
@@ -1806,27 +1781,30 @@ fn style_key_with_modifier(
     color_index: Option<usize>,
     dimmed: bool,
     hovered_key: Option<usize>,
+    prefix_pending: bool,
 ) -> (LinePart, Vec<(usize, usize)>) {
     if keyvec.is_empty() {
         return (LinePart::default(), vec![]);
     }
 
-    let common_modifiers = get_common_modifiers(keyvec.iter().collect());
+    let common_modifiers = KeyWithModifier::shared_modifiers(keyvec);
 
     let no_common_modifier = common_modifiers.is_empty();
-    let modifier_str = common_modifiers
-        .iter()
-        .map(|m| m.to_string())
-        .collect::<Vec<_>>()
-        .join("-");
+    let modifier_str = KeyModifier::pressed_label(&common_modifiers, "-");
+    let header_separator = if common_modifiers.contains(&KeyModifier::Ctrl) {
+        " +"
+    } else {
+        ""
+    };
 
     let key = keyvec
         .iter()
         .map(|key| {
             if no_common_modifier || keyvec.len() == 1 {
-                format!("{}", key)
+                key.pressed_label(" + ")
             } else {
-                format!("{}", key.strip_common_modifiers(&common_modifiers))
+                key.strip_common_modifiers(&common_modifiers)
+                    .pressed_label(" + ")
             }
         })
         .collect::<Vec<String>>();
@@ -1853,6 +1831,7 @@ fn style_key_with_modifier(
             hovered,
             color_index,
             dimmed,
+            prefix_pending,
         ));
         len += display_width(&text);
         (start, len)
@@ -1868,7 +1847,11 @@ fn style_key_with_modifier(
         }
         push(" ", true, false);
     } else {
-        push(&format!(" {}", modifier_str), true, false);
+        push(
+            &format!(" {}{}", modifier_str, header_separator),
+            true,
+            false,
+        );
         push(" <", false, false);
         for (index, label) in key.iter().enumerate() {
             if index > 0 && !key_separator.is_empty() {
@@ -1886,20 +1869,6 @@ fn style_key_with_modifier(
         },
         ranges,
     )
-}
-
-fn get_common_modifiers(mut keyvec: Vec<&KeyWithModifier>) -> Vec<KeyModifier> {
-    if keyvec.is_empty() {
-        return vec![];
-    }
-    let mut common_modifiers = keyvec.pop().unwrap().key_modifiers.clone();
-    for key in keyvec {
-        common_modifiers = common_modifiers
-            .intersection(&key.key_modifiers)
-            .cloned()
-            .collect();
-    }
-    common_modifiers.into_iter().collect()
 }
 
 #[cfg(test)]
@@ -2176,8 +2145,8 @@ mod tests {
             key(BareKey::Up),
             key(BareKey::Right),
         ];
-        let (plain_keys, _) = style_key_with_modifier(&arrows, Some(2), false, None);
-        let (up_highlighted, _) = style_key_with_modifier(&arrows, Some(2), false, Some(2));
+        let (plain_keys, _) = style_key_with_modifier(&arrows, Some(2), false, None, false);
+        let (up_highlighted, _) = style_key_with_modifier(&arrows, Some(2), false, Some(2), false);
         let plain = render(&mode_info, None);
         let hovered = render(
             &mode_info,
@@ -2198,7 +2167,7 @@ mod tests {
     fn hovering_a_single_key_hint_leaves_its_key_text_alone() {
         let mode_info = mode_info(InputMode::Resize, '+', '-');
         let enter_like = vec![ctrl('n')];
-        let (plain_key, _) = style_key_with_modifier(&enter_like, Some(2), false, None);
+        let (plain_key, _) = style_key_with_modifier(&enter_like, Some(2), false, None, false);
         let hovered = render(&mode_info, Some(to_mode(InputMode::Normal)));
         assert!(hovered.part.contains(&plain_key.part));
     }
@@ -2207,8 +2176,8 @@ mod tests {
     fn padding_before_the_secondary_hints_moves_their_regions() {
         let mode_info = mode_info(InputMode::Normal, '+', '-');
         let tab = tab_with_two_panes();
-        let narrow = one_line_ui(&mode_info, Some(&tab), 200, "", false, None, false);
-        let wide = one_line_ui(&mode_info, Some(&tab), 260, "", false, None, false);
+        let narrow = one_line_ui(&mode_info, Some(&tab), 240, "", false, None, false);
+        let wide = one_line_ui(&mode_info, Some(&tab), 300, "", false, None, false);
         let floating = vec![Action::ToggleFloatingPanes];
         let narrow_start = region_for(&narrow, &floating).unwrap().start;
         let wide_start = region_for(&wide, &floating).unwrap().start;

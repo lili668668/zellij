@@ -5,7 +5,6 @@ preset {
     example "{unlock} + t" "to enter TAB mode"
     default_mode "locked"
     defaults {
-        primary "Ctrl"
         secondary "Alt"
         unlock "Ctrl g"
     }
@@ -212,7 +211,7 @@ keybinds {
     }
     shared_except "locked" "renametab" "renamepane" "renamesession" {
         bind "{unlock}" { SwitchToMode "Locked"; }
-        bind "{primary} q" { Quit; }
+        bind "Ctrl q" { Quit; }
     }
     shared_except "renamepane" "renametab" "renamesession" "entersearch" "locked" {
         bind "esc" { SwitchToMode "locked"; }
@@ -268,21 +267,21 @@ mousebinds {
         bind "Double Left" on="content" { Select; }
         bind "Triple Left" on="content" { Select; }
         bind "Double Left" on="frame" { ToggleFullscreen; }
-        bind "{primary} Left" on="frame" { ResizePane; }
-        bind "{primary} Left" on="content" { DrawFloatingPane; }
+        bind "Ctrl Left" on="frame" { ResizePane; }
+        bind "Ctrl Left" on="content" { DrawFloatingPane; }
         bind "{secondary} Left" { GroupToggle; }
         bind "{secondary} Right" { Ungroup; }
         bind "{secondary} Middle" { Ignore; }
         bind "Right" { ContextMenu; }
-        bind "{primary} Right" { ContextMenu; }
+        bind "Ctrl Right" { ContextMenu; }
         bind "ScrollUp" { Scroll 3; }
         bind "ScrollDown" { Scroll 3; }
         bind "ScrollLeft" { ScrollColumns 4; }
         bind "ScrollRight" { ScrollColumns 4; }
-        bind "{primary} ScrollUp" { ResizeScroll "increase"; }
-        bind "{primary} ScrollDown" { ResizeScroll "decrease"; }
-        bind "{primary} ScrollLeft" { ScrollColumns 4; }
-        bind "{primary} ScrollRight" { ScrollColumns 4; }
+        bind "Ctrl ScrollUp" { ResizeScroll "increase"; }
+        bind "Ctrl ScrollDown" { ResizeScroll "decrease"; }
+        bind "Ctrl ScrollLeft" { ScrollColumns 4; }
+        bind "Ctrl ScrollRight" { ScrollColumns 4; }
         bind "{secondary} ScrollUp" { ScrollToPrompt "previous"; }
         bind "{secondary} ScrollDown" { ScrollToPrompt "next"; }
         bind "{secondary} ScrollLeft" "{secondary} ScrollRight" { Ignore; }

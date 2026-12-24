@@ -117,16 +117,16 @@ impl Page {
                 match *base_mode.borrow() {
                     InputMode::Locked => {
                         ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("While focused on a terminal pane: Ctrl g + s + e")
+                            Text::from("While focused on a terminal pane: Ctrl a + g + s + e")
                                 .color_range(0, 34..=39)
-                                .color_indices(0, vec![43, 47])
+                                .color_indices(0, vec![43, 47, 51])
                         ))
                     },
                     _ => {
                         ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("While focused on a terminal pane: Ctrl s + e")
+                            Text::from("While focused on a terminal pane: Ctrl a + s + e")
                                 .color_range(0, 34..=39)
-                                .color_indices(0, vec![43])
+                                .color_indices(0, vec![43, 47])
                         ))
                     }
                 }
@@ -201,13 +201,15 @@ impl Page {
                             .color_range(3, 7..=17),
                     )),
                     ActiveComponent::new(TextOrCustomRender::Text(match *base_mode.borrow() {
-                        InputMode::Locked => Text::from("With Ctrl g + p + i")
+                        InputMode::Locked => Text::from("With Ctrl a + g + p + i")
+                            .color_range(3, 5..=10)
+                            .color_range(3, 14..15)
+                            .color_range(3, 18..19)
+                            .color_range(3, 22..23),
+                        _ => Text::from("With Ctrl a + p + i")
                             .color_range(3, 5..=10)
                             .color_range(3, 14..15)
                             .color_range(3, 18..19),
-                        _ => Text::from("With Ctrl p + i")
-                            .color_range(3, 5..=10)
-                            .color_range(3, 14..15),
                     })),
                 ]),
             )
@@ -309,49 +311,52 @@ impl Page {
         Page::new()
             .main_screen()
             .with_title(Text::from("Zellij Tip #6").color_range(0, ..))
-            .with_paragraph(vec![
-                ComponentLine::new(vec![
-                    ActiveComponent::new(TextOrCustomRender::Text(Text::from("Are the Zellij keybindings colliding with other applications for you?")))
-                ]),
-            ])
-            .with_bulletin_list(BulletinList::new(Text::from("Check out the non-colliding keybindings preset:"))
-                .with_items(vec![
-                    ActiveComponent::new(TextOrCustomRender::Text(
-                            match *base_mode.borrow() {
-                                InputMode::Locked => {
-                                    Text::from("Open the Zellij configuration with Ctrl g + o + c")
-                                        .color_range(3, 35..=40)
-                                        .color_indices(3, vec![44, 48])
-                                },
-                                _ => {
-                                    Text::from("Open the Zellij configuration with Ctrl o + c")
-                                        .color_range(3, 35..=40)
-                                        .color_indices(3, vec![44])
-                                }
-                            }
-                    )),
-                    ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("Press TAB to go to Change Mode Behavior")
-                                .color_range(3, 6..=9)
-                    )),
-                    ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("Select non-colliding temporarily with ENTER or permanently with Ctrl a")
-                                .color_range(3, 38..=42)
-                                .color_range(3, 64..=69)
-                    )),
-                ])
+            .with_paragraph(vec![ComponentLine::new(vec![ActiveComponent::new(
+                TextOrCustomRender::Text(Text::from(
+                    "Prefer to unlock Zellij once and then press single keys?",
+                )),
+            )])])
+            .with_bulletin_list(
+                BulletinList::new(Text::from("Check out the Unlock First keybindings preset:"))
+                    .with_items(vec![
+                        ActiveComponent::new(TextOrCustomRender::Text(match *base_mode.borrow() {
+                            InputMode::Locked => {
+                                Text::from("Open the Zellij configuration with Ctrl a + g + o + c")
+                                    .color_range(3, 35..=40)
+                                    .color_indices(3, vec![44, 48, 52])
+                            },
+                            _ => Text::from("Open the Zellij configuration with Ctrl a + o + c")
+                                .color_range(3, 35..=40)
+                                .color_indices(3, vec![44, 48]),
+                        })),
+                        ActiveComponent::new(TextOrCustomRender::Text(
+                            Text::from("Under Keyboard, open Key bindings and preset")
+                                .color_substring(3, "Keyboard")
+                                .color_substring(3, "Key bindings and preset"),
+                        )),
+                        ActiveComponent::new(TextOrCustomRender::Text(
+                            Text::from("Choose Unlock First with ENTER, save it with Ctrl a + a")
+                                .color_substring(3, "ENTER")
+                                .color_substring(3, "Ctrl a + a"),
+                        )),
+                    ]),
             )
-            .with_paragraph(vec![
-                ComponentLine::new(vec![
-                    ActiveComponent::new(TextOrCustomRender::Text(
-                        Text::from("For more details, see: ")
-                            .color_range(2, ..)
-                    )),
-                    ActiveComponent::new(TextOrCustomRender::Text(Text::from("https://zellij.dev/tutorials/colliding-keybindings")))
-                        .with_hover(TextOrCustomRender::CustomRender(Box::new(colliding_keybindings_link_selected), Box::new(colliding_keybindings_link_selected_len)))
-                        .with_left_click_action(ClickAction::new_open_link("https://zellij.dev/tutorials/colliding-keybindings".to_owned(), link_executable.clone()))
-                ])
-            ])
+            .with_paragraph(vec![ComponentLine::new(vec![
+                ActiveComponent::new(TextOrCustomRender::Text(
+                    Text::from("For more details, see: ").color_range(2, ..),
+                )),
+                ActiveComponent::new(TextOrCustomRender::Text(Text::from(
+                    "https://zellij.dev/tutorials/colliding-keybindings",
+                )))
+                .with_hover(TextOrCustomRender::CustomRender(
+                    Box::new(colliding_keybindings_link_selected),
+                    Box::new(colliding_keybindings_link_selected_len),
+                ))
+                .with_left_click_action(ClickAction::new_open_link(
+                    "https://zellij.dev/tutorials/colliding-keybindings".to_owned(),
+                    link_executable.clone(),
+                )),
+            ])])
             .with_paragraph(vec![ComponentLine::new(vec![
                 ActiveComponent::new(TextOrCustomRender::Text(support_the_developer_text())),
                 ActiveComponent::new(TextOrCustomRender::Text(sponsors_link_text_unselected()))
@@ -563,12 +568,14 @@ impl Page {
             )
             .with_paragraph(vec![ComponentLine::new(vec![ActiveComponent::new(
                 TextOrCustomRender::Text(match *base_mode.borrow() {
-                    InputMode::Locked => Text::from("Check it out with: Ctrl g + o + w")
-                        .color_substring(3, "Ctrl g")
+                    InputMode::Locked => Text::from("Check it out with: Ctrl a + g + o + w")
+                        .color_substring(3, "Ctrl a")
+                        .color_substring(3, "g")
                         .color_nth_substring(3, "o", 1)
                         .color_last_substring(3, "w"),
-                    _ => Text::from("Check it out with: Ctrl o + w")
-                        .color_substring(3, "Ctrl o")
+                    _ => Text::from("Check it out with: Ctrl a + o + w")
+                        .color_substring(3, "Ctrl a")
+                        .color_nth_substring(3, "o", 1)
                         .color_last_substring(3, "w"),
                 }),
             )])])
@@ -661,14 +668,16 @@ impl Page {
                     ActiveComponent::new(TextOrCustomRender::Text(
                             match *base_mode.borrow() {
                                 InputMode::Locked => {
-                                    Text::from("Check it out with: Ctrl g + o + p")
-                                        .color_substring(3, "Ctrl g")
+                                    Text::from("Check it out with: Ctrl a + g + o + p")
+                                        .color_substring(3, "Ctrl a")
+                                        .color_substring(3, "g")
                                         .color_nth_substring(3, "o", 1)
                                         .color_last_substring(3, "p")
                                 },
                                 _ => {
-                                    Text::from("Check it out with: Ctrl o + p")
-                                        .color_substring(3, "Ctrl o")
+                                    Text::from("Check it out with: Ctrl a + o + p")
+                                        .color_substring(3, "Ctrl a")
+                                        .color_nth_substring(3, "o", 1)
                                         .color_last_substring(3, "p")
                                 }
                             }
@@ -852,11 +861,11 @@ fn tips_help_text(hovering_over_link: bool) -> Text {
             .color_range(3, 15..=25)
     } else {
         let help_text = format!(
-            "Help: <ESC> - Dismiss, <↓↑> - Browse tips, <Ctrl c> - Don't show tips on startup"
+            "Help: <ESC> - Dismiss, <↓↑> - Browse tips, <Ctrl a> <c> - Don't show tips on startup"
         );
         Text::from(help_text)
             .color_range(1, 6..=10)
             .color_range(1, 23..=26)
-            .color_range(1, 43..=50)
+            .color_range(1, 43..=54)
     }
 }

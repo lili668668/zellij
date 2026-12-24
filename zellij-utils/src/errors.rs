@@ -335,6 +335,8 @@ pub enum ScreenContext {
     HorizontalSplit,
     VerticalSplit,
     WriteCharacter,
+    DeliverKey,
+    SetPrefixPending,
     KeyToPopup,
     ResizeIncreaseAll,
     ResizeIncreaseLeft,

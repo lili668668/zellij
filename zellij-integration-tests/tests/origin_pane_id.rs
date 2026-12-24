@@ -62,7 +62,7 @@ fn the_origin_pane_reflects_focus_changes_earlier_in_the_same_keybinding() {
 fn a_command_run_from_a_focused_plugin_pane_gets_a_plugin_origin() {
     let mut zellij = start_with_run_bindings();
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('a'));
     zellij.wait_until("about plugin shown", |grid_snapshot| {
         grid_snapshot.contains("About Zellij")

@@ -18,7 +18,7 @@ fn tabs_in_order(grid_snapshot: &GridSnapshot, labels: &[&str]) -> bool {
 }
 
 fn open_new_tab_and_wait_for_prompt(zellij: &TestSession, expected_tab: &str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -40,7 +40,7 @@ fn label_first_tab_pane(zellij: &TestSession, terminal: &FakePtyHandle, marker: 
 }
 
 fn open_marked_tab(zellij: &TestSession, expected_tab: &str, marker: &str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -62,7 +62,7 @@ fn go_to_previous_tab() {
     label_first_tab_pane(&zellij, &first_terminal, "oneone");
     open_marked_tab(&zellij, "Tab #2", "twotwo");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::ENTER);
 
@@ -83,7 +83,7 @@ fn go_to_next_tab() {
     label_first_tab_pane(&zellij, &first_terminal, "oneone");
     open_marked_tab(&zellij, "Tab #2", "twotwo");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('h'));
     zellij.wait_until("previous tab focused", |grid_snapshot| {
         grid_snapshot.contains("oneone") && !grid_snapshot.contains("twotwo")
@@ -109,7 +109,7 @@ fn go_to_tab_by_number() {
     label_first_tab_pane(&zellij, &first_terminal, "oneone");
     open_marked_tab(&zellij, "Tab #2", "twotwo");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('1'));
 
     let grid_snapshot = zellij.wait_until("first tab focused by number", |grid_snapshot| {
@@ -128,7 +128,7 @@ fn toggle_tab_returns_to_last_used() {
     label_first_tab_pane(&zellij, &first_terminal, "oneone");
     open_marked_tab(&zellij, "Tab #2", "twotwo");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::TAB);
     zellij.send_stdin(&keys::ENTER);
 
@@ -147,7 +147,7 @@ fn toggle_active_sync_tab() {
     let mut zellij = start_zellij();
     let first_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -155,7 +155,7 @@ fn toggle_active_sync_tab() {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains("Pane #2")
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('s'));
 
     let grid_snapshot = zellij.wait_until("tab marked as syncing", |grid_snapshot| {
@@ -187,7 +187,7 @@ fn break_pane_into_new_tab() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -195,7 +195,7 @@ fn break_pane_into_new_tab() {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains("Pane #2")
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('b'));
 
     let grid_snapshot = zellij.wait_until("focused pane broken into a new tab", |grid_snapshot| {
@@ -217,7 +217,7 @@ fn break_floating_pane_into_new_tab_resizes_its_pty_exactly_once() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -226,7 +226,7 @@ fn break_floating_pane_into_new_tab_resizes_its_pty_exactly_once() {
     });
     let resizes_before_break = floating_terminal.size_history().len();
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('b'));
     zellij.wait_until("pane broken into a new tab", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains("Tab #2")
@@ -256,7 +256,7 @@ fn break_pane_to_the_right() {
     let first_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
     label_first_tab_pane(&zellij, &first_terminal, "alpha");
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('n'));
     let beta_terminal = zellij.expect_pty_spawn();
     beta_terminal.output(PROMPT);
@@ -267,7 +267,7 @@ fn break_pane_to_the_right() {
 
     open_marked_tab(&zellij, "Tab #2", "gamma");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('h'));
     zellij.wait_until("back on the first tab with its panes", |grid_snapshot| {
         grid_snapshot.contains("beta") && !grid_snapshot.contains("gamma")
@@ -293,7 +293,7 @@ fn break_pane_to_the_left() {
 
     open_marked_tab(&zellij, "Tab #2", "beta");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('['));
 
     let grid_snapshot = zellij.wait_until("beta pane moved into the left tab", |grid_snapshot| {
@@ -326,7 +326,7 @@ fn close_tab() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     open_new_tab_and_wait_for_prompt(&zellij, "Tab #2");
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('x'));
 
     let grid_snapshot = zellij.wait_until(
@@ -359,7 +359,7 @@ fn closing_a_tab_resizes_the_tab_it_returns_to() {
         move |snapshot| snapshot.contains("twotwo") && snapshot.row_count() == larger_size.rows,
     );
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('x'));
 
     let expected_size = (larger_size.cols as u16, larger_size.rows as u16 - 2);
@@ -391,7 +391,7 @@ fn undo_rename_tab() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('r'));
     zellij.send_stdin(b"aa");
 
@@ -489,7 +489,7 @@ fn move_tab_to_right_until_it_wraps_around() {
 }
 
 fn go_to_tab_position(zellij: &TestSession, position: char) {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key(position));
 }
 
@@ -560,7 +560,7 @@ fn tab_bar_order_matches_position_after_closing_middle_tab() {
         grid_snapshot.contains("oneone") && !grid_snapshot.contains("threethree")
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('x'));
 
     let grid_snapshot = zellij.wait_until(
@@ -613,7 +613,7 @@ fn tab_order_survives_detach_and_reattach() {
         },
     );
 
-    reattached_client.send_stdin(&keys::ctrl('t'));
+    reattached_client.send_stdin(&keys::prefixed_ctrl('t'));
     reattached_client.send_stdin(&keys::key('1'));
     let grid_snapshot = reattached_client.wait_until(
         "the first position still holds the tab that was moved there before detaching",

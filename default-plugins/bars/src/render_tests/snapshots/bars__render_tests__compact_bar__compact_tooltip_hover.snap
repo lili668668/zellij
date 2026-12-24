@@ -295,11 +295,11 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
 
 
 == normal
-== hovering line 1 column 48
+== hovering line 1 column 44
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaabcddddddefffghhhhhhifffghhhhhifffghhhhhhhhifffghhhhhhifffghhhhhhhhifffghhhhhhhhhiffffffffghhhhhhi.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaabcddddddefffghhhhhhifffghhhhhifffghhhhhhhhifffghhhhhhifffghhhhhhhhifffghhhhhhhhhiffffffffffffghhhhhhi.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -316,8 +316,8 @@ i: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 == hovering line 1 column 64
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdefeghhhhhhiaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdefeghhhhhhiaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -334,8 +334,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 75
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdefeghhhhhiaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdefeghhhhhiaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -352,8 +352,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 85
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdefeghhhhhhhhiaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdefeghhhhhhhhiaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -370,8 +370,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 98
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdefeghhhhhhiaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdefeghhhhhhiaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -388,8 +388,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 109
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdefeghhhhhhhhiaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdefeghhhhhhhhiaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -406,8 +406,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 122
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdefeghhhhhhhhhiaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdefeghhhhhhhhhiaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -424,8 +424,8 @@ i: fg=ribbon_selected.bg bg=text_unselected.bg bold
 == hovering line 1 column 136
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdeffffffeghhhhhhi.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdeffffffffffeghhhhhhi.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 

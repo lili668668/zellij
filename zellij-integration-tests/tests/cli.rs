@@ -110,7 +110,7 @@ fn watcher_client_functionality() {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains("WATCHER_OUTPUT_1")
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -118,7 +118,11 @@ fn watcher_client_functionality() {
         grid_snapshot.contains("│")
     });
 
-    let ignored_new_tab_from_watcher = [keys::ctrl('t'), keys::key('n')].concat();
+    let ignored_new_tab_from_watcher = [
+        keys::prefixed_ctrl('t').as_slice(),
+        keys::key('n').as_slice(),
+    ]
+    .concat();
     watcher.send_stdin(&ignored_new_tab_from_watcher);
 
     zellij.detach_main_client();
@@ -183,7 +187,7 @@ fn watcher_larger_than_the_followed_content_is_padded_to_its_own_size() {
         rows: TERMINAL_SIZE.rows + 6,
     });
     watcher.wait_until("watcher connected and sees the output", |grid_snapshot| {
-        grid_snapshot.contains("Ctrl +") && grid_snapshot.contains("WATCHER_PADDING")
+        grid_snapshot.contains("Ctrl a +") && grid_snapshot.contains("WATCHER_PADDING")
     });
 
     let clear_below_content = format!("\u{1b}[{};1H\u{1b}[m\u{1b}[J", followed_size.rows + 1);

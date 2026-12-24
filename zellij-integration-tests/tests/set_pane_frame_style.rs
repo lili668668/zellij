@@ -1,17 +1,13 @@
 #![cfg(unix)]
 
 use zellij_integration_tests::{
-    claim_first_terminal_and_wait_for_prompt, split_right_and_wait_for_prompt, start_zellij, Size,
-    TestRunner,
+    claim_first_terminal_and_wait_for_prompt, keys, split_right_and_wait_for_prompt, start_zellij,
+    Size, TestRunner,
 };
 use zellij_utils::cli::CliAction;
 use zellij_utils::input::options::PaneFrameStyle;
 
 const FULL_FRAME_CORNER: &str = "┌";
-
-fn ctrl_y() -> [u8; 1] {
-    [0x19]
-}
 
 #[test]
 fn set_pane_frame_style_through_the_cli() {
@@ -107,7 +103,7 @@ fn set_pane_frame_style_through_a_keybinding() {
         grid_snapshot.status_bar_appears() && !grid_snapshot.contains(FULL_FRAME_CORNER)
     });
 
-    zellij.send_stdin(&ctrl_y());
+    zellij.send_stdin(&keys::prefixed_ctrl('y'));
 
     zellij.wait_until(
         "keybinding switched the pane to full frames",

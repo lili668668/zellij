@@ -585,7 +585,7 @@ message LeaderValue {
 
 message KeybindsSelectionSnapshot {
   optional string preset = 1;
-  optional string primary = 2;
+  reserved 2;
   optional string secondary = 3;
   optional string unlock = 4;
   bool clears_defaults = 5;

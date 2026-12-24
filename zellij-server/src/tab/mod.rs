@@ -51,6 +51,7 @@ use layout_applier::LayoutApplier;
 use swap_layouts::SwapLayouts;
 
 use self::clipboard::ClipboardProvider;
+use crate::route::prefix_keys::{KeyDelivery, PressedKey};
 use crate::route::NotificationEnd;
 use crate::{
     os_input_output::ServerOsApi,
@@ -5454,14 +5455,7 @@ impl Tab {
         // returns true if a UI update should be triggered (eg. when closing a command pane with
         // ctrl-c)
         let mut should_trigger_ui_change = false;
-        let mut pane_ids = self.get_static_and_floating_pane_ids();
-        pane_ids.extend(
-            self.stack_list_of_member
-                .keys()
-                .filter(|member| self.pane_is_hidden_stack_list_member(member))
-                .copied(),
-        );
-        for pane_id in pane_ids {
+        for pane_id in self.synced_input_pane_ids() {
             let ui_change_triggered = self
                 .write_to_pane_id(
                     key_with_modifier,
@@ -5477,6 +5471,75 @@ impl Tab {
             }
         }
         Ok(should_trigger_ui_change)
+    }
+
+    fn synced_input_pane_ids(&self) -> Vec<PaneId> {
+        let mut pane_ids = self.get_static_and_floating_pane_ids();
+        pane_ids.extend(
+            self.stack_list_of_member
+                .keys()
+                .filter(|member| self.pane_is_hidden_stack_list_member(member))
+                .copied(),
+        );
+        pane_ids
+    }
+
+    pub(crate) fn key_recipients(
+        &self,
+        delivery: &KeyDelivery,
+        client_id: ClientId,
+    ) -> Vec<(PaneId, Vec<PressedKey>)> {
+        let focused_pane_id = self
+            .get_active_pane_id(client_id)
+            .or_else(|| self.tiled_panes.get_active_pane_id(client_id));
+        let mut pane_ids = if self.is_sync_panes_active() {
+            self.synced_input_pane_ids()
+        } else {
+            focused_pane_id.into_iter().collect()
+        };
+        pane_ids.sort_by_key(|pane_id| Some(*pane_id) != focused_pane_id);
+        let live_view_focus = self.live_view_focus(client_id);
+        pane_ids
+            .into_iter()
+            .filter_map(|pane_id| {
+                let keys = match pane_id {
+                    PaneId::Plugin(plugin_id)
+                        if !(live_view_focus == Some(pane_id)
+                            && self.live_views.borrow().is_captured(plugin_id, client_id)) =>
+                    {
+                        delivery.plugin.clone().into_iter().collect()
+                    },
+                    _ => delivery.terminal.clone(),
+                };
+                (!keys.is_empty()).then_some((pane_id, keys))
+            })
+            .collect()
+    }
+
+    pub(crate) fn write_keys_to_panes(
+        &mut self,
+        recipients: Vec<(PaneId, Vec<PressedKey>)>,
+        client_id: ClientId,
+    ) -> Result<bool> {
+        self.clear_search(client_id);
+        self.mouse_help_text_visible.clear();
+        let mut should_update_ui = false;
+        for (pane_id, keys) in recipients {
+            for pressed in keys {
+                if !self.has_pane_with_pid(&pane_id) {
+                    break;
+                }
+                should_update_ui |= self.write_to_pane_id(
+                    &Some(pressed.key),
+                    pressed.raw_bytes,
+                    pressed.is_kitty_keyboard_protocol,
+                    pane_id,
+                    Some(client_id),
+                    None,
+                )?;
+            }
+        }
+        Ok(should_update_ui)
     }
 
     pub fn write_to_active_terminal(

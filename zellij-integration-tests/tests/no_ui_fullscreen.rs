@@ -11,7 +11,7 @@ use zellij_utils::input::options::PaneFrameStyle;
 const FULL_FRAME_CORNER: &str = "┌";
 
 fn toggle_no_ui_fullscreen_via_keybinding(zellij: &zellij_integration_tests::TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('F'));
 }
 
@@ -128,7 +128,7 @@ fn resize_terminal_while_no_ui_fullscreen_tracks_display() {
     toggle_no_ui_fullscreen_via_keybinding(&zellij);
     zellij.wait_until("chrome restored at the new size", |grid_snapshot| {
         grid_snapshot.tab_bar_appears()
-            && grid_snapshot.contains("Ctrl +")
+            && grid_snapshot.contains("Ctrl a +")
             && grid_snapshot.cursor_is_at(col(52).row(2))
     });
     zellij.quit();
@@ -215,7 +215,7 @@ fn no_ui_fullscreen_on_focused_floating_pane_covers_display() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -262,7 +262,7 @@ fn regular_fullscreen_switches_to_no_ui_fullscreen() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
     zellij.wait_until("regular fullscreen keeps the chrome", |grid_snapshot| {
         grid_snapshot.contains("(FULLSCREEN)")
@@ -358,7 +358,7 @@ fn closing_the_no_ui_fullscreen_pane_restores_the_remaining_layout() {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(62).row(2))
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let third_terminal = zellij.expect_pty_spawn();
     third_terminal.output(PROMPT);
@@ -371,7 +371,7 @@ fn closing_the_no_ui_fullscreen_pane_restores_the_remaining_layout() {
         !grid_snapshot.tab_bar_appears() && !grid_snapshot.status_bar_appears()
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
     let after_close = zellij.wait_until(
         "no-ui fullscreen pane closed, two panes and chrome restored",

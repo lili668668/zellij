@@ -7208,7 +7208,6 @@ impl From<KeybindsSelectionSnapshot> for ProtobufKeybindsSelectionSnapshot {
     fn from(snapshot: KeybindsSelectionSnapshot) -> Self {
         ProtobufKeybindsSelectionSnapshot {
             preset: snapshot.preset,
-            primary: snapshot.primary,
             secondary: snapshot.secondary,
             unlock: snapshot.unlock,
             clears_defaults: snapshot.clears_defaults,
@@ -7235,7 +7234,6 @@ impl From<ProtobufKeybindsSelectionSnapshot> for KeybindsSelectionSnapshot {
     fn from(snapshot: ProtobufKeybindsSelectionSnapshot) -> Self {
         KeybindsSelectionSnapshot {
             preset: snapshot.preset,
-            primary: snapshot.primary,
             secondary: snapshot.secondary,
             unlock: snapshot.unlock,
             clears_defaults: snapshot.clears_defaults,

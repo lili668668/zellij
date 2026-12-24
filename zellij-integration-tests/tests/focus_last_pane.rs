@@ -21,7 +21,7 @@ fn start_with_focus_keys(size: Size) -> TestSession {
 }
 
 fn split_focused_pane_down(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('d'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -123,7 +123,7 @@ fn focus_last_floating_pane_returns_to_earlier_pane_after_closing_focused_pane()
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let tiled_cursor = zellij.snapshot().cursor;
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let first_floating = zellij.expect_pty_spawn();
     first_floating.output(PROMPT);
@@ -162,7 +162,7 @@ fn focus_last_pane_with_floating_visible_leaves_tiled_focus_untouched() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -172,7 +172,7 @@ fn focus_last_pane_with_floating_visible_leaves_tiled_focus_untouched() {
 
     zellij.send_stdin(&keys::alt('m'));
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until(
         "the tiled pane focused before opening floating panes stays focused",

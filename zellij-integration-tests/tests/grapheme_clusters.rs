@@ -227,7 +227,7 @@ fn claim_terminal_and_wait_for_bars(zellij: &TestSession) -> FakePtyHandle {
 }
 
 fn open_right_pane(zellij: &TestSession, opened: impl Fn(&GridSnapshot) -> bool) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -526,7 +526,7 @@ fn assert_name_kept_whole(line: &str) {
 }
 
 fn rename_focused_pane_by_typing(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("rename pane mode active", |grid_snapshot| {
         grid_snapshot.contains("RENAMING PANE")
@@ -573,7 +573,7 @@ fn highlighted_cells_after_searching(content: &str, term: &str, marker: &str) ->
     zellij.wait_until("the match scrolled out of view", |grid_snapshot| {
         grid_snapshot.contains("filler 30") && !grid_snapshot.contains(marker)
     });
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('s'));
     zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM")
@@ -1002,7 +1002,7 @@ fn a_floating_pane_over_groups_and_wide_clusters_leaves_no_half_glyphs() {
         grid_snapshot.contains("FLOAT-END")
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating = zellij.expect_pty_spawn();
     floating.output(PROMPT);
@@ -1072,7 +1072,7 @@ fn only_a_client_whose_host_answers_turns_on_grapheme_cluster_mode() {
         "the answering client turns the mode on exactly once"
     );
 
-    second_client.send_stdin(&keys::ctrl('o'));
+    second_client.send_stdin(&keys::prefixed_ctrl('o'));
     second_client.send_stdin(&keys::key('d'));
     let silent_bytes = second_client.wait_until_raw_output("the silent client detached", |bytes| {
         contains_bytes(bytes, EXIT_ALTERNATE_SCREEN)
@@ -1320,7 +1320,7 @@ fn pane_rename_with_clusters_keeps_borders_without_pane_frames() {
 fn pane_rename_with_clusters_lines_up_in_a_stack() {
     let mut zellij = start_zellij_with_grapheme_aware_host("");
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('s'));
     let stacked = zellij.expect_pty_spawn();
     stacked.output(PROMPT);
@@ -1360,7 +1360,7 @@ fn pane_rename_with_clusters_lines_up_in_a_stack() {
 fn pane_rename_with_clusters_lines_up_in_a_floating_pane() {
     let mut zellij = start_zellij_with_grapheme_aware_host("");
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating = zellij.expect_pty_spawn();
     floating.output(PROMPT);
@@ -1386,7 +1386,7 @@ fn tab_names_with_clusters_keep_tab_widths_and_click_regions() {
     zellij.wait_until("first tab content rendered", |grid_snapshot| {
         grid_snapshot.contains("first-tab-content")
     });
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second = zellij.expect_pty_spawn();
     second.output(b"$ second-tab-content");
@@ -1428,7 +1428,7 @@ fn tab_names_with_clusters_keep_tab_widths_and_click_regions() {
         grid_snapshot.contains("first-tab-content") && grid_snapshot.status_bar_appears()
     });
 
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('r'));
     zellij.wait_until("rename tab mode active", |grid_snapshot| {
         grid_snapshot.contains("RENAMING TAB")

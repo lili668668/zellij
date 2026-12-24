@@ -82,7 +82,7 @@ fn default_bars_in_normal_mode() {
 fn default_bars_in_pane_mode() {
     let mut zellij = start("");
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     let grid_snapshot = settled(&zellij, "pane mode shown", |grid_snapshot| {
         grid_snapshot.contains("PANE") && grid_snapshot.contains("Fullscreen")
     });
@@ -94,7 +94,7 @@ fn default_bars_in_pane_mode() {
 fn default_bars_in_locked_mode() {
     let mut zellij = start("");
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     let grid_snapshot = settled(&zellij, "locked mode shown", |grid_snapshot| {
         grid_snapshot
             .position_of("LOCK")
@@ -104,7 +104,7 @@ fn default_bars_in_locked_mode() {
             .unwrap_or(false)
     });
     assert_snapshot!(first_and_last_rows(&grid_snapshot));
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked", |grid_snapshot| {
         grid_snapshot.contains("PANE")
     });
@@ -128,7 +128,7 @@ fn tab_bar_with_three_tabs() {
     let first_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
     first_terminal.output(b"ONE");
     for (tab, marker) in [("Tab #2", "TWO"), ("Tab #3", "THREE")] {
-        zellij.send_stdin(&keys::ctrl('t'));
+        zellij.send_stdin(&keys::prefixed_ctrl('t'));
         zellij.send_stdin(&keys::key('n'));
         let terminal = zellij.expect_pty_spawn();
         terminal.output(PROMPT);
@@ -138,7 +138,7 @@ fn tab_bar_with_three_tabs() {
             grid_snapshot.contains(&tab) && grid_snapshot.status_bar_appears()
         });
     }
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::key('\r'));
     let grid_snapshot = settled(&zellij, "second tab focused", |grid_snapshot| {
@@ -169,7 +169,7 @@ fn compact_bar_in_pane_mode() {
     settled(&zellij, "compact bar drawn", |grid_snapshot| {
         grid_snapshot.contains("NORMAL")
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     let grid_snapshot = settled(&zellij, "pane mode shown", |grid_snapshot| {
         grid_snapshot.contains(" PANE ")
     });
@@ -186,7 +186,7 @@ fn classic_status_bar_in_normal_and_pane_mode() {
     let normal = settled(&zellij, "classic bar drawn", |grid_snapshot| {
         grid_snapshot.tab_bar_appears() && grid_snapshot.contains("LOCK")
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     let pane = settled(&zellij, "pane mode shown", |grid_snapshot| {
         grid_snapshot.contains("Fullscreen")
     });

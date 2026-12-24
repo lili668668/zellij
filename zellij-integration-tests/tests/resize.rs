@@ -8,7 +8,7 @@ use zellij_integration_tests::{
 };
 
 fn focus_left_pane(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('h'));
     zellij.wait_until("focus moved to the left pane", |grid_snapshot| {
         grid_snapshot.cursor_is_at(col(2).row(2))
@@ -16,7 +16,7 @@ fn focus_left_pane(zellij: &TestSession) {
 }
 
 fn focus_upper_pane(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('k'));
     zellij.wait_until("focus moved to the upper pane", |grid_snapshot| {
         grid_snapshot.cursor_is_at(col(2).row(2))
@@ -24,7 +24,7 @@ fn focus_upper_pane(zellij: &TestSession) {
 }
 
 fn resize_in_resize_mode(zellij: &TestSession, key: &[u8]) {
-    zellij.send_stdin(&keys::ctrl('n'));
+    zellij.send_stdin(&keys::prefixed_ctrl('n'));
     zellij.send_stdin(key);
     zellij.send_stdin(&keys::ENTER);
 }

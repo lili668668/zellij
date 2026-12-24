@@ -518,9 +518,9 @@ fn f1_opens_all_keys_from_the_sessions_tab() {
     });
     zellij.send_stdin(&keys::F1);
     let grid_snapshot = zellij.wait_until("the all keys screen is shown", |grid_snapshot| {
-        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl l>")
+        grid_snapshot.contains("All keys") && grid_snapshot.contains("<Ctrl a> <l>")
     });
-    for key in ["<Ctrl l>", "<Ctrl r>", "<Del>"] {
+    for key in ["<Ctrl a> <l>", "<Ctrl a> <r>", "<Del>"] {
         assert!(
             grid_snapshot.contains(key),
             "{} is missing from the list:\n{}",

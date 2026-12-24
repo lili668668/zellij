@@ -9,11 +9,11 @@ expression: report.finish()
  1 │          │
    │..........│
 
-== width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │                                                  │
-   │..................................................│
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │                                                            │
+   │............................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -23,8 +23,8 @@ e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 f: bg=text_unselected.bg
 
 == width 70
- 0 │ Ctrl + g  p  t  n  h  s  o  q                       │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                     │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffff│
  1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->     │
    │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.....│
 
@@ -39,8 +39,8 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 100
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                                     │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                   │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: Alt + <n> => new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.  │
    │......ggghhhhih..............ggghhhhiiiih....ggghhhhiiiih..............ggghhhhihih..................│
 
@@ -55,8 +55,8 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: Alt + <n> => new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.                      │
    │......hhhiiiiji..............hhhiiiijjjji....hhhiiiijjjji..............hhhiiiijiji......................................│
 
@@ -72,8 +72,8 @@ i: fg=text_unselected.base
 j: fg=text_unselected.e2 bold
 
 == width 140
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                               │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                             │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggg│
  1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.       │
    │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji.......................................│
 
@@ -96,9 +96,20 @@ j: fg=text_unselected.e2 bold
  1 │          │
    │..........│
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │                                                  │
+   │..................................................│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │                                                            │
    │............................................................│
 
@@ -108,8 +119,8 @@ c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 d: bg=text_unselected.bg
 
 == width 70
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                      │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q              │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddd│
  1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->     │
    │...........eeeffffgf...eeeffffggggf....eeeffffggggf...eeeffffgfgf.....│
 
@@ -122,8 +133,8 @@ f: fg=text_unselected.base
 g: fg=text_unselected.e2 bold
 
 == width 100
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                                    │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                                            │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddd│
  1 │ Tip: Alt + <n> => new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.  │
    │......eeeffffgf..............eeeffffggggf....eeeffffggggf..............eeeffffgfgf..................│
 
@@ -136,7 +147,7 @@ f: fg=text_unselected.base
 g: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Alt + <n> => new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.            │
    │......fffgggghg..............fffgggghhhhg....fffgggghhhhg..............fffgggghghg............................│
@@ -151,8 +162,8 @@ g: fg=text_unselected.base
 h: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Alt + <n> => new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.                      │
    │......fffgggghg..............fffgggghhhhg....fffgggghhhhg..............fffgggghghg......................................│
 
@@ -166,8 +177,8 @@ g: fg=text_unselected.base
 h: fg=text_unselected.e2 bold
 
 == width 140
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT                              │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT                      │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaaceeeeeeeeeeeeeeeeeeeee│
  1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.       │
    │......fffgggghg...................fffgggghhhhg....fffgggghhhhg............................fffgggghghg.......................................│
 
@@ -191,18 +202,28 @@ h: fg=text_unselected.e2 bold
 == width 40
  0 │                                        │
    │........................................│
- 1 │Ctrl + <p>, <w> => floating panes       │
-   │aaaabbbbcb..bcb.........................│
+ 1 │Ctrl a + <p>, <w> => floating panes     │
+   │aaaaaabbbbcb..bcb.......................│
 
 a: fg=text_unselected.e0 bold
 b: fg=text_unselected.base
 c: fg=text_unselected.e2 bold
 
 == width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │ Tip: Toggle floating panes with Ctrl + <p>, <w>  │
-   │.................................gggghhhhih..hih..│
+ 0 │                                                  │
+   │..................................................│
+ 1 │ Tip: Toggle floating panes with Ctrl a + <p>, <w>│
+   │.................................aaaaaabbbbcb..bcb│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │ Tip: Toggle floating panes with Ctrl a + <p>, <w>          │
+   │.................................gggggghhhhih..hih..........│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -215,10 +236,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 90
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                           │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffff│
- 1 │ Tip: Toggle floating panes with Ctrl + <p>, <w> and move them with keyboard or mouse     │
-   │.................................gggghhhhih..hih..........................................│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
+ 1 │ Tip: Toggle floating panes with Ctrl a + <p>, <w> and move them with keyboard or mouse   │
+   │.................................gggggghhhhih..hih........................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -231,10 +252,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
- 1 │ Tip: Toggle floating panes with Ctrl + <p>, <w> and move them with keyboard or mouse                                   │
-   │.................................hhhhiiiiji..iji........................................................................│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
+ 1 │ Tip: Toggle floating panes with Ctrl a + <p>, <w> and move them with keyboard or mouse                                 │
+   │.................................hhhhhhiiiiji..iji......................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -271,9 +292,21 @@ a: bold
 
 a: bold
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │ Tip: Toggle floating panes with UNBOUND          │
+   │.................................eeeeeee..........│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: bold
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Tip: Toggle floating panes with UNBOUND                    │
    │.................................eeeeeee....................│
 
@@ -284,8 +317,8 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 80
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                        │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddd│
  1 │ Tip: Toggle floating panes with UNBOUND and move them with keyboard or mouse   │
    │.................................eeeeeee........................................│
 
@@ -296,7 +329,7 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Toggle floating panes with UNBOUND and move them with keyboard or mouse                                 │
    │.................................fffffff......................................................................│
@@ -309,8 +342,8 @@ e: bg=text_unselected.bg
 f: bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Toggle floating panes with UNBOUND and move them with keyboard or mouse                                           │
    │.................................fffffff................................................................................│
 
@@ -329,22 +362,9 @@ f: bold
  1 │          │
    │..........│
 
-== width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │                                                  │
-   │..................................................│
-
-a: fg=text_unselected.base bg=text_unselected.bg bold
-b: fg=text_unselected.bg bg=text_unselected.bg
-c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-d: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
-e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-f: bg=text_unselected.bg
-
 == width 60
- 0 │ Ctrl + g  p  t  n  h  s  o  q             │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
  1 │ Tip: Shift + <mouse-click> => sends click to terminal.     │
    │......ggggg....hhhhhhhhhhh..................................│
 
@@ -358,8 +378,8 @@ g: fg=text_unselected.e0 bold
 h: fg=text_unselected.e2 bold
 
 == width 70
- 0 │ Ctrl + g  p  t  n  h  s  o  q                       │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                     │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffff│
  1 │ Tip: Shift + <mouse-click> sends the click directly to the terminal. │
    │......ggggg....hhhhhhhhhhh............................................│
 
@@ -373,8 +393,8 @@ g: fg=text_unselected.e0 bold
 h: fg=text_unselected.e2 bold
 
 == width 100
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                                     │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                   │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: Shift + <mouse-click> bypasses Zellij and sends the mouse click directly to the terminal.     │
    │......ggggg....hhhhhhhhhhh..........................................................................│
 
@@ -388,8 +408,8 @@ g: fg=text_unselected.e0 bold
 h: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: Shift + <mouse-click> bypasses Zellij and sends the mouse click directly to the terminal.                         │
    │......hhhhh....iiiiiiiiiii..............................................................................................│
 
@@ -411,9 +431,20 @@ i: fg=text_unselected.e2 bold
  1 │          │
    │..........│
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │                                                  │
+   │..................................................│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Tip: Shift + <mouse-click> => sends click to terminal.     │
    │......eeeee....fffffffffff..................................│
 
@@ -425,8 +456,8 @@ e: fg=text_unselected.e0 bold
 f: fg=text_unselected.e2 bold
 
 == width 70
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                      │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q              │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddd│
  1 │ Tip: Shift + <mouse-click> sends the click directly to the terminal. │
    │......eeeee....fffffffffff............................................│
 
@@ -438,8 +469,8 @@ e: fg=text_unselected.e0 bold
 f: fg=text_unselected.e2 bold
 
 == width 100
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                                    │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                                            │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddd│
  1 │ Tip: Shift + <mouse-click> bypasses Zellij and sends the mouse click directly to the terminal.     │
    │......eeeee....fffffffffff..........................................................................│
 
@@ -451,7 +482,7 @@ e: fg=text_unselected.e0 bold
 f: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Shift + <mouse-click> bypasses Zellij and sends the mouse click directly to the terminal.               │
    │......fffff....ggggggggggg....................................................................................│
@@ -465,8 +496,8 @@ f: fg=text_unselected.e0 bold
 g: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Shift + <mouse-click> bypasses Zellij and sends the mouse click directly to the terminal.                         │
    │......fffff....ggggggggggg..............................................................................................│
 
@@ -486,22 +517,9 @@ g: fg=text_unselected.e2 bold
  1 │          │
    │..........│
 
-== width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │                                                  │
-   │..................................................│
-
-a: fg=text_unselected.base bg=text_unselected.bg bold
-b: fg=text_unselected.bg bg=text_unselected.bg
-c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-d: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
-e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-f: bg=text_unselected.bg
-
 == width 60
- 0 │ Ctrl + g  p  t  n  h  s  o  q             │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
  1 │Alt + <←→> or Alt + <h|l> off screen edge focuses next tab. │
    │ggghhhhiih....ggghhhhihih...................................│
 
@@ -516,8 +534,8 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 90
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                           │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: Changing focus with Alt + <←→> or Alt + <h|l> off screen focuses the next tab.      │
    │..........................ggghhhhiih....ggghhhhihih.......................................│
 
@@ -532,8 +550,8 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                                               │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                             │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: When changing focus with Alt + <←→> or Alt + <h|l> moving off screen left/right focuses the next tab.   │
    │...............................ggghhhhiih....ggghhhhihih......................................................│
 
@@ -548,8 +566,8 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: When changing focus with Alt + <←→> or Alt + <h|l> moving off screen left/right focuses the next tab.             │
    │...............................hhhiiiijji....hhhiiiijiji................................................................│
 
@@ -573,16 +591,20 @@ j: fg=text_unselected.e2 bold
    │..........│
 
 == width 50
- 0 │                                                  │
-   │..................................................│
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
  1 │UNBOUND off screen edge focuses next tab.         │
-   │aaaaaaa...........................................│
+   │eeeeeee...........................................│
 
-a: bold
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: bold
 
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │UNBOUND off screen edge focuses next tab.                   │
    │eeeeeee.....................................................│
 
@@ -593,8 +615,8 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 70
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                      │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q              │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddd│
  1 │ Tip: Changing focus with UNBOUND off screen focuses the next tab.    │
    │..........................eeeeeee.....................................│
 
@@ -605,8 +627,8 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 90
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                          │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                                  │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddddddddddddd│
  1 │ Tip: When changing focus with UNBOUND moving off screen left/right focuses the next tab. │
    │...............................eeeeeee....................................................│
 
@@ -617,7 +639,7 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: When changing focus with UNBOUND moving off screen left/right focuses the next tab.                     │
    │...............................fffffff........................................................................│
@@ -630,8 +652,8 @@ e: bg=text_unselected.bg
 f: bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: When changing focus with UNBOUND moving off screen left/right focuses the next tab.                               │
    │...............................fffffff..................................................................................│
 
@@ -659,10 +681,18 @@ f: bold
 a: fg=text_unselected.e0 bold
 
 == width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
+ 0 │                                                  │
+   │..................................................│
  1 │ Tip: Run zellij setup --check to find issues     │
-   │..........gggggggggggggggggggg....................│
+   │..........aaaaaaaaaaaaaaaaaaaa....................│
+
+a: fg=text_unselected.e0 bold
+
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │ Tip: Run zellij setup --check to find issues               │
+   │..........gggggggggggggggggggg..............................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -673,8 +703,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e0 bold
 
 == width 70
- 0 │ Ctrl + g  p  t  n  h  s  o  q                       │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                     │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffff│
  1 │ Tip: Having issues with Zellij? Try running zellij setup --check     │
    │.............................................gggggggggggggggggggg.....│
 
@@ -687,8 +717,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e0 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: Having issues with Zellij? Try running zellij setup --check                                                       │
    │.............................................hhhhhhhhhhhhhhhhhhhh.......................................................│
 
@@ -718,16 +748,20 @@ h: fg=text_unselected.e0 bold
 a: fg=text_unselected.e0 bold
 
 == width 50
- 0 │                                                  │
-   │..................................................│
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
  1 │ Tip: Run zellij setup --check to find issues     │
-   │..........aaaaaaaaaaaaaaaaaaaa....................│
+   │..........eeeeeeeeeeeeeeeeeeee....................│
 
-a: fg=text_unselected.e0 bold
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: fg=text_unselected.e0 bold
 
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Tip: Run zellij setup --check to find issues               │
    │..........eeeeeeeeeeeeeeeeeeee..............................│
 
@@ -738,8 +772,8 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e0 bold
 
 == width 70
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                      │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q              │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddd│
  1 │ Tip: Having issues with Zellij? Try running zellij setup --check     │
    │.............................................eeeeeeeeeeeeeeeeeeee.....│
 
@@ -750,7 +784,7 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e0 bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Having issues with Zellij? Try running zellij setup --check                                             │
    │.............................................ffffffffffffffffffff.............................................│
@@ -763,8 +797,8 @@ e: bg=text_unselected.bg
 f: fg=text_unselected.e0 bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Having issues with Zellij? Try running zellij setup --check                                                       │
    │.............................................ffffffffffffffffffff.......................................................│
 
@@ -784,10 +818,18 @@ f: fg=text_unselected.e0 bold
    │..........│
 
 == width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
+ 0 │                                                  │
+   │..................................................│
  1 │ Use the mouse to switch pane/tabs or scroll.     │
-   │gggggggggggggg....................................│
+   │aaaaaaaaaaaaaa....................................│
+
+a: fg=text_unselected.e2 bold
+
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │ Use the mouse to switch pane/tabs or scroll.               │
+   │gggggggggggggg..............................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -798,8 +840,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e2 bold
 
 == width 80
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                 │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                               │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffff│
  1 │ Tip: Use the mouse to switch pane/tabs or scroll through the pane scrollbuffer.│
    │......ggggggggggggg.............................................................│
 
@@ -812,8 +854,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: Use the mouse to switch pane focus, scroll through the pane scrollbuffer, switch or scroll through the tabs.      │
    │......hhhhhhhhhhhhh.....................................................................................................│
 
@@ -835,16 +877,20 @@ h: fg=text_unselected.e2 bold
    │..........│
 
 == width 50
- 0 │                                                  │
-   │..................................................│
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
  1 │ Use the mouse to switch pane/tabs or scroll.     │
-   │aaaaaaaaaaaaaa....................................│
+   │eeeeeeeeeeeeee....................................│
 
-a: fg=text_unselected.e2 bold
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: fg=text_unselected.e2 bold
 
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Use the mouse to switch pane/tabs or scroll.               │
    │eeeeeeeeeeeeee..............................................│
 
@@ -855,8 +901,8 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e2 bold
 
 == width 80
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                        │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddd│
  1 │ Tip: Use the mouse to switch pane/tabs or scroll through the pane scrollbuffer.│
    │......eeeeeeeeeeeee.............................................................│
 
@@ -867,7 +913,7 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Use the mouse to switch pane/tabs or scroll through the pane scrollbuffer.                              │
    │......fffffffffffff...........................................................................................│
@@ -880,8 +926,8 @@ e: bg=text_unselected.bg
 f: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Use the mouse to switch pane focus, scroll through the pane scrollbuffer, switch or scroll through the tabs.      │
    │......fffffffffffff.....................................................................................................│
 
@@ -901,26 +947,20 @@ f: fg=text_unselected.e2 bold
    │..........│
 
 == width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │ Sync input in a tab with Ctrl + <t>, <s>         │
-   │..........................gggghhhhih..hih.........│
+ 0 │                                                  │
+   │..................................................│
+ 1 │ Sync input in a tab with Ctrl a + <t>, <s>       │
+   │..........................aaaaaabbbbcb..bcb.......│
 
-a: fg=text_unselected.base bg=text_unselected.bg bold
-b: fg=text_unselected.bg bg=text_unselected.bg
-c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-d: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
-e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-f: bg=text_unselected.bg
-g: fg=text_unselected.e0 bold
-h: fg=text_unselected.base
-i: fg=text_unselected.e2 bold
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
 
 == width 60
- 0 │ Ctrl + g  p  t  n  h  s  o  q             │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffff│
- 1 │ Tip: Sync input to panes in a tab with Ctrl + <t>, <s>     │
-   │........................................gggghhhhih..hih.....│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │ Tip: Sync input to panes in a tab with Ctrl a + <t>, <s>   │
+   │........................................gggggghhhhih..hih...│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -932,11 +972,11 @@ g: fg=text_unselected.e0 bold
 h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
-== width 80
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                 │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffff│
- 1 │ Tip: Sync a tab and write keyboard input to all its panes with Ctrl + <t>, <s> │
-   │................................................................gggghhhhih..hih.│
+== width 90
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
+ 1 │ Tip: Sync a tab and write keyboard input to all its panes with Ctrl a + <t>, <s>         │
+   │................................................................gggggghhhhih..hih.........│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -949,10 +989,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
- 1 │ Tip: Sync a tab and write keyboard input to all its panes with Ctrl + <t>, <s>                                         │
-   │................................................................hhhhiiiiji..iji.........................................│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
+ 1 │ Tip: Sync a tab and write keyboard input to all its panes with Ctrl a + <t>, <s>                                       │
+   │................................................................hhhhhhiiiiji..iji.......................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -982,16 +1022,20 @@ j: fg=text_unselected.e2 bold
 a: bold
 
 == width 50
- 0 │                                                  │
-   │..................................................│
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
  1 │ Tip: Sync input to panes in a tab with UNBOUND   │
-   │........................................aaaaaaa...│
+   │........................................eeeeeee...│
 
-a: bold
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: bold
 
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Tip: Sync input to panes in a tab with UNBOUND             │
    │........................................eeeeeee.............│
 
@@ -1002,8 +1046,8 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 80
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                        │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddd│
  1 │ Tip: Sync a tab and write keyboard input to all its panes with UNBOUND         │
    │................................................................eeeeeee.........│
 
@@ -1014,7 +1058,7 @@ d: bg=text_unselected.bg
 e: bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Sync a tab and write keyboard input to all its panes with UNBOUND                                       │
    │................................................................fffffff.......................................│
@@ -1027,8 +1071,8 @@ e: bg=text_unselected.bg
 f: bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Sync a tab and write keyboard input to all its panes with UNBOUND                                                 │
    │................................................................fffffff.................................................│
 
@@ -1048,10 +1092,20 @@ f: bold
    │..........│
 
 == width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │ Search using $EDITOR with Ctrl + <s>, <e>        │
-   │..............ggggggg......gggghhhhih..hih........│
+ 0 │                                                  │
+   │..................................................│
+ 1 │ Search using $EDITOR with Ctrl a + <s>, <e>      │
+   │..............aaaaaaa......aaaaaabbbbcb..bcb......│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │ Search using $EDITOR with Ctrl a + <s>, <e>                │
+   │..............ggggggg......gggggghhhhih..hih................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1063,11 +1117,11 @@ g: fg=text_unselected.e0 bold
 h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
-== width 70
- 0 │ Ctrl + g  p  t  n  h  s  o  q                       │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffff│
- 1 │ Tip: Search the scrollbuffer using your $EDITOR with Ctrl + <s>, <e> │
-   │.........................................ggggggg......gggghhhhih..hih.│
+== width 80
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                               │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffff│
+ 1 │ Tip: Search the scrollbuffer using your $EDITOR with Ctrl a + <s>, <e>         │
+   │.........................................ggggggg......gggggghhhhih..hih.........│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1080,10 +1134,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 90
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                           │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffff│
- 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl + <s>, <e>     │
-   │.........................................................ggggggg......gggghhhhih..hih.....│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
+ 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <e>   │
+   │.........................................................ggggggg......gggggghhhhih..hih...│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1096,10 +1150,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
- 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl + <s>, <e>                                   │
-   │.........................................................hhhhhhh......hhhhiiiiji..iji...................................│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
+ 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <e>                                 │
+   │.........................................................hhhhhhh......hhhhhhiiiiji..iji.................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1129,9 +1183,22 @@ j: fg=text_unselected.e2 bold
 a: fg=text_unselected.e0 bold
 b: bold
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │ Search using $EDITOR with UNBOUND                │
+   │..............eeeeeee......fffffff................│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+e: fg=text_unselected.e0 bold
+f: bold
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Search using $EDITOR with UNBOUND                          │
    │..............eeeeeee......fffffff..........................│
 
@@ -1143,8 +1210,8 @@ e: fg=text_unselected.e0 bold
 f: bold
 
 == width 70
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                      │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q              │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddd│
  1 │ Tip: Search the scrollbuffer using your $EDITOR with UNBOUND         │
    │.........................................eeeeeee......fffffff.........│
 
@@ -1156,8 +1223,8 @@ e: fg=text_unselected.e0 bold
 f: bold
 
 == width 80
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                        │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddd│
  1 │ Tip: Search through the scrollbuffer using your default $EDITOR with UNBOUND   │
    │.........................................................eeeeeee......fffffff...│
 
@@ -1169,7 +1236,7 @@ e: fg=text_unselected.e0 bold
 f: bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Search through the scrollbuffer using your default $EDITOR with UNBOUND                                 │
    │.........................................................fffffff......ggggggg.................................│
@@ -1183,8 +1250,8 @@ f: fg=text_unselected.e0 bold
 g: bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Search through the scrollbuffer using your default $EDITOR with UNBOUND                                           │
    │.........................................................fffffff......ggggggg...........................................│
 
@@ -1204,11 +1271,11 @@ g: bold
  1 │          │
    │..........│
 
-== width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │                                                  │
-   │..................................................│
+== width 60
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
+ 1 │                                                            │
+   │............................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1218,10 +1285,10 @@ e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 f: bg=text_unselected.bg
 
 == width 90
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                           │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffff│
- 1 │ Save screen space, start with: zellij -l compact or remove frames with Ctrl + <p>, <z>   │
-   │................................ggggggggggggggggg.......................gggghhhhih..hih...│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
+ 1 │ Save screen space, start with: zellij -l compact or remove frames with Ctrl a + <p>, <z> │
+   │................................ggggggggggggggggg.......................gggggghhhhih..hih.│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1234,10 +1301,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                                               │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
- 1 │ Tip: To save screen space, start Zellij with zellij -l compact or remove frames with Ctrl + <p>, <z>         │
-   │..............................................ggggggggggggggggg.......................gggghhhhih..hih.........│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                             │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
+ 1 │ Tip: To save screen space, start Zellij with zellij -l compact or remove frames with Ctrl a + <p>, <z>       │
+   │..............................................ggggggggggggggggg.......................gggggghhhhih..hih.......│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1250,10 +1317,10 @@ h: fg=text_unselected.base
 i: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
- 1 │ Tip: UI taking up too much space? Start Zellij with zellij -l compact or remove pane frames with Ctrl + <p>, <z>       │
-   │.....................................................hhhhhhhhhhhhhhhhh............................hhhhiiiiji..iji.......│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
+ 1 │ Tip: UI taking up too much space? Start Zellij with zellij -l compact or remove pane frames with Ctrl a + <p>, <z>     │
+   │.....................................................hhhhhhhhhhhhhhhhh............................hhhhhhiiiiji..iji.....│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1274,9 +1341,20 @@ j: fg=text_unselected.e2 bold
  1 │          │
    │..........│
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │                                                  │
+   │..................................................│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │                                                            │
    │............................................................│
 
@@ -1286,8 +1364,8 @@ c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 d: bg=text_unselected.bg
 
 == width 80
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                        │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddd│
  1 │ Save screen space, start with: zellij -l compact or remove frames with UNBOUND │
    │................................eeeeeeeeeeeeeeeee.......................fffffff.│
 
@@ -1299,8 +1377,8 @@ e: fg=text_unselected.e0 bold
 f: bold
 
 == width 100
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                                    │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                                            │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddddddddddddddddddddddd│
  1 │ Tip: To save screen space, start Zellij with zellij -l compact or remove frames with UNBOUND       │
    │..............................................eeeeeeeeeeeeeeeee.......................fffffff.......│
 
@@ -1312,7 +1390,7 @@ e: fg=text_unselected.e0 bold
 f: bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: UI taking up too much space? Start Zellij with zellij -l compact or remove pane frames with UNBOUND     │
    │.....................................................fffffffffffffffff............................ggggggg.....│
@@ -1326,8 +1404,8 @@ f: fg=text_unselected.e0 bold
 g: bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: UI taking up too much space? Start Zellij with zellij -l compact or remove pane frames with UNBOUND               │
    │.....................................................fffffffffffffffff............................ggggggg...............│
 
@@ -1347,22 +1425,9 @@ g: bold
  1 │          │
    │..........│
 
-== width 50
- 0 │ Ctrl + g  p  t  n  h  s  o  q   │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeff│
- 1 │                                                  │
-   │..................................................│
-
-a: fg=text_unselected.base bg=text_unselected.bg bold
-b: fg=text_unselected.bg bg=text_unselected.bg
-c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-d: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
-e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-f: bg=text_unselected.bg
-
 == width 60
- 0 │ Ctrl + g  p  t  n  h  s  o  q             │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q           │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
  1 │ Move tabs with: Alt + i (left) and Alt + o (right)         │
    │.................ggggggg............ggggggg.................│
 
@@ -1375,8 +1440,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e2 bold
 
 == width 90
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                           │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: You can move tabs to left and right with: Alt + i (left) and Alt + o (right)        │
    │................................................ggggggg............ggggggg................│
 
@@ -1389,8 +1454,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ Ctrl + g  p  t  n  h  s  o  q                                                               │
-   │aaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                             │
+   │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
  1 │ Tip: Wrong order of tabs? You can move them to left and right with: Alt + i (left) and Alt + o (right)       │
    │.....................................................................ggggggg............ggggggg...............│
 
@@ -1403,8 +1468,8 @@ f: bg=text_unselected.bg
 g: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
  1 │ Tip: Wrong order of tabs? You can move them to left and right with: Alt + i (left) and Alt + o (right)                 │
    │.....................................................................hhhhhhh............hhhhhhh.........................│
 
@@ -1425,9 +1490,20 @@ h: fg=text_unselected.e2 bold
  1 │          │
    │..........│
 
+== width 50
+ 0 │ ^a g  p  t  r  m  s  o  ^a q      │
+   │aaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaabddddd│
+ 1 │                                                  │
+   │..................................................│
+
+a: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+b: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+c: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+d: bg=text_unselected.bg
+
 == width 60
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q            │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q    │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddd│
  1 │ Move tabs with: Alt + i (left) and Alt + o (right)         │
    │.................eeeeeee............eeeeeee.................│
 
@@ -1438,8 +1514,8 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e2 bold
 
 == width 90
- 0 │ Ctrl g  p  t  r  m  s  o  Ctrl q                                          │
-   │aaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaabddddddddddddddddddddddddddddddddddddddddd│
+ 0 │ Ctrl a + g  p  t  r  m  s  o  Ctrl a + q                                  │
+   │aaaaaaaaaaaabcaaabcaaabcaaabcaaabcaaabcaaabcaaaaaaaaaaaabddddddddddddddddddddddddddddddddd│
  1 │ Tip: You can move tabs to left and right with: Alt + i (left) and Alt + o (right)        │
    │................................................eeeeeee............eeeeeee................│
 
@@ -1450,7 +1526,7 @@ d: bg=text_unselected.bg
 e: fg=text_unselected.e2 bold
 
 == width 110
- 0 │ <^C g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^C q> QUIT    │
+ 0 │ <^a g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <^a q> QUIT    │
    │aabbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbddaaaaaceee│
  1 │ Tip: Wrong order of tabs? You can move them to left and right with: Alt + i (left) and Alt + o (right)       │
    │.....................................................................fffffff............fffffff...............│
@@ -1463,8 +1539,8 @@ e: bg=text_unselected.bg
 f: fg=text_unselected.e2 bold
 
 == width 120
- 0 │ <Ctrl g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl q> QUIT          │
-   │aabbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbddaaaaaceeeeeeeee│
+ 0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <m> MOVE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT  │
+   │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaacdaabaaaaaaacdddbddaaaaaaacdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaace│
  1 │ Tip: Wrong order of tabs? You can move them to left and right with: Alt + i (left) and Alt + o (right)                 │
    │.....................................................................fffffff............fffffff.........................│
 
@@ -1477,8 +1553,8 @@ f: fg=text_unselected.e2 bold
 
 
 == unknown tip
- 0 │ Ctrl + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                           │
-   │aaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
+   │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
  1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
    │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
 

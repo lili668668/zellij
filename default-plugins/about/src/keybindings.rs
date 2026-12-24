@@ -82,7 +82,7 @@ impl ExpectedBind {
         self
     }
     pub fn key_text(&self) -> String {
-        format!("<{}>", self.key)
+        self.key.bracketed_label()
     }
     pub fn mode_name(&self) -> String {
         if self.in_base_mode {
@@ -591,7 +591,7 @@ pub fn find_shortcut(
                     return Some(Shortcut {
                         keys: keys
                             .iter()
-                            .map(|key| key.to_string())
+                            .map(|key| key.pressed_label(" + "))
                             .collect::<Vec<_>>()
                             .join(" + "),
                         action: action.clone(),
@@ -658,4 +658,49 @@ fn describe_actions(actions: &Vec<Action>) -> String {
         .map(|action| action.to_string())
         .collect::<Vec<_>>()
         .join(", ")
+}
+
+#[cfg(test)]
+mod pressed_key_tests {
+    use super::*;
+
+    fn ctrl(character: char) -> KeyWithModifier {
+        KeyWithModifier::new(BareKey::Char(character)).with_ctrl_modifier()
+    }
+
+    #[test]
+    fn a_shortcut_through_a_mode_is_written_as_it_is_pressed() {
+        let keybinds = vec![
+            (
+                InputMode::Normal,
+                vec![(
+                    ctrl('o'),
+                    vec![Action::SwitchToMode {
+                        input_mode: InputMode::Session,
+                    }],
+                )],
+            ),
+            (
+                InputMode::Session,
+                vec![(
+                    KeyWithModifier::new(BareKey::Char('i')),
+                    vec![Action::ToggleSessionCard],
+                )],
+            ),
+        ];
+        let shortcut = find_shortcut(&keybinds, InputMode::Normal, |action| {
+            matches!(action, Action::ToggleSessionCard)
+        })
+        .unwrap();
+        assert_eq!(shortcut.keys, "Ctrl a + o + i");
+    }
+
+    #[test]
+    fn a_ctrl_bind_to_add_is_written_with_the_prefix() {
+        let done = expected_binds()
+            .into_iter()
+            .find(|bind| bind.description == "done")
+            .unwrap();
+        assert_eq!(done.key_text(), "<Ctrl a> <c>");
+    }
 }

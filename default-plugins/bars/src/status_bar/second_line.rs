@@ -370,11 +370,23 @@ fn nested_session_status_hint(
     if keys.is_empty() {
         key_bits.push(PaintStyle::new().dimmed().italic().paint("<unbound>"));
     } else {
-        for (i, key) in keys.iter().enumerate() {
+        let pressed = keys.iter().flat_map(KeyWithModifier::pressed_sequence);
+        for (i, key) in pressed.enumerate() {
             if i > 0 {
                 key_bits.push(PaintStyle::new().fg(text_color).paint(" + "));
             }
-            key_bits.extend(style_key_with_modifier(std::slice::from_ref(key)));
+            if key.is_prefix() {
+                key_bits.push(PaintStyle::new().fg(text_color).paint("<"));
+                key_bits.push(
+                    PaintStyle::new()
+                        .fg(Ink::Emphasis(2))
+                        .bold()
+                        .paint(key.to_string()),
+                );
+                key_bits.push(PaintStyle::new().fg(text_color).paint(">"));
+            } else {
+                key_bits.extend(style_key_with_modifier(std::slice::from_ref(&key)));
+            }
         }
     }
     let mut bits: Vec<Painted> = vec![styled_label];
@@ -470,28 +482,24 @@ pub fn floating_panes_are_visible(mode_info: &ModeInfo) -> LinePart {
     let shortcut_right_separator = PaintStyle::new().fg(white_color).bold().paint("): ");
     let floating_panes = "FLOATING PANES VISIBLE";
     let press = "Press ";
-    let pane_mode = format!(
-        "{}",
-        action_key(
-            km,
-            &[Action::SwitchToMode {
-                input_mode: InputMode::Pane
-            }]
-        )
-        .first()
-        .unwrap_or(&KeyWithModifier::new(BareKey::Char('?')))
-    );
+    let pane_mode = action_key(
+        km,
+        &[Action::SwitchToMode {
+            input_mode: InputMode::Pane,
+        }],
+    )
+    .first()
+    .unwrap_or(&KeyWithModifier::new(BareKey::Char('?')))
+    .pressed_label(", ");
     let plus = ", ";
     let p_left_separator = "<";
-    let p = format!(
-        "{}",
-        action_key(
-            &mode_info.get_keybinds_for_mode(InputMode::Pane),
-            &[Action::ToggleFloatingPanes, TO_NORMAL]
-        )
-        .first()
-        .unwrap_or(&KeyWithModifier::new(BareKey::Char('?')))
-    );
+    let p = action_key(
+        &mode_info.get_keybinds_for_mode(InputMode::Pane),
+        &[Action::ToggleFloatingPanes, TO_NORMAL],
+    )
+    .first()
+    .unwrap_or(&KeyWithModifier::new(BareKey::Char('?')))
+    .pressed_label(", ");
     let p_right_separator = "> ";
     let to_hide = "to hide.";
 
@@ -655,7 +663,7 @@ mod tests {
         let ret = full_length_shortcut(false, keyvec, "Foobar");
         let ret = plain_text(ret);
 
-        assert_eq!(ret, " / Ctrl + <a> Foobar");
+        assert_eq!(ret, " / Ctrl a + <a> Foobar");
     }
 
     #[test]
@@ -693,7 +701,7 @@ mod tests {
         let ret = full_length_shortcut(false, keyvec, "Foobar");
         let ret = plain_text(ret);
 
-        assert_eq!(ret, " / <a|Ctrl b|ENTER> Foobar");
+        assert_eq!(ret, " / <a|Ctrl a, b|ENTER> Foobar");
     }
 
     #[test]
@@ -707,7 +715,7 @@ mod tests {
         let ret = full_length_shortcut(false, keyvec, "Foobar");
         let ret = plain_text(ret);
 
-        assert_eq!(ret, " / Ctrl + <a|b|c> Foobar");
+        assert_eq!(ret, " / Ctrl a + <a|b|c> Foobar");
     }
 
     #[test]
@@ -893,6 +901,6 @@ mod tests {
         let ret = keybinds(&mode_info, "quicknav", 500);
         let ret = plain_text(ret);
 
-        assert_eq!(ret, " <BACKSPACE> New / Ctrl + <a|ENTER|1|SPACE> Change Focus / <ESC> Close / <END> Toggle Fullscreen");
+        assert_eq!(ret, " <BACKSPACE> New / Ctrl a + <a|ENTER|1|SPACE> Change Focus / <ESC> Close / <END> Toggle Fullscreen");
     }
 }

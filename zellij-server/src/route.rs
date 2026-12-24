@@ -37,8 +37,12 @@ use zellij_utils::{
 use crate::ClientId;
 
 mod popup_keys;
+pub(crate) mod prefix_keys;
+#[cfg(test)]
+pub(crate) use popup_keys::key_dispatch;
 pub(crate) use popup_keys::PopupKeyAction;
 pub use popup_keys::PopupScroll;
+use prefix_keys::{KeyDelivery, PressedKey};
 
 const ACTION_COMPLETION_TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -305,7 +309,7 @@ fn is_attributed_to_ephemeral_cli_client(
     is_cli_client && cli_client_id == Some(client_id)
 }
 
-fn action_presses_escape(action: &Action) -> bool {
+pub(crate) fn action_presses_escape(action: &Action) -> bool {
     match action {
         Action::Write {
             key_with_modifier,
@@ -341,7 +345,7 @@ fn focused_pane_id(senders: &ThreadSenders, client_id: ClientId) -> Option<PaneI
     }
 }
 
-fn action_submits_input(action: &Action) -> bool {
+pub(crate) fn action_submits_input(action: &Action) -> bool {
     match action {
         Action::Write {
             key_with_modifier,
@@ -3123,6 +3127,9 @@ pub(crate) fn route_thread_main(
                                         .then(|| s.senders.clone())
                                 });
                             if let Some(senders) = live_view_release {
+                                if let Some(s) = session_data.read().unwrap().as_ref() {
+                                    s.cancel_pending_prefix(client_id);
+                                }
                                 let _ = senders.send_to_screen(
                                     ScreenInstruction::ReleaseLiveViewInputWithKey(client_id),
                                 );
@@ -3143,31 +3150,61 @@ pub(crate) fn route_thread_main(
                                         && s.modal_popup_clients.contains(&client_id);
                                     let (kb, im, dim) =
                                         s.get_client_keybinds_and_mode(&client_id)?;
-                                    let key_actions = popup_keys::key_dispatch(
-                                        kb,
-                                        im,
-                                        dim,
-                                        &key,
-                                        raw_bytes,
-                                        is_kitty_keyboard_protocol,
-                                        in_key_passthrough,
-                                        has_focused_popup,
-                                        popup_takes_all_keys,
+                                    let mut pending_prefixes = s.pending_prefixes.lock().ok()?;
+                                    let (keystroke, prefix_pending) = prefix_keys::advance_prefix(
+                                        &mut pending_prefixes,
+                                        client_id,
+                                        PressedKey {
+                                            key,
+                                            raw_bytes,
+                                            is_kitty_keyboard_protocol,
+                                        },
+                                        in_key_passthrough && !has_focused_popup,
                                     );
+                                    let key_actions = keystroke
+                                        .map(|keystroke| {
+                                            popup_keys::key_dispatch(
+                                                kb,
+                                                im,
+                                                dim,
+                                                &keystroke,
+                                                in_key_passthrough,
+                                                has_focused_popup,
+                                                popup_takes_all_keys,
+                                            )
+                                        })
+                                        .unwrap_or_default();
                                     Some((
                                         s.senders.clone(),
                                         s.default_shell.clone(),
                                         s.session_configuration
                                             .get_client_default_input_mode(&client_id),
                                         key_actions,
+                                        prefix_pending,
                                     ))
                                 });
-                            if let Some((senders, default_shell, client_input_mode, key_actions)) =
-                                dispatch_inputs
+                            if let Some((
+                                senders,
+                                default_shell,
+                                client_input_mode,
+                                key_actions,
+                                prefix_pending,
+                            )) = dispatch_inputs
                             {
+                                if let Some(prefix_pending) = prefix_pending {
+                                    let _ =
+                                        senders.send_to_screen(ScreenInstruction::SetPrefixPending(
+                                            client_id,
+                                            prefix_pending,
+                                        ));
+                                }
                                 for key_action in key_actions {
                                     let action = match key_action {
                                         PopupKeyAction::Route(action) => action,
+                                        PopupKeyAction::Deliver(delivery) => {
+                                            deliver_key(&senders, client_id, delivery);
+                                            continue;
+                                        },
                                         PopupKeyAction::ClosePopup => {
                                             let _ = senders.send_to_screen(
                                                 ScreenInstruction::CloseTopPopup(client_id),
@@ -4456,6 +4493,21 @@ fn send_output_to_client(
             );
         }
     }
+}
+
+fn deliver_key(senders: &ThreadSenders, client_id: ClientId, delivery: KeyDelivery) {
+    if crate::session_suggestions::should_report_activity() {
+        let _ = senders.send_to_background_jobs(BackgroundJob::SessionSuggestions(
+            crate::session_suggestions::SessionSuggestionsJob::Activity,
+        ));
+    }
+    let (completion_tx, completion_rx) = oneshot::channel();
+    let _ = senders.send_to_screen(ScreenInstruction::DeliverKey(
+        delivery,
+        client_id,
+        Some(NotificationEnd::new(completion_tx)),
+    ));
+    let _ = wait_for_action_completion(completion_rx, "DeliverKey", false);
 }
 
 fn type_into_popup(senders: &ThreadSenders, client_id: ClientId, chars: &str) {

@@ -4,23 +4,23 @@ use zellij_tile::graphemes;
 use zellij_tile::prelude::*;
 
 pub fn render_instruction_line(y: usize, max_cols: usize) {
-    if max_cols > 78 {
-        let text = "Help: go back with <Ctrl c>, go to root with /, <Ctrl e> - toggle hidden files";
+    if max_cols > 86 {
+        let text = "Help: go back with <Ctrl a> <c>, go to root with /, <Ctrl a> <e> - toggle hidden files";
         let text = Text::from(text)
-            .color_range(3, 19..27)
-            .color_range(3, 45..46)
-            .color_range(3, 48..56);
+            .color_range(3, 19..31)
+            .color_range(3, 49..50)
+            .color_range(3, 52..64);
         print_text_with_coordinates(text, 0, y, Some(max_cols), None);
-    } else if max_cols > 56 {
-        let text = "Help: <Ctrl c> - back, / - root, <Ctrl e> - hidden files";
+    } else if max_cols > 64 {
+        let text = "Help: <Ctrl a> <c> - back, / - root, <Ctrl a> <e> - hidden files";
         let text = Text::from(text)
-            .color_range(3, 6..14)
-            .color_range(3, 23..24)
-            .color_range(3, 33..41);
+            .color_range(3, 6..18)
+            .color_range(3, 27..28)
+            .color_range(3, 37..49);
         print_text_with_coordinates(text, 0, y, Some(max_cols), None);
-    } else if max_cols > 25 {
-        let text = "<Ctrl c> - back, / - root";
-        let text = Text::from(text).color_range(3, ..8).color_range(3, 17..18);
+    } else if max_cols > 29 {
+        let text = "<Ctrl a> <c> - back, / - root";
+        let text = Text::from(text).color_range(3, ..12).color_range(3, 21..22);
         print_text_with_coordinates(text, 0, y, Some(max_cols), None);
     }
 }

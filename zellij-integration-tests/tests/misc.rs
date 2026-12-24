@@ -12,7 +12,7 @@ fn quit_with_keybinding() {
     let zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('q'));
+    zellij.send_stdin(&keys::prefixed_ctrl('q'));
 
     zellij.wait_until("zellij exited after the quit keybinding", |grid_snapshot| {
         grid_snapshot.contains("Bye from Zellij!")
@@ -24,8 +24,8 @@ fn write_byte_to_focused_pane_via_tmux_mode() {
     let mut zellij = start_zellij();
     let terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('b'));
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
 
     let stdin_bytes = terminal.wait_for_stdin("ctrl-b byte reached the pane", |stdin_bytes| {
         stdin_bytes.contains(&0x02)
@@ -44,7 +44,7 @@ fn focus_next_pane_via_tmux_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     split_right_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('b'));
+    zellij.send_stdin(&keys::prefixed_ctrl('b'));
     zellij.send_stdin(&keys::key('o'));
     zellij.send_stdin(&keys::ENTER);
 

@@ -107,7 +107,7 @@ impl Category {
             Category::Themes => "themes colors palette edit theme",
             Category::Borders => "borders border style rounded corners tiled floating",
             Category::Keys => {
-                "key bindings keybindings keys shortcuts preset primary secondary unlock leader modifier"
+                "key bindings keybindings keys shortcuts preset secondary unlock leader modifier"
             },
             Category::MouseBindings => "mouse bindings clicks wheel scroll",
             Category::ContextMenu => "right-click menu context menu items",

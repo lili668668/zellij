@@ -7,7 +7,7 @@ use zellij_integration_tests::{
 };
 
 fn resize_focused_pane_left(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('n'));
+    zellij.send_stdin(&keys::prefixed_ctrl('n'));
     zellij.send_stdin(&keys::key('h'));
     zellij.send_stdin(&keys::ENTER);
 }

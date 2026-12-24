@@ -61,7 +61,7 @@ pub fn context_menu_shortcut(
                     return Some(
                         shortcut
                             .iter()
-                            .map(|key| key.to_string())
+                            .map(|key| key.pressed_label(", "))
                             .collect::<Vec<_>>()
                             .join(", "),
                     );
@@ -429,11 +429,11 @@ mod tests {
         };
         assert_eq!(
             shortcut(&config.context_menu.common, "Show bars").as_deref(),
-            Some("Ctrl p, Shift z")
+            Some("Ctrl a, p, Shift z")
         );
         assert_eq!(
             shortcut(&config.context_menu.bar, "Hide all bars").as_deref(),
-            Some("Ctrl p, Shift z")
+            Some("Ctrl a, p, Shift z")
         );
     }
 

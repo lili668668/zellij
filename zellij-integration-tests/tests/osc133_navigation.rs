@@ -71,7 +71,7 @@ fn top_content_line(grid_snapshot: &GridSnapshot) -> String {
 }
 
 fn enter_scroll_mode(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.wait_until("scroll mode active", |grid_snapshot| {
         grid_snapshot.contains(SCROLL_MODE_HINT)
     });
@@ -131,7 +131,7 @@ fn a_prompt_jump_from_normal_mode_does_not_enter_scroll_mode() {
 
     let before_jump = top_content_line(&zellij.snapshot());
 
-    zellij.send_stdin(&keys::ctrl('y'));
+    zellij.send_stdin(&keys::prefixed_ctrl('y'));
     let after_jump = zellij.wait_until(
         "jumped to the previous prompt from normal mode",
         |grid_snapshot| {
@@ -155,7 +155,7 @@ fn selecting_the_command_at_the_scroll_position_composes_with_copy() {
     enter_scroll_mode(&zellij);
 
     zellij.send_stdin(&keys::key('m'));
-    zellij.send_stdin(&keys::ctrl('y'));
+    zellij.send_stdin(&keys::prefixed_ctrl('y'));
 
     let expected_copy = osc52_copy_of(COMMAND_AND_OUTPUT);
     zellij.wait_until_raw_output("the selected command and its output were copied", |bytes| {

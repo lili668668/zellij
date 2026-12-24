@@ -3,28 +3,28 @@ source: default-plugins/bars/src/render_tests/mode_hints.rs
 expression: report.finish()
 ---
 == Rgb, Default, Normal
- 0 │╭─ NORMAL ──────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ Ctrl g  Lock  Ctrl p  Pane  Ctrl t  Tab  Ctrl n  Resize  Ctrl h  Move  Ctrl s  Scroll  Ctrl o  Session ...              ││
-   │a.cccccccdeeeeeefccccccccdeeeeeefccccccccdeeeeefccccccccdeeeeeeeefccccccccdeeeeeefccccccccdeeeeeeeefccccccccdeeeeeeeeefgggggggggggggggg.a│
- 2 │╰───────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ NORMAL ───────────────────────────────────────────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ Ctrl a + g  Lock  p  Pane  t  Tab  n  Resize  h  Move  s  Scroll  o  Session ...         ││
+   │a.cccccccccddeffffffgdddeffffffgdddefffffgdddeffffffffgdddeffffffgdddeffffffffgdddefffffffffgccccccccccc.a│
+ 2 │╰────────────────────────────────────────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
-c: fg=text_unselected.e3 bg=text_unselected.bg bold
-d: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
-f: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-g: fg=text_unselected.base bg=text_unselected.bg bold
+c: fg=text_unselected.base bg=text_unselected.bg bold
+d: fg=text_unselected.e3 bg=text_unselected.bg bold
+e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 
 == Rgb, Default, Locked
- 0 │╭─ LOCKED ──────────╮│
-   │aaabbbbbbaaaaaaaaaaaa│
- 1 ││ <Ctrl g> - Unlock ││
-   │a.ccccccccddddddddd.a│
- 2 │╰───────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ LOCKED ──────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaa│
+ 1 ││ <Ctrl a> <g> - Unlock ││
+   │a.ccccccccccccddddddddd.a│
+ 2 │╰───────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -109,20 +109,20 @@ c: fg=table_cell_unselected.e3 bold
 d: fg=table_cell_unselected.base bold
 
 == Rgb, Default, Scroll
- 0 │╭─ SCROLL ─────────────────────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ <jk>/<↓↑>                               - Scroll                         ││
-   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 2 ││ <d>/<u>                                 - Scroll half Page               ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 3 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page                    ││
-   │a.cccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
- 4 ││ <s>                                     - Search                         ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <e>                                     - Open pane scrollback in editor ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 │╰──────────────────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ SCROLL ─────────────────────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ <jk>/<↓↑>                                       - Scroll                         ││
+   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 2 ││ <d>/<u>                                         - Scroll half Page               ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 3 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
+   │a.cccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
+ 4 ││ <s>                                             - Search                         ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <e>                                             - Open pane scrollback in editor ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 │╰──────────────────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -142,24 +142,24 @@ b: fg=text_unselected.e2 bold
 c: fg=table_cell_unselected.e0 bold
 
 == Rgb, Default, Search
- 0 │╭─ SEARCH ───────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ <jk>/<↓↑>                               - Scroll           ││
-   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 2 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page      ││
-   │a.cccccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
- 3 ││ <d>/<u>                                 - Scroll half Page ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <n>/<p>                                 - Search           ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <c>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <w>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 7 ││ <o>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 │╰────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ SEARCH ───────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ <jk>/<↓↑>                                       - Scroll           ││
+   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 2 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
+   │a.cccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
+ 3 ││ <d>/<u>                                         - Scroll half Page ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 4 ││ <n>/<p>                                         - Search           ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <c>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <w>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <o>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 8 │╰────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -265,12 +265,12 @@ b: fg=text_unselected.e2 bold
 c: fg=table_cell_unselected.e0 bold
 
 == EightBit, UnlockFirst, Normal
- 0 │╭─ NORMAL ────────────────────────────────────────────────────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session ...              ││
-   │a.cccccccdeeeeeefcccdeeeeeefcccdeeeeefcccdeeeeeeeefcccdeeeeeefcccdeeeeeeeefcccdeeeeeeeeefgggggggggggggggg.a│
- 2 │╰─────────────────────────────────────────────────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ NORMAL ────────────────────────────────────────────────────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session ...                  ││
+   │a.cccccccccccdeeeeeefcccdeeeeeefcccdeeeeefcccdeeeeeeeefcccdeeeeeefcccdeeeeeeeefcccdeeeeeeeeefgggggggggggggggggggg.a│
+ 2 │╰─────────────────────────────────────────────────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -281,12 +281,12 @@ f: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 g: fg=text_unselected.base bg=text_unselected.bg bold
 
 == EightBit, UnlockFirst, Locked
- 0 │╭─ LOCKED ──────────╮│
-   │aaabbbbbbaaaaaaaaaaaa│
- 1 ││ <Ctrl g> - Unlock ││
-   │a.ccccccccddddddddd.a│
- 2 │╰───────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ LOCKED ──────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaa│
+ 1 ││ <Ctrl a> <g> - Unlock ││
+   │a.ccccccccccccddddddddd.a│
+ 2 │╰───────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -371,20 +371,20 @@ c: fg=table_cell_unselected.e3 bold
 d: fg=table_cell_unselected.base bold
 
 == EightBit, UnlockFirst, Scroll
- 0 │╭─ SCROLL ─────────────────────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ <jk>/<↓↑>                               - Scroll                         ││
-   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 2 ││ <d>/<u>                                 - Scroll half Page               ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 3 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page                    ││
-   │a.cccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
- 4 ││ <f>                                     - Search                         ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <e>                                     - Open pane scrollback in editor ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 │╰──────────────────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ SCROLL ─────────────────────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ <jk>/<↓↑>                                       - Scroll                         ││
+   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 2 ││ <d>/<u>                                         - Scroll half Page               ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 3 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
+   │a.cccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
+ 4 ││ <f>                                             - Search                         ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <e>                                             - Open pane scrollback in editor ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 │╰──────────────────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -404,24 +404,24 @@ b: fg=text_unselected.e2 bold
 c: fg=table_cell_unselected.e0 bold
 
 == EightBit, UnlockFirst, Search
- 0 │╭─ SEARCH ───────────────────────────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ <jk>/<↓↑>                               - Scroll           ││
-   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 2 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page      ││
-   │a.cccccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
- 3 ││ <d>/<u>                                 - Scroll half Page ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <n>/<p>                                 - Search           ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <c>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <w>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 7 ││ <o>                                     - Other action     ││
-   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 │╰────────────────────────────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ SEARCH ───────────────────────────────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ <jk>/<↓↑>                                       - Scroll           ││
+   │a.cccccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 2 ││ <hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
+   │a.cccccccccccccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
+ 3 ││ <d>/<u>                                         - Scroll half Page ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 4 ││ <n>/<p>                                         - Search           ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <c>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <w>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <o>                                             - Other action     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 8 │╰────────────────────────────────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold

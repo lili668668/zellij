@@ -66,7 +66,7 @@ fn osc7(path: &str) -> Vec<u8> {
 }
 
 fn open_new_tab_and_wait_for_prompt(zellij: &TestSession) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);

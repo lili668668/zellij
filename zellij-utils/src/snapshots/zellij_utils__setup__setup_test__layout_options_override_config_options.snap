@@ -16,7 +16,6 @@ Options {
     theme_dir: None,
     keybinds_dir: None,
     keybinds_preset: None,
-    keybinds_primary: None,
     keybinds_secondary: None,
     keybinds_unlock: None,
     mouse_mode: None,

@@ -2350,9 +2350,9 @@ impl State {
             Some(new_session_folder) => {
                 let folder_prompt = "New session folder:";
                 let new_session_folder_str = new_session_folder.display().to_string();
-                let change_folder_shortcut = self.colors.shortcuts("<Ctrl f>");
-                let reset_folder_shortcut = self.colors.shortcuts("<Ctrl c>");
-                if max_cols >= folder_prompt.len() + new_session_folder_str.len() + 30 {
+                let change_folder_shortcut = self.colors.shortcuts("<Ctrl a> <f>");
+                let reset_folder_shortcut = self.colors.shortcuts("<Ctrl a> <c>");
+                if max_cols >= folder_prompt.len() + new_session_folder_str.len() + 49 {
                     print!(
                         "\u{1b}[m\u{1b}[{};{}H{} {} ({} to change, {} to reset)",
                         y + 1,
@@ -2378,7 +2378,7 @@ impl State {
             },
             None => {
                 let folder_prompt = "New session folder:";
-                let change_folder_shortcut = self.colors.shortcuts("<Ctrl f>");
+                let change_folder_shortcut = self.colors.shortcuts("<Ctrl a> <f>");
                 print!(
                     "\u{1b}[m\u{1b}[{};{}H{} ({} to set)",
                     y + 1,
@@ -3048,8 +3048,8 @@ impl State {
             hints.push(hint("<ESC>", "back"));
             hints.extend(self.layout_window_hints());
             hints.push(hint("<type>", "filter layouts"));
-            hints.push(hint("<Ctrl f>", "choose a folder"));
-            hints.push(hint("<Ctrl c>", "reset the folder"));
+            hints.push(hint("<Ctrl a> <f>", "choose a folder"));
+            hints.push(hint("<Ctrl a> <c>", "reset the folder"));
             return hints;
         }
         if let Some(action) = self.enter_action() {
@@ -3063,9 +3063,9 @@ impl State {
         hints.extend(self.open_way_hints(Some(&target), false));
         hints.push(hint("<type>", "search, or name a new session"));
         hints.push(hint("<←→>", "show tabs and panes"));
-        hints.push(hint("<Ctrl l>", "new session with a layout"));
+        hints.push(hint("<Ctrl a> <l>", "new session with a layout"));
         hints.push(hint(
-            "<Ctrl s>",
+            "<Ctrl a> <s>",
             "share this session with read-only logins, or stop",
         ));
         hints.push(hint(
@@ -3075,14 +3075,14 @@ impl State {
                 count => format!("remote machines ({} need attention)", count),
             },
         ));
-        hints.push(hint("<Ctrl r>", "rename this session"));
+        hints.push(hint("<Ctrl a> <r>", "rename this session"));
         hints.push(hint("<Del>", "stop or delete the selected session"));
         if self.exited_session_count() > 0 {
             hints.push(hint("<Shift Del>", "delete all exited sessions"));
         }
         if !app_panel::is_enabled() && !self.is_welcome_screen {
             hints.push(hint(
-                "<Ctrl a>",
+                "<Ctrl a> <a>",
                 format!(
                     "save this session {}",
                     ui::components::saved_text(self.current_session_last_saved_time)
@@ -3106,7 +3106,7 @@ impl State {
             if self.shows_browser_tabs() {
                 hints.push(hint("<TAB>", "switch to the inbox"));
             }
-            hints.push(hint("<Ctrl c>", "clear the search"));
+            hints.push(hint("<Ctrl a> <c>", "clear the search"));
             hints.push(hint("<F1>", "this list"));
         }
         hints
@@ -4800,11 +4800,11 @@ mod live_view_state_tests {
         assert!(keys.contains(&inbox::TYPE_KEY));
         assert!(keys.contains(&"<click the view>"));
         assert!(!keys.iter().any(|key| key.contains("F9")));
-        state.inbox.shortcut = Some("<Ctrl o> <i>".to_owned());
+        state.inbox.shortcut = Some("<Ctrl a> <o> <i>".to_owned());
         let hints = state.inbox_hints(true);
         assert!(hints
             .iter()
-            .any(|hint| hint.key == "<Ctrl o> <i>" && hint.label.contains("stop typing")));
+            .any(|hint| hint.key == "<Ctrl a> <o> <i>" && hint.label.contains("stop typing")));
         assert!(!keys
             .iter()
             .any(|key| key.contains("<g>") || key.contains("→")));
@@ -5406,9 +5406,9 @@ mod sessions_live_view_tests {
             .iter()
             .any(|hint| hint.key == inbox::TYPE_KEY && hint.label.contains("type")));
         assert!(!hints.iter().any(|hint| hint.key.contains("F9")));
-        state.inbox.shortcut = Some("<Ctrl o> <i>".to_owned());
+        state.inbox.shortcut = Some("<Ctrl a> <o> <i>".to_owned());
         let hints = state.sessions_hints(true);
-        assert!(hints.iter().any(|hint| hint.key == "<Ctrl o> <i>"));
+        assert!(hints.iter().any(|hint| hint.key == "<Ctrl a> <o> <i>"));
         assert!(!hints.iter().any(|hint| hint.key == "<Shift ←↓↑→>"));
         let shift_up = KeyWithModifier::new(BareKey::Up).with_shift_modifier();
         assert_eq!(state.handle_manager_key(&shift_up), None);

@@ -543,8 +543,8 @@ impl<'a> TokenManagementScreen<'a> {
             )
         } else {
             (
-                "Help: <Ctrl x> - revoke all tokens, <Esc> - go back",
-                6..=13,
+                "Help: <Ctrl a> <x> - revoke all tokens, <Esc> - go back",
+                6..=17,
             )
         };
 
@@ -552,7 +552,7 @@ impl<'a> TokenManagementScreen<'a> {
 
         // Add second highlight for the back option
         if self.entering_new_token_name.is_none() && self.renaming_token.is_none() {
-            help_line = help_line.color_range(3, 36..=40);
+            help_line = help_line.color_range(3, 40..=44);
         }
 
         (text.to_string(), help_line)

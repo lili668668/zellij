@@ -44,8 +44,8 @@ fn key_line(key: &str, what: &str) -> ComponentLine {
 
 pub fn mode_keys(base_mode: InputMode, mode_letter: char, key: &str) -> String {
     match base_mode {
-        InputMode::Locked => format!("Ctrl g + {} + {}", mode_letter, key),
-        _ => format!("Ctrl {} + {}", mode_letter, key),
+        InputMode::Locked => format!("Ctrl a + g + {} + {}", mode_letter, key),
+        _ => format!("Ctrl a + {} + {}", mode_letter, key),
     }
 }
 
@@ -461,11 +461,11 @@ fn tip_page(index: usize, lines: Vec<ComponentLine>) -> Page {
         .with_paragraph(lines)
         .with_help(Box::new(|_hovering_over_link, _menu_item_is_selected| {
             Text::from(
-                "Help: <ESC> - Dismiss, <↓↑> - Browse tips, <Ctrl c> - Don't show tips on startup",
+                "Help: <ESC> - Dismiss, <↓↑> - Browse tips, <Ctrl a> <c> - Don't show tips on startup",
             )
             .color_range(1, 6..=10)
             .color_range(1, 23..=26)
-            .color_range(1, 43..=50)
+            .color_range(1, 43..=54)
         }))
 }
 

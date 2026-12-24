@@ -113,8 +113,8 @@ fn contrast_advice(
         .collect();
     let all_hint = match low.len() {
         0 => String::new(),
-        1 => " · Ctrl e fixes the 1 color below 3:1".to_owned(),
-        count => format!(" · Ctrl e fixes all {} colors below 3:1", count),
+        1 => " · Ctrl a + e fixes the 1 color below 3:1".to_owned(),
+        count => format!(" · Ctrl a + e fixes all {} colors below 3:1", count),
     };
     if let Some(Some(found)) = contrasts.get(focused) {
         if found.ratio < found.target {
@@ -128,7 +128,7 @@ fn contrast_advice(
             );
             let start = prefix.chars().count();
             let text = format!(
-                "{}{} ({:.1}:1), Ctrl f uses it{}",
+                "{}{} ({:.1}:1), Ctrl a + f uses it{}",
                 prefix, better_text, better_ratio, all_hint
             );
             let error = if found.ratio < LOW_CONTRAST {
@@ -1589,7 +1589,7 @@ impl Page for ThemesScreen {
         self.colour_form.as_ref().map(|form| {
             vec![
                 (
-                    "<Ctrl a>",
+                    "<Ctrl a> <a>",
                     if form.file.is_some() {
                         "save colors"
                     } else {
@@ -1619,9 +1619,9 @@ impl Page for ThemesScreen {
             return vec![
                 ("<Esc>", "back to settings"),
                 ("<Enter/↓↑>", "next / previous color"),
-                ("<Ctrl a>", "apply"),
-                ("<Ctrl f>", "fix contrast"),
-                ("<Ctrl e>", "fix all low contrast"),
+                ("<Ctrl a> <a>", "apply"),
+                ("<Ctrl a> <f>", "fix contrast"),
+                ("<Ctrl a> <e>", "fix all low contrast"),
                 ("<#rrggbb | rrggbb | r g b | 0-255>", "color formats"),
             ];
         }
@@ -2036,7 +2036,7 @@ mod tests {
         let advice = contrast_advice(&theme_slots(), &contrasts, 0, 200).unwrap();
         let text = format!("{:?}", advice);
         assert!(text.contains("text_unselected.background"));
-        assert!(text.contains("Ctrl f"));
-        assert!(text.contains("Ctrl e"));
+        assert!(text.contains("Ctrl a + f"));
+        assert!(text.contains("Ctrl a + e"));
     }
 }

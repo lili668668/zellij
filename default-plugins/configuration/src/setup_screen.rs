@@ -136,6 +136,11 @@ fn button_rows(buttons: &[Button], width: usize) -> Vec<Vec<usize>> {
     rows
 }
 
+fn footer_rows(body_lines: usize, button_lines: usize, available: usize) -> usize {
+    let gap = usize::from(body_lines + button_lines < available);
+    (button_lines + gap).min(available)
+}
+
 pub struct SetupScreen {
     step: Step,
     auto_shown: bool,
@@ -823,7 +828,7 @@ impl SetupScreen {
                 paragraphs.extend(state_text(Line::Terminal));
             },
             Topic::Keys => {
-                paragraphs.push("Zellij's default keys use Ctrl shortcuts, which editors and other programs might also use. Ticking this lets you select a keybinding preset that avoids this.".to_owned());
+                paragraphs.push("Zellij's shortcuts start with the Ctrl a prefix. Ticking this lets you select a keybinding preset, such as Unlock First, where you unlock once and then press single keys.".to_owned());
             },
         }
         paragraphs
@@ -1036,7 +1041,7 @@ impl SetupScreen {
             _ => 0,
         };
         let footer_rows = if footer.is_some() {
-            (button_lines + 1).min(available)
+            footer_rows(blocks.len(), button_lines, available)
         } else {
             0
         };
@@ -1215,7 +1220,7 @@ impl SetupScreen {
         }
         blocks.push(Block::Checkbox(Checkbox {
             ticked: self.set_up_keys,
-            label: "Set up keybindings to avoid collisions with editors.".to_owned(),
+            label: "Choose a keybinding preset.".to_owned(),
             row: Row::Keys,
             disabled: false,
             uninstall: false,
@@ -1243,7 +1248,7 @@ impl SetupScreen {
             Button::new("<Esc>", "Dismiss", Row::Dismiss),
         ];
         if self.auto_shown {
-            buttons.push(Button::new("<Ctrl c>", "Don't Show Again", Row::Never));
+            buttons.push(Button::new("<Ctrl a> <c>", "Don't Show Again", Row::Never));
         }
         blocks.push(Block::Buttons(buttons));
         blocks
@@ -1513,11 +1518,20 @@ mod tests {
         let buttons = vec![
             Button::new("<Enter>", "Approve and Finish", Row::Approve),
             Button::new("<Esc>", "Dismiss", Row::Dismiss),
-            Button::new("<Ctrl c>", "Don't Show Again", Row::Never),
+            Button::new("<Ctrl a> <c>", "Don't Show Again", Row::Never),
         ];
-        assert_eq!(button_rows(&buttons, WIDTH), vec![vec![0, 1, 2]]);
+        assert_eq!(button_rows(&buttons, 74), vec![vec![0, 1, 2]]);
+        assert_eq!(button_rows(&buttons, WIDTH), vec![vec![0, 1], vec![2]]);
         assert_eq!(button_rows(&buttons, 45), vec![vec![0, 1], vec![2]]);
         assert_eq!(button_rows(&buttons, 30), vec![vec![0], vec![1], vec![2]]);
+    }
+
+    #[test]
+    fn the_gap_above_the_buttons_gives_way_before_the_text_does() {
+        assert_eq!(footer_rows(10, 2, 13), 3);
+        assert_eq!(footer_rows(11, 2, 13), 2);
+        assert_eq!(footer_rows(20, 2, 13), 2);
+        assert_eq!(footer_rows(0, 2, 1), 1);
     }
 
     #[test]

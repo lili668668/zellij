@@ -603,12 +603,12 @@ impl TestClient {
     }
 
     pub fn quit(mut self) {
-        self.send_stdin(&keys::ctrl('q'));
+        self.send_stdin(&keys::prefixed_ctrl('q'));
         self.join();
     }
 
     pub fn detach(mut self) {
-        self.send_stdin(&keys::ctrl('o'));
+        self.send_stdin(&keys::prefixed_ctrl('o'));
         self.send_stdin(&keys::key('d'));
         self.join();
     }
@@ -1354,7 +1354,7 @@ impl TestSession {
 
     pub fn detach_main_client(&mut self) {
         let connected_clients_before_detach = self.fake_server_os_api.connected_client_count();
-        self.send_stdin(&keys::ctrl('o'));
+        self.send_stdin(&keys::prefixed_ctrl('o'));
         self.send_stdin(&keys::key('d'));
         self.main_client.join();
         self.wait_for_server_to_release_a_client(connected_clients_before_detach);
@@ -1375,7 +1375,7 @@ impl TestSession {
 
     pub fn quit(&mut self) {
         if self.main_client.thread.is_some() {
-            self.send_stdin(&keys::ctrl('q'));
+            self.send_stdin(&keys::prefixed_ctrl('q'));
             self.main_client.join();
         }
         if let Some(server_thread) = self.server_thread.lock().unwrap().take() {
@@ -1404,7 +1404,7 @@ impl TestSession {
             .main_client
             .fake_client_handle
             .stdin_tx
-            .send(keys::ctrl('q').to_vec());
+            .send(keys::prefixed_ctrl('q').to_vec());
     }
 }
 

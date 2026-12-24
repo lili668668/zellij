@@ -862,7 +862,6 @@ impl SessionConfiguration {
     ) {
         let mut command_line_keybinds = Options::default();
         command_line_keybinds.keybinds_preset = client_config.options.keybinds_preset.clone();
-        command_line_keybinds.keybinds_primary = client_config.options.keybinds_primary.clone();
         command_line_keybinds.keybinds_secondary = client_config.options.keybinds_secondary.clone();
         command_line_keybinds.keybinds_unlock = client_config.options.keybinds_unlock.clone();
         self.command_line_keybinds
@@ -1093,7 +1092,7 @@ fn chooses_keybind_preset_or_leaders(stringified_config: &str) -> bool {
         .ok()
         .and_then(|document| document.get("keybinds").cloned())
         .map(|keybinds| {
-            ["preset", "primary", "secondary", "unlock"]
+            ["preset", "secondary", "unlock"]
                 .iter()
                 .any(|attribute| keybinds.get(*attribute).is_some())
         })
@@ -1147,6 +1146,7 @@ pub(crate) struct SessionMetaData {
     pub popup_clients: HashSet<ClientId>,
     pub modal_popup_clients: HashSet<ClientId>,
     pub live_view_captures: crate::pane_mirror::SharedLiveViewCaptures,
+    pub pending_prefixes: crate::route::prefix_keys::PendingPrefixes,
     pub terminal_command_submitted: Arc<std::sync::atomic::AtomicBool>,
     pub web_sharing: WebSharing, // this is a special attribute explicitly set on session
     // initialization because we don't want it to be overridden by
@@ -1189,6 +1189,7 @@ impl SessionMetaData {
     fn forget_window_client(&mut self, client_id: ClientId) {
         self.sent_terminal_settings.remove(&client_id);
         self.font_families.remove(&client_id);
+        self.forget_pending_prefix(client_id);
     }
     fn config_snapshot_for(&self, client_id: ClientId) -> ConfigSnapshot {
         let mut snapshot = self
@@ -1236,7 +1237,28 @@ impl SessionMetaData {
         if let Ok(mut captures) = self.live_view_captures.lock() {
             captures.forget_client(client_id);
         }
+        self.forget_pending_prefix(client_id);
         self.remove_key_passthrough_client_with_notify(client_id, true);
+    }
+    fn forget_pending_prefix(&self, client_id: ClientId) -> bool {
+        self.pending_prefixes
+            .lock()
+            .map(|mut pending| pending.remove(&client_id).is_some())
+            .unwrap_or(false)
+    }
+    pub fn cancel_pending_prefix(&self, client_id: ClientId) {
+        if self.forget_pending_prefix(client_id) {
+            let _ = self
+                .senders
+                .send_to_screen(ScreenInstruction::SetPrefixPending(client_id, false));
+        }
+    }
+    fn cancel_pending_prefix_if_keys_pass_through(&self, client_id: ClientId) {
+        if self.key_passthrough_clients.contains_key(&client_id)
+            && !self.popup_clients.contains(&client_id)
+        {
+            self.cancel_pending_prefix(client_id);
+        }
     }
     pub fn remove_key_passthrough_client_with_notify(
         &mut self,
@@ -2937,6 +2959,7 @@ mod session_state_tests {
             popup_clients: HashSet::new(),
             modal_popup_clients: HashSet::new(),
             live_view_captures: Default::default(),
+            pending_prefixes: Default::default(),
             terminal_command_submitted: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             web_sharing: WebSharing::Off,
             screen_thread: None,
@@ -5728,6 +5751,7 @@ pub fn start_server_impl(
                     } else {
                         session_data.modal_popup_clients.remove(&client_id);
                     }
+                    session_data.cancel_pending_prefix_if_keys_pass_through(client_id);
                 }
             },
             ServerInstruction::KeyPassthroughChanged(
@@ -5790,6 +5814,7 @@ pub fn start_server_impl(
                         session_data
                             .remove_key_passthrough_client_with_notify(client_id, notify_guest);
                     }
+                    session_data.cancel_pending_prefix_if_keys_pass_through(client_id);
                 }
             },
             ServerInstruction::EmitNestedSessionFrameToClient(client_id, payload_bytes) => {
@@ -6160,6 +6185,7 @@ fn init_session(
         popup_clients: HashSet::new(),
         modal_popup_clients: HashSet::new(),
         live_view_captures,
+        pending_prefixes: Default::default(),
         terminal_command_submitted: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         applied_env,
         sent_terminal_settings: HashMap::new(),

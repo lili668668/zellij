@@ -514,7 +514,6 @@ fn test_client_messages() {
                 theme_dir: Some(PathBuf::from("theme_dir")),
                 keybinds_dir: Some(PathBuf::from("keybinds_dir")),
                 keybinds_preset: Some("unlock-first".to_owned()),
-                keybinds_primary: Some("Ctrl".to_owned()),
                 keybinds_secondary: Some("Alt".to_owned()),
                 keybinds_unlock: Some("Ctrl g".to_owned()),
                 mouse_mode: Some(true),

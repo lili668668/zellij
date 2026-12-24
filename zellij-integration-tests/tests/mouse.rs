@@ -58,7 +58,7 @@ fn pin_floating_panes() {
     let mut zellij = start_zellij();
     let tiled_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(PROMPT);
@@ -71,7 +71,7 @@ fn pin_floating_panes() {
         grid_snapshot.contains("PIN [+]")
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until(
         "focus settled on the tiled pane while the pinned pane stays up",

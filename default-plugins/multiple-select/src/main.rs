@@ -548,14 +548,7 @@ fn group_controls_length(mode_info: &ModeInfo) -> usize {
     let mut length = 0;
 
     if !common_modifiers.is_empty() {
-        let modifiers_text = format!(
-            "{} + ",
-            common_modifiers
-                .iter()
-                .map(|m| m.to_string())
-                .collect::<Vec<_>>()
-                .join(" ")
-        );
+        let modifiers_text = common_modifiers_text(&common_modifiers);
         length += zellij_tile::graphemes::display_width(&modifiers_text);
     }
 
@@ -572,18 +565,21 @@ fn group_controls_length(mode_info: &ModeInfo) -> usize {
     length
 }
 
+fn common_modifiers_text(common_modifiers: &[KeyModifier]) -> String {
+    format!("{} + ", KeyModifier::pressed_label(common_modifiers, " "))
+}
+
 fn extract_key_bindings(
     keymap: &[(KeyWithModifier, Vec<Action>)],
 ) -> (Vec<KeyModifier>, String, String) {
     let pane_group_keys = get_key_for_action(keymap, &[Action::TogglePaneInGroup]);
     let group_mark_keys = get_key_for_action(keymap, &[Action::ToggleGroupMarking]);
 
-    let key_refs: Vec<&KeyWithModifier> = [pane_group_keys.first(), group_mark_keys.first()]
-        .into_iter()
-        .flatten()
-        .collect();
-
-    let common_modifiers = get_common_modifiers(key_refs);
+    let common_modifiers = KeyWithModifier::shared_modifiers(
+        [pane_group_keys.first(), group_mark_keys.first()]
+            .into_iter()
+            .flatten(),
+    );
 
     let pane_group_key = format_key_without_modifiers(&pane_group_keys, &common_modifiers);
     let group_mark_key = format_key_without_modifiers(&group_mark_keys, &common_modifiers);
@@ -596,7 +592,10 @@ fn format_key_without_modifiers(
     common_modifiers: &[KeyModifier],
 ) -> String {
     keys.first()
-        .map(|key| format!("{}", key.strip_common_modifiers(&common_modifiers.to_vec())))
+        .map(|key| {
+            key.strip_common_modifiers(&common_modifiers.to_vec())
+                .pressed_label(", ")
+        })
         .unwrap_or_else(|| "UNBOUND".to_string())
 }
 
@@ -606,14 +605,7 @@ fn render_common_modifiers(
     base_y: usize,
 ) -> usize {
     if !common_modifiers.is_empty() {
-        let modifiers_text = format!(
-            "{} + ",
-            common_modifiers
-                .iter()
-                .map(|m| m.to_string())
-                .collect::<Vec<_>>()
-                .join(" ")
-        );
+        let modifiers_text = common_modifiers_text(common_modifiers);
         let modifiers_text_len = zellij_tile::graphemes::display_width(&modifiers_text);
 
         print_text_with_coordinates(
@@ -645,20 +637,6 @@ fn get_key_for_action(
         })
         .map(|key| vec![key])
         .unwrap_or_default()
-}
-
-fn get_common_modifiers(keys: Vec<&KeyWithModifier>) -> Vec<KeyModifier> {
-    if keys.is_empty() {
-        return vec![];
-    }
-
-    let mut common = keys[0].key_modifiers.clone();
-
-    for key in keys.iter().skip(1) {
-        common = common.intersection(&key.key_modifiers).cloned().collect();
-    }
-
-    common.into_iter().collect()
 }
 
 fn render_follow_focus_ribbon(
@@ -693,4 +671,44 @@ fn render_toggle_group_ribbon(pane_group_key: &str, base_x: usize, base_y: usize
     );
 
     base_x + toggle_text_len + 4
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::str::FromStr;
+
+    fn keymap(toggle: &str, follow: &str) -> Vec<(KeyWithModifier, Vec<Action>)> {
+        vec![
+            (
+                KeyWithModifier::from_str(toggle).unwrap(),
+                vec![Action::TogglePaneInGroup],
+            ),
+            (
+                KeyWithModifier::from_str(follow).unwrap(),
+                vec![Action::ToggleGroupMarking],
+            ),
+        ]
+    }
+
+    #[test]
+    fn a_shared_control_modifier_is_written_as_the_prefix() {
+        let (common, toggle, follow) = extract_key_bindings(&keymap("Ctrl p", "Ctrl g"));
+        assert_eq!(common_modifiers_text(&common), "Ctrl a + ");
+        assert_eq!((toggle.as_str(), follow.as_str()), ("p", "g"));
+    }
+
+    #[test]
+    fn a_mix_of_control_and_alt_claims_no_shared_prefix() {
+        let (common, toggle, follow) = extract_key_bindings(&keymap("Alt p", "Ctrl g"));
+        assert!(common.is_empty());
+        assert_eq!((toggle.as_str(), follow.as_str()), ("Alt p", "Ctrl a, g"));
+    }
+
+    #[test]
+    fn a_shared_alt_modifier_is_written_as_before() {
+        let (common, toggle, follow) = extract_key_bindings(&keymap("Alt p", "Alt Shift p"));
+        assert_eq!(common_modifiers_text(&common), "Alt + ");
+        assert_eq!((toggle.as_str(), follow.as_str()), ("p", "Shift p"));
+    }
 }

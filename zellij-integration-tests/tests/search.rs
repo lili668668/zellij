@@ -42,7 +42,7 @@ fn fill_pane_with_two_matches(zellij: &TestSession) -> FakePtyHandle {
 }
 
 fn enter_search_for_needle(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('s'));
     zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM")
@@ -70,7 +70,7 @@ fn search_input_jumps_to_a_match() {
         grid_snapshot.contains("line40") && !grid_snapshot.contains("line05")
     });
 
-    zellij.send_stdin(&keys::ctrl('s'));
+    zellij.send_stdin(&keys::prefixed_ctrl('s'));
     zellij.send_stdin(&keys::key('s'));
     zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM")

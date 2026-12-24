@@ -7,7 +7,7 @@ use std::collections::BTreeMap;
 use zellij_utils::attention::sanitize_display_text;
 use zellij_utils::data::{
     bar_role_label, ClickedPaneAction, ContextMenuAction, ContextMenuContext, ContextMenuEntry,
-    ContextMenuKind, HiddenBars, InputMode, PopupCorner,
+    ContextMenuKind, HiddenBars, InputMode, KeyWithModifier, PopupCorner,
 };
 use zellij_utils::errors::prelude::*;
 use zellij_utils::input::actions::Action;
@@ -226,6 +226,7 @@ impl Screen {
         .filter(|keys| !keys.is_empty())
         .map(|keys| {
             keys.iter()
+                .flat_map(KeyWithModifier::pressed_sequence)
                 .map(|key| key.to_string())
                 .collect::<Vec<String>>()
                 .join(", ")

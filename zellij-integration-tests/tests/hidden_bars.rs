@@ -18,7 +18,7 @@ fn start_zellij_with(extra_config: &str) -> TestSession {
 }
 
 fn toggle_bars_via_keybinding(zellij: &TestSession) {
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('Z'));
 }
 
@@ -119,7 +119,7 @@ fn key_hints_appear_in_a_mode_while_the_bars_are_hidden_and_leave_with_it() {
         bars_are_hidden(grid_snapshot) && !grid_snapshot.contains(PANE_MODE_HINT)
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until(
         "pane mode keys shown in a framed corner popup",
         |grid_snapshot| {
@@ -130,7 +130,7 @@ fn key_hints_appear_in_a_mode_while_the_bars_are_hidden_and_leave_with_it() {
         },
     );
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("key hints closed back in the base mode", |grid_snapshot| {
         bars_are_hidden(grid_snapshot) && !grid_snapshot.contains(PANE_MODE_HINT)
     });
@@ -150,7 +150,7 @@ fn key_hints_stay_away_while_the_status_bar_still_shows_the_mode() {
         !grid_snapshot.tab_bar_appears() && grid_snapshot.status_bar_appears()
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     let grid_snapshot = zellij.wait_until("the status bar shows pane mode", |grid_snapshot| {
         grid_snapshot.contains("PANE") && grid_snapshot.contains("Fullscreen")
     });
@@ -183,7 +183,7 @@ fn key_hints_only_show_to_the_user_who_is_in_the_mode() {
     });
     second_client.wait_until("both bars hidden for the second user", bars_are_hidden);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("the first user sees the key hints", |grid_snapshot| {
         grid_snapshot.contains(PANE_MODE_HINT)
     });

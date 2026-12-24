@@ -864,10 +864,10 @@ fn render_new_session_folder_prompt(
             let short_folder_prompt = "Folder:";
             let new_session_path = new_session_folder.clone();
             let new_session_folder = new_session_folder.display().to_string();
-            let change_folder_shortcut_text = "<Ctrl f>";
+            let change_folder_shortcut_text = "<Ctrl a> <f>";
             let change_folder_shortcut = colors.shortcuts(&change_folder_shortcut_text);
             let to_change = "to change";
-            let reset_folder_shortcut_text = "<Ctrl c>";
+            let reset_folder_shortcut_text = "<Ctrl a> <c>";
             let reset_folder_shortcut = colors.shortcuts(reset_folder_shortcut_text);
             let to_reset = "to reset";
             if max_cols
@@ -946,7 +946,7 @@ fn render_new_session_folder_prompt(
         None => {
             let folder_prompt = "New session folder:";
             let short_folder_prompt = "Folder:";
-            let change_folder_shortcut_text = "<Ctrl f>";
+            let change_folder_shortcut_text = "<Ctrl a> <f>";
             let change_folder_shortcut = colors.shortcuts(change_folder_shortcut_text);
             let to_set = "to set";
 
@@ -1217,21 +1217,21 @@ pub fn render_controls_line(
             }
         },
         ActiveScreen::AttachToSession => {
-            let rename = colors.shortcuts("<Ctrl r>");
+            let rename = colors.shortcuts("<Ctrl a> <r>");
             let rename_text = colors.bold("Rename");
             let disconnect = colors.shortcuts("<Alt x>");
             let disconnect_text = colors.bold("Disconnect others");
             let kill = colors.shortcuts("<Del>");
             let kill_text = colors.bold("Kill");
-            let kill_all = colors.shortcuts("<Ctrl d>");
+            let kill_all = colors.shortcuts("<Ctrl a> <d>");
             let kill_all_text = colors.bold("Kill all");
 
-            if max_cols > 90 {
+            if max_cols > 98 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {rename} - {rename_text}, {disconnect} - {disconnect_text}, {kill} - {kill_text}, {kill_all} - {kill_all_text}"
                 );
                 true
-            } else if max_cols >= 28 {
+            } else if max_cols >= 39 {
                 print!("\u{1b}[m\u{1b}[{y};{x}H{rename}/{disconnect}/{kill}/{kill_all}");
                 false
             } else {
@@ -1245,15 +1245,15 @@ pub fn render_controls_line(
             let select = colors.bold("Resurrect");
             let del = colors.shortcuts("<DEL>");
             let del_text = colors.bold("Delete");
-            let del_all = colors.shortcuts("<Ctrl d>");
+            let del_all = colors.shortcuts("<Ctrl a> <d>");
             let del_all_text = colors.bold("Delete all");
 
-            if max_cols > 83 {
+            if max_cols > 87 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {arrows} - {navigate}, {enter} - {select}, {del} - {del_text}, {del_all} - {del_all_text}"
                 );
                 true
-            } else if max_cols >= 28 {
+            } else if max_cols >= 32 {
                 print!("\u{1b}[m\u{1b}[{y};{x}H{arrows}/{enter}/{del}/{del_all}");
                 false
             } else {
@@ -1263,18 +1263,18 @@ pub fn render_controls_line(
         ActiveScreen::SingleScreen if show_navigate && crate::app_panel::is_enabled() => {
             let arrows = colors.shortcuts("<←↓↑→>");
             let navigate = colors.bold("Navigate");
-            let rename = colors.shortcuts("<Ctrl r>");
+            let rename = colors.shortcuts("<Ctrl a> <r>");
             let rename_text = colors.bold("Rename");
             let kill = colors.shortcuts("<Del>");
             let kill_text = colors.bold("Stop/Delete");
-            let layout = colors.shortcuts("<Ctrl l>");
+            let layout = colors.shortcuts("<Ctrl a> <l>");
             let layout_text = colors.bold("New with layout");
-            if max_cols > 92 {
+            if max_cols > 100 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {arrows} - {navigate}, {layout} - {layout_text}, {rename} - {rename_text}, {kill} - {kill_text}"
                 );
                 true
-            } else if max_cols >= 34 {
+            } else if max_cols >= 42 {
                 print!("\u{1b}[m\u{1b}[{y};{x}H{arrows}/{layout}/{rename}/{kill}");
                 false
             } else {
@@ -1284,32 +1284,32 @@ pub fn render_controls_line(
         ActiveScreen::SingleScreen if show_navigate => {
             let arrows = colors.shortcuts("<←↓↑→>");
             let navigate = colors.bold("Navigate");
-            let rename = colors.shortcuts("<Ctrl r>");
+            let rename = colors.shortcuts("<Ctrl a> <r>");
             let rename_text = colors.bold("Rename");
             let disconnect = colors.shortcuts("<Alt x>");
             let disconnect_full_text = colors.bold("Disconnect others");
             let disconnect_short_text = colors.bold("Disconnect");
             let kill = colors.shortcuts("<Del>");
             let kill_text = colors.bold("Kill/Delete");
-            let layout = colors.shortcuts("<Ctrl l>");
+            let layout = colors.shortcuts("<Ctrl a> <l>");
             let layout_full_text = colors.bold("New with layout");
             let layout_short_text = colors.bold("Layout");
-            if max_cols > 121 {
+            if max_cols > 129 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {arrows} - {navigate}, {layout} - {layout_full_text}, {rename} - {rename_text}, {disconnect} - {disconnect_full_text}, {kill} - {kill_text}"
                 );
                 true
-            } else if max_cols > 105 {
+            } else if max_cols > 113 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {arrows} - {navigate}, {layout} - {layout_short_text}, {rename} - {rename_text}, {disconnect} - {disconnect_short_text}, {kill} - {kill_text}"
                 );
                 true
-            } else if max_cols > 61 {
+            } else if max_cols > 69 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}H{arrows} - {navigate}, {layout} - {layout_short_text}, {rename}/{disconnect}/{kill}"
                 );
                 false
-            } else if max_cols >= 39 {
+            } else if max_cols >= 47 {
                 print!("\u{1b}[m\u{1b}[{y};{x}H{arrows}/{layout}/{rename}/{disconnect}/{kill}");
                 false
             } else {
@@ -1317,7 +1317,7 @@ pub fn render_controls_line(
             }
         },
         ActiveScreen::SingleScreen => {
-            let rename = colors.shortcuts("<Ctrl r>");
+            let rename = colors.shortcuts("<Ctrl a> <r>");
             let rename_text = colors.bold("Rename");
             let disconnect = colors.shortcuts("<Alt x>");
             let disconnect_full_text = colors.bold("Disconnect others");
@@ -1325,17 +1325,17 @@ pub fn render_controls_line(
             let kill = colors.shortcuts("<Del>");
             let kill_text = colors.bold("Kill/Delete");
 
-            if max_cols > 76 {
+            if max_cols > 80 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {rename} - {rename_text}, {disconnect} - {disconnect_full_text}, {kill} - {kill_text}"
                 );
                 true
-            } else if max_cols > 69 {
+            } else if max_cols > 73 {
                 print!(
                     "\u{1b}[m\u{1b}[{y};{x}HHelp: {rename} - {rename_text}, {disconnect} - {disconnect_short_text}, {kill} - {kill_text}"
                 );
                 true
-            } else if max_cols >= 23 {
+            } else if max_cols >= 27 {
                 print!("\u{1b}[m\u{1b}[{y};{x}H{rename}/{disconnect}/{kill}");
                 false
             } else {
@@ -1388,7 +1388,7 @@ pub fn render_unsaved_changes_line(
     last_saved_timestamp: Option<u64>,
 ) {
     // Declare all text components
-    let shortcut_text = "<Ctrl a>";
+    let shortcut_text = "<Ctrl a> <a>";
     let full_action_text = "Save current session for resurrection";
     let medium_action_text = "Save session";
     let short_action_text = "Save";

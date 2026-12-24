@@ -198,7 +198,7 @@ fn tab_names_in_tab_bar(grid_snapshot: &GridSnapshot) -> usize {
 fn choosing_close_tab_closes_the_clicked_tab_and_not_the_active_one() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_tab_terminal = zellij.expect_pty_spawn();
     second_tab_terminal.output(b"SECOND-TAB-MARKER");
@@ -273,7 +273,7 @@ fn opening_the_menu_keeps_floating_panes_hidden_or_visible() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(b"FLOAT-MARKER");
@@ -287,7 +287,7 @@ fn opening_the_menu_keeps_floating_panes_hidden_or_visible() {
     zellij.send_stdin(&keys::ESC);
     wait_for_menu_to_close(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until("floating pane hidden", |grid_snapshot| {
         !grid_snapshot.contains("FLOAT-MARKER") && grid_snapshot.status_bar_appears()
@@ -361,12 +361,12 @@ fn the_default_menu_shows_the_keyboard_shortcuts_of_its_items() {
     zellij.wait_until("pane menu shows its shortcuts", |grid_snapshot| {
         grid_snapshot.contains(PANE_MENU_MARKER)
             && grid_snapshot.contains("Alt n")
-            && grid_snapshot.contains("Ctrl p, f")
-            && grid_snapshot.contains("Ctrl p, e")
-            && grid_snapshot.contains("Ctrl p, c")
-            && grid_snapshot.contains("Ctrl p, x")
-            && grid_snapshot.contains("Ctrl p, v")
-            && grid_snapshot.contains("Ctrl p, a")
+            && grid_snapshot.contains("Ctrl a, p, f")
+            && grid_snapshot.contains("Ctrl a, p, e")
+            && grid_snapshot.contains("Ctrl a, p, c")
+            && grid_snapshot.contains("Ctrl a, p, x")
+            && grid_snapshot.contains("Ctrl a, p, v")
+            && grid_snapshot.contains("Ctrl a, p, a")
     });
     zellij.send_stdin(&keys::ESC);
     wait_for_menu_to_close(&zellij);
@@ -378,7 +378,7 @@ fn menu_shortcuts_follow_a_change_of_keybinding_preset() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("configuration plugin opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
@@ -402,7 +402,7 @@ fn menu_shortcuts_follow_a_change_of_keybinding_preset() {
     zellij.wait_until("unlock-first preset applied", |grid_snapshot| {
         grid_snapshot.contains("UNLOCK")
     });
-    zellij.send_stdin(&keys::ctrl('c'));
+    zellij.send_stdin(&keys::prefixed_ctrl('c'));
     zellij.wait_until("back on the keyboard settings", |grid_snapshot| {
         grid_snapshot.contains("Opens the key bindings page")
     });
@@ -417,7 +417,7 @@ fn menu_shortcuts_follow_a_change_of_keybinding_preset() {
         |grid_snapshot| {
             grid_snapshot.contains(PANE_MENU_MARKER)
                 && grid_snapshot.contains("p, f")
-                && !grid_snapshot.contains("Ctrl p, f")
+                && !grid_snapshot.contains("Ctrl a, p, f")
         },
     );
     zellij.send_stdin(&keys::ESC);
@@ -440,7 +440,7 @@ fn turning_the_menu_off_in_the_settings_stops_right_clicks_from_opening_it() {
     zellij.send_stdin(&keys::ESC);
     wait_for_menu_to_close(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('c'));
     zellij.wait_until("settings screen opened", |grid_snapshot| {
         grid_snapshot.contains("unsaved change")
@@ -488,24 +488,24 @@ fn keybindings_work_while_the_menu_is_open() {
     right_click(&zellij, 30, 10);
     wait_for_pane_menu(&zellij);
 
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface locked with the menu open", |grid_snapshot| {
         grid_snapshot.contains("LOCK")
             && !grid_snapshot.contains("PANE")
             && grid_snapshot.contains(COMMON_MENU_MARKER)
     });
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until("interface unlocked with the menu open", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains(COMMON_MENU_MARKER)
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("pane mode with the menu open", |grid_snapshot| {
         grid_snapshot.contains("PANE")
             && !grid_snapshot.contains("LOCK")
             && grid_snapshot.contains(COMMON_MENU_MARKER)
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.wait_until("back to normal mode with the menu open", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.contains(COMMON_MENU_MARKER)
     });
@@ -519,7 +519,7 @@ fn keybindings_work_while_the_menu_is_open() {
 fn switching_tabs_with_keys_closes_the_menu() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(PROMPT);
@@ -529,7 +529,7 @@ fn switching_tabs_with_keys_closes_the_menu() {
 
     right_click(&zellij, 30, 10);
     wait_for_pane_menu(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('1'));
     wait_for_menu_to_close(&zellij);
     zellij.quit();

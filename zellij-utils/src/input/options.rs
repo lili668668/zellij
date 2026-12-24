@@ -267,13 +267,6 @@ pub struct Options {
     #[clap(
         long,
         value_parser,
-        help = "The primary leader key for the keybinding preset (for example \"Ctrl\")"
-    )]
-    #[serde(default)]
-    pub keybinds_primary: Option<String>,
-    #[clap(
-        long,
-        value_parser,
         help = "The secondary leader key for the keybinding preset (for example \"Alt\")"
     )]
     #[serde(default)]
@@ -281,7 +274,7 @@ pub struct Options {
     #[clap(
         long,
         value_parser,
-        help = "The unlock key for the keybinding preset (for example \"Ctrl g\")"
+        help = "The unlock key for the keybinding preset (for example \"Ctrl g\", pressed as Ctrl a, then g)"
     )]
     #[serde(default)]
     pub keybinds_unlock: Option<String>,
@@ -768,9 +761,6 @@ impl Options {
         let keybinds_preset = other
             .keybinds_preset
             .or_else(|| self.keybinds_preset.clone());
-        let keybinds_primary = other
-            .keybinds_primary
-            .or_else(|| self.keybinds_primary.clone());
         let keybinds_secondary = other
             .keybinds_secondary
             .or_else(|| self.keybinds_secondary.clone());
@@ -905,7 +895,6 @@ impl Options {
             theme_dir,
             keybinds_dir,
             keybinds_preset,
-            keybinds_primary,
             keybinds_secondary,
             keybinds_unlock,
             mouse_mode,

@@ -104,7 +104,7 @@ fn first_row_order(grid_snapshot: &GridSnapshot, labels: &[&str]) -> bool {
 }
 
 fn open_marked_tab(zellij: &TestSession, expected_tab: &str, marker: &str) -> FakePtyHandle {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -257,7 +257,7 @@ fn clicking_an_arrow_in_the_status_bar_moves_focus() {
     zellij.wait_until("first terminal loaded", |grid_snapshot| {
         grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(2).row(1))
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -288,7 +288,7 @@ fn clicking_plus_in_resize_mode_grows_the_focused_pane() {
     let (initial_cols, _) =
         right_terminal.wait_for_size("right pane has a size", |cols, _| cols > 0);
 
-    zellij.send_stdin(&keys::ctrl('n'));
+    zellij.send_stdin(&keys::prefixed_ctrl('n'));
     let grid_snapshot = zellij.wait_until(
         "resize mode shows the plus and minus keys",
         |grid_snapshot| {
@@ -317,7 +317,7 @@ fn wait_for_compact_bar(zellij: &TestSession) -> FakePtyHandle {
 }
 
 fn open_compact_tab(zellij: &TestSession, expected_tab: &str, marker: &str) {
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let terminal = zellij.expect_pty_spawn();
     terminal.output(PROMPT);
@@ -368,7 +368,7 @@ fn dragging_a_tab_in_the_compact_bar_moves_it() {
 fn clicking_the_compact_mode_label_returns_to_normal_mode() {
     let mut zellij = start_zellij_with_compact_bar();
     wait_for_compact_bar(&zellij);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     let grid_snapshot = zellij.wait_until("tab mode shown", |grid_snapshot| {
         grid_snapshot.contains(" TAB ") && !grid_snapshot.contains("NORMAL")
     });
@@ -386,7 +386,7 @@ fn clicking_the_compact_mode_label_returns_to_normal_mode() {
 fn clicking_plus_in_the_compact_tooltip_grows_the_focused_pane() {
     let mut zellij = start_zellij_with_compact_bar();
     wait_for_compact_bar(&zellij);
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -396,7 +396,7 @@ fn clicking_plus_in_the_compact_tooltip_grows_the_focused_pane() {
     let (initial_cols, _) =
         right_terminal.wait_for_size("right pane has a size", |cols, _| cols > 0);
 
-    zellij.send_stdin(&keys::ctrl('n'));
+    zellij.send_stdin(&keys::prefixed_ctrl('n'));
     let grid_snapshot = zellij.wait_until("resize tooltip shown", |grid_snapshot| {
         grid_snapshot.contains("<+->") && grid_snapshot.contains("Increase or decrease size")
     });
@@ -478,7 +478,7 @@ fn the_hover_follows_a_mode_label_that_changes_under_a_resting_mouse() {
     zellij.wait_until("hover left the locked label", |grid_snapshot| {
         grid_snapshot.cell_style(lock_column, status_row) != hovered_locked_style
     });
-    zellij.send_stdin(&keys::ctrl('g'));
+    zellij.send_stdin(&keys::prefixed_ctrl('g'));
     zellij.wait_until(
         "unlocked again so the session can be quit",
         |grid_snapshot| grid_snapshot.contains("PANE"),

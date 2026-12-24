@@ -190,7 +190,7 @@ fn toggle_back_and_forward_follow_the_client_history() {
     assert_eq!(context.from_session.as_deref(), Some(first.as_str()));
     assert_eq!(context.history.back, vec![first.clone()]);
     assert_eq!(context.arrival, Some(SessionArrival::Switch));
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode offers the way back", |grid_snapshot| {
         let status_bar = grid_snapshot.lines().last().cloned().unwrap_or_default();
         status_bar.contains("Back") && status_bar.contains("History")
@@ -277,7 +277,7 @@ fn the_startup_card_stays_closed_when_nothing_needs_you() {
     let (_background, _terminal) = background_session(ATTENTION_ON);
     let (mut zellij, _) = start_main_session(CARD_RULE_ON);
     wait_for_indicator(&zellij, "the calm indicator", "2 running");
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until("the session manager opened", |grid_snapshot| {
         grid_snapshot.contains("Session: ")
@@ -298,7 +298,7 @@ fn the_startup_card_stays_closed_when_nothing_needs_you() {
 #[test]
 fn tabs_show_the_status_symbol_instead_of_an_exclamation_mark() {
     let (mut zellij, first_terminal) = start_main_session(ATTENTION_ON);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(b"$ ");
@@ -468,7 +468,7 @@ fn showing_a_hidden_session_manager_again_selects_the_newest_item() {
     let (background, terminal) = background_session(ATTENTION_ON);
     let (mut zellij, _) = start_main_session(ATTENTION_ON);
     wait_for_indicator(&zellij, "the calm indicator", "2 running");
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until(
         "the session manager opens on the sessions",
@@ -675,7 +675,7 @@ fn session_mode_shows_the_next_item_hint() {
     let (mut zellij, _) = start_main_session(ATTENTION_ON);
     terminal.output(&needs_you("Next?"));
     wait_for_indicator(&zellij, "the item is counted", "● 1");
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode offers the next item", |grid_snapshot| {
         let bar = status_bar(grid_snapshot);
         bar.contains("next item") || bar.contains("Next")
@@ -697,7 +697,7 @@ fn the_compact_bar_shows_tab_status_symbols() {
     zellij.wait_until("the compact bar is drawn", |grid_snapshot| {
         grid_snapshot.contains("Tab #1")
     });
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(b"$ ");
@@ -718,7 +718,7 @@ fn the_compact_bar_shows_tab_status_symbols() {
 #[test]
 fn a_muted_tab_shows_a_dim_mute_mark() {
     let (mut zellij, _first_terminal) = start_main_session(ATTENTION_ON);
-    zellij.send_stdin(&keys::ctrl('t'));
+    zellij.send_stdin(&keys::prefixed_ctrl('t'));
     zellij.send_stdin(&keys::key('n'));
     let second_terminal = zellij.expect_pty_spawn();
     second_terminal.output(b"$ ");

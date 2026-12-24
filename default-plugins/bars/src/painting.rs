@@ -140,6 +140,18 @@ impl<'a, 'b> fmt::Display for PaintedLine<'a, 'b> {
     }
 }
 
+const SHORTENED_PREFIX_LABEL: &str = "^a ";
+
+/// Marks the prefix key wherever `text` names it, while the key after it is awaited.
+pub fn highlight_pending_prefix(text: Text, pending: bool) -> Text {
+    if pending {
+        text.select_substring(PREFIX_KEY_LABEL)
+            .select_substring(SHORTENED_PREFIX_LABEL)
+    } else {
+        text
+    }
+}
+
 pub fn plain_text(line: &PaintedLine) -> String {
     line.0.iter().map(|painted| painted.text.as_str()).collect()
 }

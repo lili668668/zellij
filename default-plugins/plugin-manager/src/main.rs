@@ -100,7 +100,7 @@ impl NewPluginScreen {
         };
         print_text_with_coordinates(url_field, 0, 2, None, None);
         let url_helper =
-            NestedListItem::new(Text::from("<Ctrl f> - Load from Disk").color_range(3, ..=8));
+            NestedListItem::new(Text::from("<Ctrl a> <f> - Load from Disk").color_range(3, ..=11));
         print_nested_list_with_coordinates(vec![url_helper], 0, 3, None, None);
     }
     fn render_configuration_title(&self) {
@@ -262,7 +262,7 @@ impl NewPluginScreen {
         item
     }
     fn render_background_toggle(&self, y_coordinates: usize) {
-        let key_shortcuts_text = format!("Ctrl l");
+        let key_shortcuts_text = format!("Ctrl a, l");
         let key_shortcuts_text_len = key_shortcuts_text.len();
 
         print_text_with_coordinates(
@@ -887,33 +887,33 @@ impl State {
         tab_line
     }
     pub fn render_help(&self, y: usize, cols: usize) {
-        let full_text = "Help: <←↓↑→> - Navigate/Expand, <ENTER> - focus, <TAB> - Reload, <Del> - Close, <Ctrl a> - New, <ESC> - Exit";
+        let full_text = "Help: <←↓↑→> - Navigate/Expand, <ENTER> - focus, <TAB> - Reload, <Del> - Close, <Ctrl a> <a> - New, <ESC> - Exit";
         let middle_text =
-            "Help: <←↓↑→/ENTER> - Navigate, <TAB> - Reload, <Del> - Close, <Ctrl a> - New, <ESC> - Exit";
+            "Help: <←↓↑→/ENTER> - Navigate, <TAB> - Reload, <Del> - Close, <Ctrl a> <a> - New, <ESC> - Exit";
         let short_text =
-            "<←↓↑→/ENTER/TAB/Del> - Navigate/Expand/Reload/Close, <Ctrl a> - New, <ESC> - Exit";
+            "<←↓↑→/ENTER/TAB/Del> - Navigate/Expand/Reload/Close, <Ctrl a> <a> - New, <ESC> - Exit";
         if cols >= full_text.chars().count() {
             let text = Text::from(full_text)
                 .color_range(3, 5..=11)
                 .color_range(3, 32..=38)
                 .color_range(3, 49..=53)
                 .color_range(3, 65..=69)
-                .color_range(3, 80..=87)
-                .color_range(3, 96..=100);
+                .color_range(3, 80..=91)
+                .color_range(3, 100..=104);
             print_text_with_coordinates(text, 0, y, Some(cols), None);
         } else if cols >= middle_text.chars().count() {
             let text = Text::from(middle_text)
                 .color_range(3, 6..=17)
                 .color_range(3, 31..=35)
                 .color_range(3, 47..=51)
-                .color_range(3, 62..=69)
-                .color_range(3, 78..=82);
+                .color_range(3, 62..=73)
+                .color_range(3, 82..=86);
             print_text_with_coordinates(text, 0, y, Some(cols), None);
         } else {
             let text = Text::from(short_text)
                 .color_range(3, ..=21)
-                .color_range(3, 53..=60)
-                .color_range(3, 69..=73);
+                .color_range(3, 53..=64)
+                .color_range(3, 73..=77);
             print_text_with_coordinates(text, 0, y, Some(cols), None);
         }
     }

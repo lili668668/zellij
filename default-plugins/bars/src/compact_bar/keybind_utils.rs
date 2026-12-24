@@ -3,6 +3,8 @@ use std::collections::HashSet;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
 
+pub const PRESSED_KEY_SEPARATOR: &str = " + ";
+
 #[derive(Debug, Clone, PartialEq)]
 pub struct TooltipKeyChunk {
     pub text: String,
@@ -98,8 +100,10 @@ impl KeybindProcessor {
                         for (inner_key, inner_actions) in &keybinds {
                             if let Some(inner_first_action) = inner_actions.first() {
                                 if ActionType::from_action(inner_first_action) == action_type {
-                                    matching_keys
-                                        .push((format!("{}", inner_key), inner_actions.clone()));
+                                    matching_keys.push((
+                                        inner_key.pressed_label(PRESSED_KEY_SEPARATOR),
+                                        inner_actions.clone(),
+                                    ));
                                 }
                             }
                         }
@@ -163,7 +167,12 @@ impl KeybindProcessor {
 
         let bracketed = |text: &str| -> String {
             if should_add_brackets_to_keys {
-                format!("<{}>", text)
+                format!(
+                    "<{}>",
+                    text.split(PRESSED_KEY_SEPARATOR)
+                        .collect::<Vec<_>>()
+                        .join("> <")
+                )
             } else {
                 text.to_owned()
             }

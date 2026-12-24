@@ -2840,6 +2840,7 @@ impl TryFrom<ProtobufModeUpdatePayload> for ModeInfo {
             nested_descend_keys,
             remote_client: protobuf_mode_update_payload.remote_client,
             hidden_bars: HiddenBars::from_names(&protobuf_mode_update_payload.hidden_bars),
+            prefix_pending: protobuf_mode_update_payload.prefix_pending,
         };
         Ok(mode_info)
     }
@@ -2884,6 +2885,7 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
             .collect();
         let remote_client = mode_info.remote_client;
         let hidden_bars = mode_info.hidden_bars.names();
+        let prefix_pending = mode_info.prefix_pending;
         let protobuf_input_mode_keybinds = keybinds_to_protobuf(mode_info.keybinds);
         Ok(ProtobufModeUpdatePayload {
             current_mode: current_mode as i32,
@@ -2910,6 +2912,7 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
             nested_descend_keys,
             remote_client,
             hidden_bars,
+            prefix_pending,
         })
     }
 }
@@ -3328,6 +3331,7 @@ fn serialize_mode_update_event_with_non_default_values() {
         ],
         remote_client: Some("over SSH from 192.168.1.5".to_owned()),
         hidden_bars: HiddenBars::from_names(&["tab-bar"]),
+        prefix_pending: Some(true),
     });
     let protobuf_event: ProtobufEvent = mode_update_event.clone().try_into().unwrap();
     let serialized_protobuf_event = protobuf_event.encode_to_vec();

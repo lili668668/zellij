@@ -209,7 +209,7 @@ fn closing_pane_flushes_kitty_deletes_and_host_ids_are_never_reused() {
         contains_bytes(bytes, PLACEMENT)
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('x'));
 
     zellij.wait_until_raw_output("host-side image delete after pane close", |bytes| {
@@ -464,7 +464,7 @@ fn floating_pane_occludes_kitty_image_and_restores_it_without_retransmit() {
     );
     let baseline = bytes.len();
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.output(b"$ ");
@@ -571,7 +571,7 @@ fn pinned_floating_pane_keeps_its_image_when_floating_panes_are_toggled_off() {
     let terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
     setup_kitty_host(&zellij, &terminal);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     let floating_terminal = zellij.expect_pty_spawn();
     floating_terminal.disable_echo();
@@ -585,7 +585,7 @@ fn pinned_floating_pane_keeps_its_image_when_floating_panes_are_toggled_off() {
         contains_bytes(bytes, TRANSMIT_HEADER) && contains_bytes(bytes, PLACEMENT)
     });
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('i'));
     zellij.wait_until("floating pane became pinned", |grid_snapshot| {
         grid_snapshot.contains("PIN [+]")
@@ -593,7 +593,7 @@ fn pinned_floating_pane_keeps_its_image_when_floating_panes_are_toggled_off() {
 
     let bytes_before_toggle = zellij.raw_bytes().len();
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('w'));
     zellij.wait_until(
         "focus settled on the tiled pane while the pinned pane stays up",
@@ -692,7 +692,7 @@ fn fullscreen_removes_the_images_of_the_panes_it_hides() {
     let _second_terminal = split_right_and_wait_for_prompt(&zellij);
     let bytes_before_fullscreen = zellij.raw_bytes().len();
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
     zellij.wait_until("the focused pane is fullscreen", |grid_snapshot| {
         grid_snapshot.contains("(FULLSCREEN)")

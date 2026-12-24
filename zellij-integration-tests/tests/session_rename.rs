@@ -95,7 +95,7 @@ fn rename_from_session_mode_shows_the_draft_live_and_applies_it_on_enter() {
         grid_snapshot.tab_bar_appears() && grid_snapshot.status_bar_appears()
     });
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode active", |grid_snapshot| {
         grid_snapshot.contains("Detach")
     });
@@ -141,7 +141,7 @@ fn escape_cancels_a_session_rename() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let old_name = zellij.session_name().to_string();
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode active", |grid_snapshot| {
         grid_snapshot.contains("Detach")
     });
@@ -166,7 +166,7 @@ fn a_rejected_session_rename_shows_why_and_restores_the_name() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let old_name = zellij.session_name().to_string();
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode active", |grid_snapshot| {
         grid_snapshot.contains("Detach")
     });
@@ -197,7 +197,7 @@ fn renaming_to_the_name_of_another_running_session_is_rejected() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
     let old_name = zellij.session_name().to_string();
 
-    zellij.send_stdin(&keys::ctrl('o'));
+    zellij.send_stdin(&keys::prefixed_ctrl('o'));
     zellij.wait_until("session mode active", |grid_snapshot| {
         grid_snapshot.contains("Detach")
     });

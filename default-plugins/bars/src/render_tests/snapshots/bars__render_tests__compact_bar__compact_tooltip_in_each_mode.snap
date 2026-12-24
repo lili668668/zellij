@@ -185,18 +185,18 @@ c: fg=table_cell_unselected.base bold
    │............................................................│
  6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                               - Scroll            │
+ 7 │<jk>/<↓↑>                                       - Scroll    │
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                 - Scroll half Page  │
+ 8 │<d>/<u>                                         - Scroll hal│
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page       │
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccc│
-10 │<s>                                     - Search            │
+ 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+10 │<s>                                             - Search    │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                     - Open pane scrollba│
+11 │<e>                                             - Open pane │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │ck in editor                                                │
-   │cccccccccccc................................................│
+12 │scrollback in editor                                        │
+   │cccccccccccccccccccc........................................│
 13 │                                                            │
    │............................................................│
 14 │                                                            │
@@ -224,23 +224,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.│
- 6 │ <jk>/<↓↑>                               - Scroll           │
-   │.bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 7 │ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page      │
-   │.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc.│
- 8 │ <d>/<u>                                 - Scroll half Page │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 9 │ <n>/<p>                                 - Search           │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-10 │ <c>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-11 │ <w>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-12 │ <o>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-13 │                                                            │
-   │............................................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 6 │<jk>/<↓↑>                                       - Scroll    │
+   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+ 8 │<d>/<u>                                         - Scroll hal│
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │<n>/<p>                                         - Search    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<c>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<w>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<o>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+13 │on                                                          │
+   │cccccc......................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -300,8 +300,8 @@ c: fg=table_cell_unselected.base bold
 == width 200
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -313,8 +313,8 @@ d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 == width 120
  0 │                                                                                                                        │
    │........................................................................................................................│
- 1 │        Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit          │
-   │........aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.........│
+ 1 │    Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit      │
+   │....aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.....│
  2 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -326,8 +326,8 @@ d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 == width 80
  0 │                                                                                │
    │................................................................................│
- 1 │Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll ...    │
-   │aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdeeeeeee│
+ 1 │Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll ...│
+   │aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdeee│
  2 │                                                                                │
    │................................................................................│
 
@@ -340,8 +340,8 @@ e: fg=text_unselected.base bg=text_unselected.bg bold
 == width 40
  0 │                                        │
    │........................................│
- 1 │Ctrl g  Lock  p  Pane  t  Tab ... │
-   │aaaaaaabccccccdaaabccccccdaaabcccccdeeee│
+ 1 │Ctrl a + g  Lock  p  Pane ...       │
+   │aaaaaaaaaaabccccccdaaabccccccdeeeeeeeeee│
  2 │                                        │
    │........................................│
 
@@ -535,18 +535,18 @@ c: fg=table_cell_unselected.base bold
    │............................................................│
  6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                               - Scroll            │
+ 7 │<jk>/<↓↑>                                       - Scroll    │
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                 - Scroll half Page  │
+ 8 │<d>/<u>                                         - Scroll hal│
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page       │
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccc│
-10 │<s>                                     - Search            │
+ 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+10 │<s>                                             - Search    │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                     - Open pane scrollba│
+11 │<e>                                             - Open pane │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │ck in editor                                                │
-   │cccccccccccc................................................│
+12 │scrollback in editor                                        │
+   │cccccccccccccccccccc........................................│
 13 │                                                            │
    │............................................................│
 14 │                                                            │
@@ -574,23 +574,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.│
- 6 │ <jk>/<↓↑>                               - Scroll           │
-   │.bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 7 │ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page      │
-   │.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc.│
- 8 │ <d>/<u>                                 - Scroll half Page │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 9 │ <n>/<p>                                 - Search           │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-10 │ <c>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-11 │ <w>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-12 │ <o>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-13 │                                                            │
-   │............................................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 6 │<jk>/<↓↑>                                       - Scroll    │
+   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+ 8 │<d>/<u>                                         - Scroll hal│
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │<n>/<p>                                         - Search    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<c>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<w>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<o>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+13 │on                                                          │
+   │cccccc......................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -650,8 +650,8 @@ c: fg=table_cell_unselected.base bold
 == width 200
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll    o  Session    Ctrl q  Quit                                                    │
-   │................................................aaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..aaabbbbbbbbb..aaaaaaaabbbbbb...................................................│
+ 1 │                                            Ctrl a + g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll    o  Session    Ctrl a + q  Quit                                                │
+   │............................................aaaaaaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..aaabbbbbbbbb..aaaaaaaaaaaabbbbbb...............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -661,8 +661,8 @@ b: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 == width 120
  0 │                                                                                                                        │
    │........................................................................................................................│
- 1 │        Ctrl g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll    o  Session    Ctrl q  Quit            │
-   │........aaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..aaabbbbbbbbb..aaaaaaaabbbbbb...........│
+ 1 │    Ctrl a + g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll    o  Session    Ctrl a + q  Quit        │
+   │....aaaaaaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..aaabbbbbbbbb..aaaaaaaaaaaabbbbbb.......│
  2 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -672,8 +672,8 @@ b: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 == width 80
  0 │                                                                                │
    │................................................................................│
- 1 │Ctrl g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll   ...    │
-   │aaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..ccccccc│
+ 1 │Ctrl a + g  Lock    p  Pane    t  Tab    r  Resize    m  Move    s  Scroll   ...│
+   │aaaaaaaaaaabbbbbb..aaabbbbbb..aaabbbbb..aaabbbbbbbb..aaabbbbbb..aaabbbbbbbb..ccc│
  2 │                                                                                │
    │................................................................................│
 
@@ -684,8 +684,8 @@ c: fg=text_unselected.base bg=text_unselected.bg bold
 == width 40
  0 │                                        │
    │........................................│
- 1 │Ctrl g  Lock    p  Pane    t  Tab   ... │
-   │aaaaaaabbbbbb..aaabbbbbb..aaabbbbb..cccc│
+ 1 │Ctrl a + g  Lock    p  Pane   ...       │
+   │aaaaaaaaaaabbbbbb..aaabbbbbb..cccccccccc│
  2 │                                        │
    │........................................│
 
@@ -877,18 +877,18 @@ c: fg=table_cell_unselected.base bold
    │............................................................│
  6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                               - Scroll            │
+ 7 │<jk>/<↓↑>                                       - Scroll    │
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                 - Scroll half Page  │
+ 8 │<d>/<u>                                         - Scroll hal│
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page       │
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccc│
-10 │<s>                                     - Search            │
+ 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+10 │<s>                                             - Search    │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                     - Open pane scrollba│
+11 │<e>                                             - Open pane │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │ck in editor                                                │
-   │cccccccccccc................................................│
+12 │scrollback in editor                                        │
+   │cccccccccccccccccccc........................................│
 13 │                                                            │
    │............................................................│
 14 │                                                            │
@@ -916,23 +916,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │.aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.│
- 6 │ <jk>/<↓↑>                               - Scroll           │
-   │.bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 7 │ <hl>/<←→>/<PgUp|PgDn>/<Ctrl b>/<Ctrl f> - Scroll page      │
-   │.bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc.│
- 8 │ <d>/<u>                                 - Scroll half Page │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
- 9 │ <n>/<p>                                 - Search           │
-   │.bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-10 │ <c>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-11 │ <w>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-12 │ <o>                                     - Other action     │
-   │.bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccc.│
-13 │                                                            │
-   │............................................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 6 │<jk>/<↓↑>                                       - Scroll    │
+   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
+ 8 │<d>/<u>                                         - Scroll hal│
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │<n>/<p>                                         - Search    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<c>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<w>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<o>                                             - Other acti│
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+13 │on                                                          │
+   │cccccc......................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -992,8 +992,8 @@ c: fg=table_cell_unselected.base bold
 == width 200
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
- 1 │                                                Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit                                                  │
-   │................................................aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.................................................│
+ 1 │                                            Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit                                              │
+   │............................................aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.............................................│
  2 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -1005,8 +1005,8 @@ d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 == width 120
  0 │                                                                                                                        │
    │........................................................................................................................│
- 1 │        Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl q  Quit          │
-   │........aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaabccccccd.........│
+ 1 │    Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll  o  Session  Ctrl a + q  Quit      │
+   │....aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdaaabcccccccccdaaaaaaaaaaaabccccccd.....│
  2 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -1018,8 +1018,8 @@ d: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 == width 80
  0 │                                                                                │
    │................................................................................│
- 1 │Ctrl g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll ...    │
-   │aaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdeeeeeee│
+ 1 │Ctrl a + g  Lock  p  Pane  t  Tab  r  Resize  m  Move  s  Scroll ...│
+   │aaaaaaaaaaabccccccdaaabccccccdaaabcccccdaaabccccccccdaaabccccccdaaabccccccccdeee│
  2 │                                                                                │
    │................................................................................│
 
@@ -1032,8 +1032,8 @@ e: fg=text_unselected.base bg=text_unselected.bg bold
 == width 40
  0 │                                        │
    │........................................│
- 1 │Ctrl g  Lock  p  Pane  t  Tab ... │
-   │aaaaaaabccccccdaaabccccccdaaabcccccdeeee│
+ 1 │Ctrl a + g  Lock  p  Pane ...       │
+   │aaaaaaaaaaabccccccdaaabccccccdeeeeeeeeee│
  2 │                                        │
    │........................................│
 

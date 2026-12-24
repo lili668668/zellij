@@ -858,7 +858,7 @@ fn switching_the_target_keeps_the_old_pane_at_its_size_until_it_is_used_in_its_s
 #[test]
 fn closing_the_plugin_pane_gives_the_pane_its_layout_size_back() {
     let pinned = capture_and_pin();
-    pinned.zellij().send_stdin(&keys::ctrl('p'));
+    pinned.zellij().send_stdin(&keys::prefixed_ctrl('p'));
     pinned.zellij().send_stdin(&keys::key('x'));
     pinned
         .zellij()
@@ -1746,13 +1746,13 @@ fn closing_the_tab_of_the_source_pane_closes_the_live_view() {
     );
     status_shows(&viewer.zellij, "the live view is live", "in the second tab");
     let mut source = source.attach(TERMINAL_SIZE);
-    source.send_stdin(&keys::ctrl('t'));
+    source.send_stdin(&keys::prefixed_ctrl('t'));
     source.send_stdin(&keys::key('2'));
     source.send_stdin(&keys::ENTER);
     source.wait_until("the second tab is shown", |grid_snapshot| {
         grid_snapshot.contains("in the second tab")
     });
-    source.send_stdin(&keys::ctrl('t'));
+    source.send_stdin(&keys::prefixed_ctrl('t'));
     source.send_stdin(&keys::key('x'));
     status_shows(
         &viewer.zellij,
@@ -2129,7 +2129,7 @@ fn rename_and_search_prompts_opened_while_capturing_take_the_typed_keys() {
     let (_source, terminal) = show_a_fresh_source(&viewer, "prompt source");
     capture_input(&viewer.zellij);
     type_and_wait_for_the_source(&viewer.zellij, &terminal, "first");
-    viewer.zellij.send_stdin(&keys::ctrl('t'));
+    viewer.zellij.send_stdin(&keys::prefixed_ctrl('t'));
     viewer.zellij.send_stdin(&keys::key('r'));
     viewer.zellij.send_stdin(b"QZTAB");
     viewer.zellij.send_stdin(b"\x1by");
@@ -2140,7 +2140,7 @@ fn rename_and_search_prompts_opened_while_capturing_take_the_typed_keys() {
         });
     viewer.zellij.send_stdin(&keys::ENTER);
     type_and_wait_for_the_source(&viewer.zellij, &terminal, "second");
-    viewer.zellij.send_stdin(&keys::ctrl('p'));
+    viewer.zellij.send_stdin(&keys::prefixed_ctrl('p'));
     viewer.zellij.send_stdin(&keys::key('c'));
     viewer.zellij.send_stdin(b"QZPANE");
     viewer.zellij.send_stdin(b"\x1by");
@@ -2151,12 +2151,12 @@ fn rename_and_search_prompts_opened_while_capturing_take_the_typed_keys() {
         });
     viewer.zellij.send_stdin(&keys::ENTER);
     type_and_wait_for_the_source(&viewer.zellij, &terminal, "third");
-    viewer.zellij.send_stdin(&keys::ctrl('s'));
+    viewer.zellij.send_stdin(&keys::prefixed_ctrl('s'));
     viewer.zellij.send_stdin(&keys::key('s'));
     viewer.zellij.send_stdin(b"QZFIND");
     viewer.zellij.send_stdin(b"\x1by");
     viewer.zellij.send_stdin(&keys::ENTER);
-    viewer.zellij.send_stdin(&keys::ctrl('s'));
+    viewer.zellij.send_stdin(&keys::prefixed_ctrl('s'));
     viewer
         .zellij
         .wait_until("the search prompt is closed", |grid_snapshot| {

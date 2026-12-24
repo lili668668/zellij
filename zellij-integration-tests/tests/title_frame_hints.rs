@@ -57,7 +57,7 @@ fn full_frame_two_pane_session_with_handles(
             && grid_snapshot.contains("┌")
             && grid_snapshot.contains("$ ")
     });
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('r'));
     let right_terminal = zellij.expect_pty_spawn();
     right_terminal.output(PROMPT);
@@ -325,7 +325,7 @@ fn resize_hint_absent_in_fullscreen() {
     let (mut zellij, _left_terminal, _right_terminal) =
         full_frame_two_pane_session_with_handles(120, FULL_FRAME_CONFIG);
 
-    zellij.send_stdin(&keys::ctrl('p'));
+    zellij.send_stdin(&keys::prefixed_ctrl('p'));
     zellij.send_stdin(&keys::key('f'));
     zellij.wait_until("focused pane entered fullscreen", |grid_snapshot| {
         grid_snapshot.contains("(FULLSCREEN)") && grid_snapshot.contains("LOCK")
