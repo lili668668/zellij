@@ -2519,6 +2519,7 @@ fn run_action(env: &PluginEnv, mut action: Action, context: BTreeMap<String, Str
     let default_shell = env.default_shell.clone();
     let default_mode = env.default_mode.clone();
     let plugin_name = env.name().to_string();
+    let is_builtin = env.plugin.is_builtin();
 
     // Spawn a new thread to execute the action
     thread::spawn(move || {
@@ -2544,6 +2545,14 @@ fn run_action(env: &PluginEnv, mut action: Action, context: BTreeMap<String, Str
                 None
             },
         };
+
+        if is_builtin {
+            if let Err(e) =
+                senders.send_to_server(ServerInstruction::CancelPendingPrefix(client_id))
+            {
+                log::error!("Failed to cancel the pending prefix: {:?}", e);
+            }
+        }
 
         // After action completes, send ActionComplete event with context
         // Convert server PaneId to zellij_utils PaneId
@@ -7499,5 +7508,71 @@ mod answer_tests {
             let errors = swallowed.take();
             assert_eq!(errors.len(), 1, "{query}: {errors:?}");
         }
+    }
+}
+
+#[cfg(test)]
+mod run_action_tests {
+    use super::*;
+    use zellij_utils::channels::{self, Receiver, SenderWithContext};
+    use zellij_utils::errors::ErrorContext;
+
+    fn switch_to_pane_mode(
+        location: RunPluginLocation,
+    ) -> Receiver<(ServerInstruction, ErrorContext)> {
+        let mut env = crate::plugins::plugin_tests::plugin_env_with_permissions(&[]);
+        let (to_server, server_receiver) = channels::unbounded();
+        env.senders.to_server = Some(SenderWithContext::new(to_server));
+        env.senders.should_silently_fail = true;
+        env.plugin.location = location;
+        run_action(
+            &env,
+            Action::SwitchToMode {
+                input_mode: InputMode::Pane,
+            },
+            BTreeMap::new(),
+        );
+        server_receiver
+    }
+
+    fn next(
+        server_receiver: &Receiver<(ServerInstruction, ErrorContext)>,
+    ) -> Option<ServerInstruction> {
+        server_receiver
+            .recv_timeout(Duration::from_secs(5))
+            .ok()
+            .map(|(instruction, _)| instruction)
+    }
+
+    #[test]
+    fn a_builtin_plugins_action_cancels_the_pending_prefix_after_it_ran() {
+        let server_receiver = switch_to_pane_mode(RunPluginLocation::Zellij(
+            zellij_utils::data::PluginTag::new("bars"),
+        ));
+        let first = next(&server_receiver);
+        assert!(matches!(
+            first,
+            Some(ServerInstruction::ChangeMode(_, InputMode::Pane, _))
+        ));
+        assert!(
+            server_receiver.try_recv().is_err(),
+            "nothing until the mode has changed"
+        );
+        drop(first);
+        assert!(matches!(
+            next(&server_receiver),
+            Some(ServerInstruction::CancelPendingPrefix(_))
+        ));
+    }
+
+    #[test]
+    fn another_plugins_action_leaves_the_pending_prefix() {
+        let server_receiver =
+            switch_to_pane_mode(RunPluginLocation::File(PathBuf::from("/plugin.wasm")));
+        assert!(matches!(
+            next(&server_receiver),
+            Some(ServerInstruction::ChangeMode(..))
+        ));
+        assert!(next(&server_receiver).is_none());
     }
 }

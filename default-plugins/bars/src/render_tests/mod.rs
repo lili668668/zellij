@@ -5,6 +5,7 @@ mod logic;
 mod mode_hints;
 mod prefix_key;
 mod status_bar;
+mod system_stats;
 mod tab_bar;
 
 pub fn position_char(position: usize) -> char {

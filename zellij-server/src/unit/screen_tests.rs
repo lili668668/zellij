@@ -22111,6 +22111,39 @@ fn the_pending_prefix_is_sent_to_plugins_only_when_it_changes() {
 }
 
 #[test]
+fn a_cancelled_prefix_is_no_longer_applied_to_the_next_key() {
+    let mut mock_screen = MockScreen::new(Size {
+        cols: 121,
+        rows: 20,
+    });
+    let screen_receiver = mock_screen.screen_receiver.take().unwrap();
+    let session_metadata = mock_screen.clone_session_metadata();
+    let advance = |pressed| {
+        let mut pending = session_metadata.pending_prefixes.lock().unwrap();
+        crate::route::prefix_keys::advance_prefix(&mut pending, 1, pressed, false)
+    };
+    let cancellations = || {
+        screen_receiver
+            .try_iter()
+            .filter(|(instruction, _)| {
+                matches!(instruction, ScreenInstruction::SetPrefixPending(1, false))
+            })
+            .count()
+    };
+    advance(ctrl_press('a', 1));
+    session_metadata.cancel_pending_prefix(1);
+    assert_eq!(cancellations(), 1);
+    let (keystroke, prefix_pending) = advance(plain_press('n'));
+    assert!(matches!(
+        keystroke,
+        Some(crate::route::prefix_keys::Keystroke::Direct(pressed)) if pressed == plain_press('n')
+    ));
+    assert_eq!(prefix_pending, None);
+    session_metadata.cancel_pending_prefix(1);
+    assert_eq!(cancellations(), 0);
+}
+
+#[test]
 fn a_pending_prefix_is_dropped_when_key_passthrough_starts_or_the_client_leaves() {
     let mut mock_screen = MockScreen::new(Size {
         cols: 121,

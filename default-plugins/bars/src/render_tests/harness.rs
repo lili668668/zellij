@@ -1,5 +1,6 @@
 use super::fixtures::Scene;
 use crate::output::take_captured;
+use crate::timers::TimerOwner;
 use crate::State;
 use std::collections::BTreeMap;
 use zellij_server::styled_snapshot::{plugin_grid, render_plugin_output};
@@ -58,6 +59,33 @@ impl Bar {
 
     pub fn mode_hints(scene: Scene) -> Bar {
         Bar::new(&[("role", "mode-hints")], scene)
+    }
+
+    pub fn without_slots(scene: Scene) -> Bar {
+        Bar {
+            state: State::default(),
+            scene,
+        }
+    }
+
+    pub fn connect(&mut self, client_id: ClientId) {
+        self.state.client_connected(client_id);
+    }
+
+    pub fn disconnect(&mut self, client_id: ClientId) {
+        self.state.client_disconnected(client_id);
+    }
+
+    pub fn pending_stats_round(&self) -> Option<u64> {
+        self.state.status_bar.pending_stats_round()
+    }
+
+    pub fn pending_timers(&self, owner: TimerOwner) -> usize {
+        self.state.timers.pending_for(owner)
+    }
+
+    pub fn status_bar_clients(&self) -> Vec<ClientId> {
+        self.state.status_bar.client_ids().collect()
     }
 
     fn apply_scene(&mut self) {

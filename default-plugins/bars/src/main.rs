@@ -18,6 +18,7 @@ mod timers;
 mod render_tests;
 
 use std::collections::BTreeMap;
+use std::path::PathBuf;
 use zellij_tile::prelude::*;
 
 use compact_bar::CompactBar;
@@ -148,12 +149,24 @@ impl State {
         }
     }
 
-    fn start_requested_timers(&mut self) {
+    fn run_requests(&mut self) {
         for seconds in self.tab_bar.take_timer_requests() {
             self.timers.start(TimerOwner::TabBar, seconds);
         }
         for seconds in self.status_bar.take_timer_requests() {
             self.timers.start(TimerOwner::StatusBar, seconds);
+        }
+        if let Some(seconds) = self.status_bar.take_stats_timer_request() {
+            self.timers.start(TimerOwner::SystemStats, seconds);
+        }
+        for command in self.status_bar.take_stats_commands() {
+            let command_line: Vec<&str> = command.command_line.iter().map(String::as_str).collect();
+            run_command_with_env_variables_and_cwd(
+                &command_line,
+                BTreeMap::new(),
+                PathBuf::from("/"),
+                command.context,
+            );
         }
     }
 
@@ -170,6 +183,7 @@ impl State {
             Some(TimerOwner::StatusBar) if self.status_bar.has_slots() => {
                 self.status_bar.update(event, context)
             },
+            Some(TimerOwner::SystemStats) => self.status_bar.stats_timer_fired(),
             _ => RenderResponse::Nothing,
         }
     }
@@ -177,6 +191,7 @@ impl State {
     fn update_bars(&mut self, event: &Event, context: EventContext) -> RenderResponse {
         match event {
             Event::Timer(_) => self.dispatch_timer(event, context),
+            Event::RunCommandResult(..) => self.status_bar.stats_command_finished(event),
             Event::Mouse(_) | Event::Key(_) => {
                 let role = context
                     .slot_id
@@ -257,6 +272,7 @@ impl ZellijSharedPlugin for State {
         if self.any_bar_has_slots() {
             self.pending.clear();
         }
+        self.run_requests();
     }
 
     fn slot_removed(&mut self, slot_id: SlotId) {
@@ -293,6 +309,8 @@ impl ZellijSharedPlugin for State {
         if self.compact_bar.has_slots() {
             self.compact_bar.client_connected(client_id);
         }
+        self.status_bar.stats_client_connected(client_id);
+        self.run_requests();
     }
 
     fn client_disconnected(&mut self, client_id: ClientId) {
@@ -308,7 +326,7 @@ impl ZellijSharedPlugin for State {
         self.compact_bar.ensure_toggle_keybinds(context.client_id);
         self.store_keybinds(&mut event, context.client_id);
         let render = self.update_bars(&event, context);
-        self.start_requested_timers();
+        self.run_requests();
         render
     }
 

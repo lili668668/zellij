@@ -866,6 +866,7 @@ pub enum ServerContext {
     FailedToStartWebServer,
     SendWebClientsForbidden,
     ClearMouseHelpText,
+    CancelPendingPrefix,
     ClearCommandOutputFlash,
     ForwardQueryToHost,
     KeyPassthroughChanged,

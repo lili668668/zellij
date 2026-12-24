@@ -1,0 +1,11 @@
+---
+source: default-plugins/bars/src/render_tests/system_stats.rs
+expression: "bar.screen(1, 60)"
+---
+ 0 │ LOCK c: 91% m: 78% d: 102G b: 100% AC                      │
+   │aaaaabbbbcccbbbbcccbbbbccccbbbbcccccccdddddddddddddddddddddd│
+
+a: fg=text_unselected.e0 bg=text_unselected.bg bold
+b: fg=text_unselected.base bg=text_unselected.bg
+c: fg=text_unselected.base bg=text_unselected.bg bold
+d: bg=text_unselected.bg

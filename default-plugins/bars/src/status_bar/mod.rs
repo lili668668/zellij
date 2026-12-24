@@ -3,6 +3,7 @@ mod hover;
 mod one_line_ui;
 mod second_line;
 mod session_hints;
+pub(crate) mod system_stats;
 mod tip;
 
 use crate::painting::{Ink, PaintStyle, Painted, PaintedLine};
@@ -23,6 +24,7 @@ use crate::click_actions::{region_at, ActionRunner, ClickRegion};
 use crate::keybinds::KeybindStore;
 use crate::ClientSeed;
 use hover::with_hovered;
+use system_stats::{StatsCommand, SystemStats};
 
 const RUNNER_OWNER: &str = "status-bar";
 
@@ -55,6 +57,7 @@ const TO_NORMAL: Action = Action::SwitchToMode {
 struct SlotConfig {
     tip_name: String,
     classic_ui: bool,
+    stats_dir: Option<String>,
 }
 
 #[derive(Default)]
@@ -136,6 +139,7 @@ pub struct StatusBar {
     runner: ActionRunner,
     timer_requests: Vec<f64>,
     desktop_offer: DesktopOffer,
+    system_stats: SystemStats,
 }
 
 const DESKTOP_OFFER_TEXT: &str =
@@ -262,11 +266,20 @@ impl StatusBar {
             .get("classic")
             .map(|c| c == "true")
             .unwrap_or(false);
+        let stats_dir = slot
+            .configuration
+            .get("stats_dir")
+            .filter(|directory| !directory.is_empty() && !classic_ui)
+            .cloned();
+        if stats_dir.is_some() {
+            subscribe(&[EventType::RunCommandResult]);
+        }
         self.slots.insert(
             slot.id,
             SlotConfig {
                 tip_name,
                 classic_ui,
+                stats_dir,
             },
         );
         subscribe(&[
@@ -289,6 +302,60 @@ impl StatusBar {
             self.desktop_offer.requested = true;
             request_desktop_integration(&desktop_integration::Request::GetState);
         }
+        self.sync_stats_directory();
+    }
+
+    fn sync_stats_directory(&mut self) {
+        let directory = self.slots.values().find_map(|slot| slot.stats_dir.clone());
+        self.system_stats
+            .set_directory(directory, session_hints::now_ms());
+    }
+
+    fn redraw_stats(&self, changed: bool) -> RenderResponse {
+        if !changed {
+            return RenderResponse::Nothing;
+        }
+        RenderResponse::Slots(
+            self.slots
+                .iter()
+                .filter(|(_, slot)| slot.stats_dir.is_some())
+                .map(|(slot_id, _)| *slot_id)
+                .collect(),
+        )
+    }
+
+    /// Unlike `client_connected`, told of every client, also while there are no slots.
+    pub fn stats_client_connected(&mut self, client_id: ClientId) {
+        self.system_stats
+            .client_connected(client_id, session_hints::now_ms());
+    }
+
+    pub fn stats_timer_fired(&mut self) -> RenderResponse {
+        let changed = self.system_stats.timer_fired(session_hints::now_ms());
+        self.redraw_stats(changed)
+    }
+
+    pub fn stats_command_finished(&mut self, event: &Event) -> RenderResponse {
+        let Event::RunCommandResult(exit_code, stdout, _, context) = event else {
+            return RenderResponse::Nothing;
+        };
+        let changed = self
+            .system_stats
+            .command_finished(*exit_code, stdout, context);
+        self.redraw_stats(changed)
+    }
+
+    pub fn take_stats_commands(&mut self) -> Vec<StatsCommand> {
+        self.system_stats.take_commands()
+    }
+
+    pub fn take_stats_timer_request(&mut self) -> Option<f64> {
+        self.system_stats.take_timer_request()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn pending_stats_round(&self) -> Option<u64> {
+        self.system_stats.pending_round()
     }
 
     fn desktop_offer_event(&mut self, event: &Event) -> bool {
@@ -338,6 +405,7 @@ impl StatusBar {
     pub fn slot_removed(&mut self, slot_id: SlotId) {
         self.slots.remove(&slot_id);
         self.slot_clients.retain(|(s, _), _| *s != slot_id);
+        self.sync_stats_directory();
     }
 
     pub fn client_connected(&mut self, client_id: ClientId) {
@@ -347,6 +415,8 @@ impl StatusBar {
     pub fn client_disconnected(&mut self, client_id: ClientId) {
         self.clients.remove(&client_id);
         self.slot_clients.retain(|(_, c), _| *c != client_id);
+        self.system_stats
+            .client_disconnected(client_id, session_hints::now_ms());
     }
 
     pub fn client_ids(&self) -> impl Iterator<Item = ClientId> + '_ {
@@ -593,6 +663,7 @@ impl StatusBar {
             if offer_active {
                 hints.transient = Some(DESKTOP_OFFER_TEXT.to_owned());
             }
+            let system_stats = slot.stats_dir.is_some().then(|| self.system_stats.stats());
             let render_line = |hovered: Option<Vec<Action>>| {
                 with_hovered(hovered, || {
                     session_hints::with_session_hints(hints.clone(), || {
@@ -604,6 +675,7 @@ impl StatusBar {
                             client.base_mode_is_locked,
                             client.text_copy_destination,
                             client.display_system_clipboard_failure,
+                            system_stats,
                         )
                     })
                 })

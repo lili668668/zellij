@@ -248,6 +248,7 @@ pub enum ServerInstruction {
     WebServerStarted(String), // String -> base_url
     FailedToStartWebServer(String),
     ClearMouseHelpText(ClientId),
+    CancelPendingPrefix(ClientId),
     ClearCommandOutputFlash(PaneId),
     /// Relay a forwarded-query dispatch from Screen to the server main
     /// loop. The main loop writes `ServerToClientMsg::ForwardQueryToHost`
@@ -331,6 +332,7 @@ impl From<&ServerInstruction> for ServerContext {
                 ServerContext::SendWebClientsForbidden
             },
             ServerInstruction::ClearMouseHelpText(..) => ServerContext::ClearMouseHelpText,
+            ServerInstruction::CancelPendingPrefix(..) => ServerContext::CancelPendingPrefix,
             ServerInstruction::ClearCommandOutputFlash(..) => {
                 ServerContext::ClearCommandOutputFlash
             },
@@ -5678,6 +5680,11 @@ pub fn start_server_impl(
                     .senders
                     .send_to_screen(ScreenInstruction::ClearMouseHelpText(client_id))
                     .unwrap();
+            },
+            ServerInstruction::CancelPendingPrefix(client_id) => {
+                if let Some(session_data) = session_data.read().unwrap().as_ref() {
+                    session_data.cancel_pending_prefix(client_id);
+                }
             },
             ServerInstruction::ClearCommandOutputFlash(pane_id) => {
                 session_data

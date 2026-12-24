@@ -10,6 +10,7 @@ use crate::status_bar::second_line::{
     ascended_to_host_session_hint, descended_into_nested_session_hint, system_clipboard_error,
     text_copied_hint,
 };
+use crate::status_bar::system_stats::{stats_line, Stats};
 use crate::status_bar::{
     action_key, action_key_group, bars_hint, color_elements, is_prefix_pending, MORE_MSG, TO_NORMAL,
 };
@@ -24,6 +25,7 @@ pub fn one_line_ui(
     base_mode_is_locked: bool,
     text_copied_to_clipboard_destination: Option<CopyDestination>,
     clipboard_failure: bool,
+    system_stats: Option<&Stats>,
 ) -> LinePart {
     if help.session_dimmed.unwrap_or(false) {
         return descended_into_nested_session_hint(help, max_len);
@@ -36,6 +38,11 @@ pub fn one_line_ui(
     }
     if clipboard_failure {
         return system_clipboard_error();
+    }
+    let idle =
+        matches!(help.mode, InputMode::Normal | InputMode::Locked) && !is_prefix_pending(help);
+    if let Some(system_stats) = system_stats.filter(|_| idle) {
+        return system_stats_line(help, system_stats, max_len);
     }
     let mut line_part_to_render = LinePart::default();
 
@@ -64,6 +71,14 @@ pub fn one_line_ui(
         }
     }
     line_part_to_render
+}
+
+fn system_stats_line(help: &ModeInfo, system_stats: &Stats, max_len: usize) -> LinePart {
+    let mut line = stats_line(system_stats, help.mode == InputMode::Locked, max_len);
+    if let Some(hint) = render_session_hint(help, max_len.saturating_sub(line.len)) {
+        line.append(&hint);
+    }
+    line
 }
 
 fn to_base_mode(base_mode: InputMode) -> Action {
@@ -1995,7 +2010,7 @@ mod tests {
     fn render(mode_info: &ModeInfo, hovered: Option<Vec<Action>>) -> LinePart {
         let tab = tab_with_two_panes();
         with_hovered(hovered, || {
-            one_line_ui(mode_info, Some(&tab), 300, "", false, None, false)
+            one_line_ui(mode_info, Some(&tab), 300, "", false, None, false, None)
         })
     }
 
@@ -2176,8 +2191,8 @@ mod tests {
     fn padding_before_the_secondary_hints_moves_their_regions() {
         let mode_info = mode_info(InputMode::Normal, '+', '-');
         let tab = tab_with_two_panes();
-        let narrow = one_line_ui(&mode_info, Some(&tab), 240, "", false, None, false);
-        let wide = one_line_ui(&mode_info, Some(&tab), 300, "", false, None, false);
+        let narrow = one_line_ui(&mode_info, Some(&tab), 240, "", false, None, false, None);
+        let wide = one_line_ui(&mode_info, Some(&tab), 300, "", false, None, false, None);
         let floating = vec![Action::ToggleFloatingPanes];
         let narrow_start = region_for(&narrow, &floating).unwrap().start;
         let wide_start = region_for(&wide, &floating).unwrap().start;
