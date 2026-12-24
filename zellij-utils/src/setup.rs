@@ -479,6 +479,28 @@ impl Setup {
         ))
     }
 
+    pub fn options_without_downloading(cli_args: &CliArgs) -> Option<Options> {
+        let config = Config::try_from(cli_args).ok()?;
+        let cli_config_options = command_line_options(cli_args);
+        let chosen_layout = cli_args
+            .layout
+            .clone()
+            .or_else(|| cli_config_options.as_ref()?.default_layout.clone())
+            .or_else(|| config.options.default_layout.clone());
+        if chosen_layout
+            .is_some_and(|layout| layout.starts_with("http://") || layout.starts_with("https://"))
+        {
+            return None;
+        }
+        let (_, config) =
+            Setup::parse_layout_and_override_config(cli_config_options.as_ref(), config, cli_args)
+                .ok()?;
+        Some(match cli_config_options {
+            Some(cli_config_options) => config.options.merge(cli_config_options),
+            None => config.options,
+        })
+    }
+
     /// General setup helpers
     pub fn from_cli(&self) -> Result<()> {
         if self.clean {

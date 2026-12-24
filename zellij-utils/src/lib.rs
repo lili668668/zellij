@@ -59,6 +59,8 @@ pub mod remote_servers;
 #[cfg(not(target_family = "wasm"))]
 pub mod remote_session_tokens;
 #[cfg(not(target_family = "wasm"))]
+pub mod session_expiry;
+#[cfg(not(target_family = "wasm"))]
 pub mod session_index;
 #[cfg(not(target_family = "wasm"))]
 pub mod session_link;

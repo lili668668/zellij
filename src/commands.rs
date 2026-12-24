@@ -38,6 +38,7 @@ use zellij_utils::{
         config::{Config, ConfigError},
         options::Options,
     },
+    session_expiry,
     setup::Setup,
 };
 
@@ -214,6 +215,10 @@ fn start_terminal_app(
 
 #[cfg(feature = "terminal")]
 pub(crate) fn start_terminal(args: zellij_utils::cli::TerminalArgs, opts: CliArgs) {
+    if let Some(config_options) = Setup::options_without_downloading(&opts) {
+        let kept_session = session_expiry::session_kept_for_terminal(&args, &config_options);
+        session_expiry::delete_expired_sessions(kept_session.as_deref());
+    }
     if let Err(e) = zellij_terminal::run(args, opts) {
         eprintln!("{:?}", e);
         process::exit(1);
@@ -797,6 +802,9 @@ pub(crate) fn start_client(opts: CliArgs) {
             process::exit(1);
         },
     };
+
+    let kept_session = session_expiry::session_kept_for_client(&opts, &config_options);
+    session_expiry::delete_expired_sessions(kept_session.as_deref());
 
     let mut reconnect_to_session: Option<ConnectToSession> = None;
     let os_input = get_os_input(get_client_os_input);
