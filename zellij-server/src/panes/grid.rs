@@ -417,6 +417,34 @@ fn scrollback_display_row_count(rows: &mut VecDeque<Row>, width: usize) -> usize
     display_rows
 }
 
+const FROZEN_COPY_SCROLLBACK_EPOCH: u64 = 1 << 63;
+
+fn rewrap_overflowing_lines(rows: &mut VecDeque<Row>, width: usize, row_after: Option<&Row>) {
+    let is_laid_out = rows.iter().enumerate().all(|(index, row)| {
+        let row_width = row.width();
+        let next_row = rows.get(index + 1).or(row_after);
+        match next_row {
+            Some(next_row) if !next_row.is_canonical => {
+                row_width <= width && row_width + first_character_width(next_row) > width
+            },
+            _ => row_width <= width,
+        }
+    });
+    if !is_laid_out {
+        let mut lines: Vec<Vec<Row>> = vec![];
+        for mut row in rows.drain(..) {
+            row.expand_trailing_blanks();
+            match lines.last_mut() {
+                Some(line) if !row.is_canonical => line.push(row),
+                _ => lines.push(vec![row]),
+            }
+        }
+        for line in lines {
+            rows.extend(Row::rewrap_rows(line, width));
+        }
+    }
+}
+
 fn evicted_row_display_row_delta(
     lines_above: &mut VecDeque<Row>,
     evicted_row_width: usize,
@@ -1087,6 +1115,7 @@ pub struct Grid {
     osc133_command_selection: bool,
     command_output_flash: Option<Selection>,
     word_separators: String,
+    is_frozen_copy: bool,
     pub osc7_payload: Option<String>,
     pub shell_reports: crate::attention::signals::ShellReportState,
     unseen_output_mark: Option<(usize, usize)>,
@@ -1474,10 +1503,160 @@ impl Grid {
             osc133_command_selection: true,
             command_output_flash: None,
             word_separators: DEFAULT_WORD_SEPARATORS.to_owned(),
+            is_frozen_copy: false,
             osc7_payload: None,
             shell_reports: Default::default(),
             unseen_output_mark: None,
         }
+    }
+    pub(crate) fn frozen_copy(&self) -> Grid {
+        let mut copy = self.clone();
+        copy.is_frozen_copy = true;
+        copy.scrollback_epoch ^= FROZEN_COPY_SCROLLBACK_EPOCH;
+        copy.kitty_grid.add_refs_for_cloned_placements();
+        if let Some(alternate_screen_state) = copy.alternate_screen_state.as_ref() {
+            alternate_screen_state
+                .kitty_grid
+                .add_refs_for_cloned_placements();
+        }
+        copy.sixel_grid.forget_pending_reaps();
+        copy.lock_renders = false;
+        copy.render_lock_opened_at = None;
+        copy.ring_bell = false;
+        copy.pending_messages_to_pty.clear();
+        copy.pending_clipboard_update = None;
+        copy.pending_osc7_cwd = None;
+        copy.pending_prompt_return = false;
+        copy.pending_desktop_notifications.clear();
+        copy.pending_forwarded_queries.clear();
+        copy.pending_nested_session_messages.clear();
+        copy.normalize_frozen_rows();
+        copy.output_buffer.update_all_lines();
+        copy.mark_for_rerender();
+        copy
+    }
+    pub(crate) fn normalize_frozen_rows(&mut self) {
+        if self.width == 0 || self.height == 0 {
+            return;
+        }
+        self.kitty_reanchor_all_from_pixels();
+        rewrap_overflowing_lines(&mut self.lines_above, self.width, self.viewport.front());
+        rewrap_overflowing_lines(&mut self.lines_below, self.width, None);
+        if !self.lines_below.is_empty() {
+            while self.viewport.len() < self.height {
+                match self.lines_below.pop_front() {
+                    Some(row) => self.viewport.push_back(row),
+                    None => break,
+                }
+            }
+            while self.viewport.len() > self.height {
+                if let Some(row) = self.viewport.pop_back() {
+                    self.lines_below.push_front(row);
+                }
+            }
+        } else if self.alternate_screen_state.is_none() {
+            self.viewport.truncate(self.height);
+        }
+        let cursor_rows = (self.cursor.y + 1).min(self.height);
+        let rows_needed = if self.lines_above.is_empty() {
+            cursor_rows
+        } else {
+            self.height
+        };
+        while self.viewport.len() < rows_needed {
+            self.viewport.push_back(Row::new().canonical());
+        }
+        let scroll_buffer_size = *SCROLL_BUFFER_SIZE.get().unwrap();
+        while self.lines_above.len() > scroll_buffer_size {
+            if let Some(row) = self.lines_above.pop_front() {
+                self.sixel_grid.offset_grid_top();
+                self.kitty_grid.offset_grid_top();
+                if row.is_canonical {
+                    let first_canonical_row = self
+                        .lines_above
+                        .iter()
+                        .position(|row| row.is_canonical)
+                        .unwrap_or(self.lines_above.len());
+                    self.kitty_grid
+                        .drop_first_canonical_anchor_line(first_canonical_row);
+                }
+            }
+        }
+        self.kitty_reproject_all_from_anchor();
+        self.scrollback_display_rows = self.lines_above.len();
+        self.is_scrolled = !self.lines_below.is_empty();
+        self.output_buffer.update_all_lines();
+    }
+    fn scroll_frozen_up_one_line(&mut self) -> bool {
+        let mut found_something = false;
+        if self.viewport.len() == self.height {
+            if let Some(mut row_from_above) = self.lines_above.pop_back() {
+                if let Some(row_to_push_down) = self.viewport.pop_back() {
+                    self.lines_below.push_front(row_to_push_down);
+                }
+                row_from_above.expand_trailing_blanks();
+                self.viewport.push_front(row_from_above);
+                self.is_scrolled = true;
+                self.apply_scrollback_display_row_delta(-1);
+                self.kitty_reanchor_all_from_pixels();
+                self.selection.move_down(1);
+                if let Some(command_output_flash) = self.command_output_flash.as_mut() {
+                    command_output_flash.move_down(1);
+                }
+                found_something = self
+                    .search_results
+                    .move_down(1, &self.viewport, self.height);
+            }
+        }
+        self.output_buffer.update_all_lines();
+        found_something
+    }
+    fn scroll_frozen_down_one_line(&mut self) -> bool {
+        let mut found_something = false;
+        if let Some(row_from_below) = self.lines_below.pop_front() {
+            if let Some(mut row_to_push_up) = self.viewport.pop_front() {
+                row_to_push_up.compress_trailing_blanks();
+                self.lines_above.push_back(row_to_push_up);
+                self.apply_scrollback_display_row_delta(1);
+            }
+            self.viewport.push_back(row_from_below);
+            self.kitty_reanchor_all_from_pixels();
+            self.selection.move_up(1);
+            if let Some(command_output_flash) = self.command_output_flash.as_mut() {
+                command_output_flash.move_up(1);
+            }
+            found_something =
+                self.search_results
+                    .move_up(1, &self.viewport, &self.lines_below, self.height);
+            self.output_buffer.update_all_lines();
+        }
+        self.is_scrolled = !self.lines_below.is_empty();
+        found_something
+    }
+    pub(crate) fn highlight_range(&mut self, range: Option<(Position, Position)>) {
+        let old_selection = self.selection;
+        match range {
+            Some((start, end)) => {
+                self.selection.set_start_and_end_positions(start, end);
+                self.selection.finalize();
+            },
+            None => self.selection.reset(),
+        }
+        if old_selection.start == self.selection.start && old_selection.end == self.selection.end {
+            return;
+        }
+        let new_selection = self.selection;
+        self.update_selected_lines(&old_selection, &new_selection);
+        self.mark_for_rerender();
+    }
+    pub(crate) fn cursor_cell(&self) -> (usize, usize) {
+        (self.cursor.x, self.cursor.y)
+    }
+    pub(crate) fn is_frozen_copy(&self) -> bool {
+        self.is_frozen_copy
+    }
+    pub(crate) fn is_long_word_boundary(&self, character: char) -> bool {
+        is_selection_boundary_character(character, &self.word_separators)
     }
     pub fn set_selection_options(&mut self, osc133_command_selection: bool, word_separators: &str) {
         self.osc133_command_selection = osc133_command_selection;
@@ -1799,6 +1978,9 @@ impl Grid {
     }
 
     pub fn scroll_up_one_line(&mut self) -> bool {
+        if self.is_frozen_copy {
+            return self.scroll_frozen_up_one_line();
+        }
         let mut found_something = false;
         if !self.lines_above.is_empty() && self.viewport.len() == self.height {
             self.is_scrolled = true;
@@ -1830,6 +2012,9 @@ impl Grid {
         found_something
     }
     pub fn scroll_down_one_line(&mut self) -> bool {
+        if self.is_frozen_copy {
+            return self.scroll_frozen_down_one_line();
+        }
         let mut found_something = false;
         if !self.lines_below.is_empty() && self.viewport.len() != self.height {
             self.fit_scrolled_viewport_to_height();
@@ -2319,7 +2504,9 @@ impl Grid {
             .output_buffer
             .changed_rects_in_viewport(self.viewport.len());
         if let Some(image_ids_to_reap) = self.sixel_grid.drain_image_ids_to_reap() {
-            self.sixel_grid.reap_images(image_ids_to_reap);
+            if !self.is_frozen_copy {
+                self.sixel_grid.reap_images(image_ids_to_reap);
+            }
         }
         let changed_sixel_image_chunks = self.sixel_grid.changed_sixel_chunks_in_viewport(
             changed_rects,
@@ -4126,6 +4313,12 @@ impl Grid {
     }
 
     fn next_prompt_line_delta(&self) -> Option<usize> {
+        let line = self.next_prompt_line()?;
+        let reachable_delta = line.min(self.lines_below.len());
+        (reachable_delta > 0).then_some(reachable_delta)
+    }
+
+    pub(crate) fn next_prompt_line(&self) -> Option<usize> {
         if !self.osc133_markers_seen {
             return None;
         }
@@ -4137,8 +4330,7 @@ impl Grid {
             for marker in row.osc133_markers.iter() {
                 match marker.kind {
                     Osc133MarkerKind::Prompt | Osc133MarkerKind::Input => {
-                        let reachable_delta = (line as usize).min(self.lines_below.len());
-                        return (reachable_delta > 0).then_some(reachable_delta);
+                        return Some(line as usize);
                     },
                     Osc133MarkerKind::Output | Osc133MarkerKind::End(_) => {},
                 }
@@ -4217,6 +4409,20 @@ impl Grid {
     }
 
     pub fn last_completed_command_output(&self) -> Option<(String, Position, Position)> {
+        self.newest_command_output_matching(|_| true)
+    }
+
+    pub fn flash_command_output(&mut self, text: &str) {
+        if let Some((_, start, end)) = self.newest_command_output_matching(|output| output == text)
+        {
+            self.set_command_output_flash(start, end);
+        }
+    }
+
+    fn newest_command_output_matching(
+        &self,
+        matches: impl Fn(&str) -> bool,
+    ) -> Option<(String, Position, Position)> {
         if !self.osc133_markers_seen {
             return None;
         }
@@ -4231,7 +4437,9 @@ impl Grid {
                 let marker_position = Self::osc133_marker_position(line, marker.column);
                 if marker.kind == Osc133MarkerKind::Output {
                     if let Some(output_end) = command_boundary {
-                        if let Some(output) = self.command_output_text(marker_position, output_end)
+                        if let Some(output) = self
+                            .command_output_text(marker_position, output_end)
+                            .filter(|output| matches(output))
                         {
                             return Some((output, marker_position, output_end));
                         }

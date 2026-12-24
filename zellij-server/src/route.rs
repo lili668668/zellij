@@ -21,7 +21,7 @@ use zellij_utils::{
     data::{
         BareKey, ConnectToSession, Direction, Event, GetFocusedPaneInfoResponse, InputMode,
         KeyModifier, ListPanesResponse, ListTabsResponse, NewPanePlacement, PaneListEntry,
-        ResizeStrategy, TabInfo, UnblockCondition,
+        ResizeStrategy, ScrollCursorMotion, TabInfo, UnblockCondition,
     },
     envs,
     errors::{prelude::*, ErrorContext},
@@ -34,6 +34,7 @@ use zellij_utils::{
     },
 };
 
+use crate::panes::scroll_view::ScrollPendingKey;
 use crate::ClientId;
 
 mod popup_keys;
@@ -361,6 +362,16 @@ pub(crate) fn action_submits_input(action: &Action) -> bool {
         Action::WriteChars { chars } => chars.contains('\r') || chars.contains('\n'),
         _ => false,
     }
+}
+
+fn pending_scroll_key(key_actions: &[PopupKeyAction]) -> Option<ScrollPendingKey> {
+    key_actions.iter().find_map(|key_action| match key_action {
+        PopupKeyAction::Route(Action::YankScrollSelection) => Some(ScrollPendingKey::Yank),
+        PopupKeyAction::Route(Action::MoveScrollCursor {
+            motion: ScrollCursorMotion::ScrollbackTopOnDoublePress,
+        }) => Some(ScrollPendingKey::ScrollbackTop),
+        _ => None,
+    })
 }
 
 pub(crate) fn route_action(
@@ -761,6 +772,40 @@ fn route_action_with_origin(
         Action::ScrollToNextPrompt => {
             senders
                 .send_to_screen(ScreenInstruction::ScrollToNextPrompt(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::MoveScrollCursor { motion } => {
+            senders
+                .send_to_screen(ScreenInstruction::MoveScrollCursor(
+                    motion,
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::ToggleScrollSelection { kind } => {
+            senders
+                .send_to_screen(ScreenInstruction::ToggleScrollSelection(
+                    kind,
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::YankScrollSelection => {
+            senders
+                .send_to_screen(ScreenInstruction::YankScrollSelection(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::CancelScrollSelection => {
+            senders
+                .send_to_screen(ScreenInstruction::CancelScrollSelection(
                     client_id,
                     Some(NotificationEnd::new(completion_tx)),
                 ))
@@ -3181,6 +3226,12 @@ pub(crate) fn route_thread_main(
                                             .get_client_default_input_mode(&client_id),
                                         key_actions,
                                         prefix_pending,
+                                        matches!(
+                                            im,
+                                            InputMode::Scroll
+                                                | InputMode::EnterSearch
+                                                | InputMode::Search
+                                        ),
                                     ))
                                 });
                             if let Some((
@@ -3189,8 +3240,17 @@ pub(crate) fn route_thread_main(
                                 client_input_mode,
                                 key_actions,
                                 prefix_pending,
+                                in_scroll_mode,
                             )) = dispatch_inputs
                             {
+                                if in_scroll_mode {
+                                    let _ = senders.send_to_screen(
+                                        ScreenInstruction::ScrollModeKeyPressed(
+                                            client_id,
+                                            pending_scroll_key(&key_actions),
+                                        ),
+                                    );
+                                }
                                 if let Some(prefix_pending) = prefix_pending {
                                     let _ =
                                         senders.send_to_screen(ScreenInstruction::SetPrefixPending(

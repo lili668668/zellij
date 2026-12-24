@@ -74,6 +74,7 @@ mod not_wasm {
             remote_client: None,
             hidden_bars: Default::default(),
             prefix_pending: None,
+            scroll_selection: None,
         }
     }
 

@@ -3,7 +3,10 @@ use super::super::config::Config;
 use super::super::keybind_presets::*;
 use super::super::keybinds::Keybinds;
 use super::super::options::Options;
-use crate::data::{InputMode, KeyModifier, KeyWithModifier, KeybindPresetSource, PREFIX_KEY_LABEL};
+use crate::data::{
+    InputMode, KeyModifier, KeyWithModifier, KeybindPresetSource, ScrollCursorMotion,
+    ScrollSelectionKind, PREFIX_KEY_LABEL,
+};
 use kdl::KdlDocument;
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -987,4 +990,111 @@ fn an_explicit_command_line_default_mode_beats_the_command_line_preset() {
     config.options.default_mode = Some(InputMode::Pane);
     config.apply_command_line_keybinds(&command_line_options(Some("unlock-first"), None));
     assert_eq!(config.options.default_mode, Some(InputMode::Pane));
+}
+
+#[test]
+fn scroll_and_search_modes_of_both_builtin_presets_move_the_cursor_and_select() {
+    let motions = |motion| vec![Action::MoveScrollCursor { motion }];
+    for (config_text, base_mode) in [
+        ("", InputMode::Normal),
+        ("keybinds preset=\"unlock-first\"", InputMode::Locked),
+    ] {
+        let config = user_config(config_text);
+        for mode in [InputMode::Scroll, InputMode::Search] {
+            for (key_text, motion) in [
+                ("h", ScrollCursorMotion::Left),
+                ("Down", ScrollCursorMotion::Down),
+                ("k", ScrollCursorMotion::Up),
+                ("Right", ScrollCursorMotion::Right),
+                ("0", ScrollCursorMotion::LineStart),
+                ("^", ScrollCursorMotion::FirstNonBlank),
+                ("$", ScrollCursorMotion::LineEnd),
+                ("g", ScrollCursorMotion::ScrollbackTopOnDoublePress),
+                ("G", ScrollCursorMotion::ScrollbackBottom),
+                ("H", ScrollCursorMotion::ViewportTop),
+                ("M", ScrollCursorMotion::ViewportMiddle),
+                ("L", ScrollCursorMotion::ViewportBottom),
+            ] {
+                assert_eq!(actions_for(&config, mode, key_text), Some(motions(motion)));
+            }
+            assert_eq!(
+                actions_for(&config, mode, "v"),
+                Some(vec![Action::ToggleScrollSelection {
+                    kind: ScrollSelectionKind::Character
+                }])
+            );
+            assert_eq!(
+                actions_for(&config, mode, "V"),
+                Some(vec![Action::ToggleScrollSelection {
+                    kind: ScrollSelectionKind::Line
+                }])
+            );
+            assert_eq!(
+                actions_for(&config, mode, "y"),
+                Some(vec![Action::YankScrollSelection])
+            );
+            assert_eq!(
+                actions_for(&config, mode, "Enter"),
+                Some(vec![
+                    Action::Copy,
+                    Action::SwitchToMode {
+                        input_mode: base_mode
+                    }
+                ])
+            );
+            assert_eq!(
+                actions_for(&config, mode, "Esc"),
+                Some(vec![Action::CancelScrollSelection])
+            );
+        }
+        for (key_text, motion) in [
+            ("w", ScrollCursorMotion::NextWordStart),
+            ("b", ScrollCursorMotion::PreviousWordStart),
+            ("e", ScrollCursorMotion::NextWordEnd),
+            ("W", ScrollCursorMotion::NextLongWordStart),
+            ("B", ScrollCursorMotion::PreviousLongWordStart),
+            ("E", ScrollCursorMotion::NextLongWordEnd),
+        ] {
+            assert_eq!(
+                actions_for(&config, InputMode::Scroll, key_text),
+                Some(motions(motion))
+            );
+        }
+        assert_eq!(
+            actions_for(&config, InputMode::Scroll, "a"),
+            Some(vec![
+                Action::EditScrollback { ansi: false },
+                Action::SwitchToMode {
+                    input_mode: base_mode
+                }
+            ])
+        );
+        assert_eq!(
+            actions_for(&config, InputMode::Scroll, "/"),
+            Some(vec![
+                Action::SwitchToMode {
+                    input_mode: InputMode::EnterSearch
+                },
+                Action::SearchInput { input: vec![0] }
+            ])
+        );
+    }
+}
+
+#[test]
+fn both_builtin_presets_survive_being_written_back_to_kdl() {
+    for config_text in ["", "keybinds preset=\"unlock-first\""] {
+        let keybinds = user_config(config_text).keybinds;
+        let written = keybinds.to_kdl(true);
+        let read_back = Keybinds::from_kdl(&written, Keybinds::default(), &Options::default())
+            .unwrap_or_else(|e| panic!("{:?}", e));
+        for mode in [InputMode::Scroll, InputMode::Search] {
+            assert_eq!(
+                read_back.0.get(&mode),
+                keybinds.0.get(&mode),
+                "mode {:?}",
+                mode
+            );
+        }
+    }
 }

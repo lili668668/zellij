@@ -15,7 +15,8 @@ use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
 use zellij_utils::cli::CliAction;
 use zellij_utils::data::{
-    BareKey, Event, EventType, KeyWithModifier, LiveView, PaneAddress, Resize, Style, WebSharing,
+    BareKey, Event, EventType, KeyWithModifier, LiveView, PaneAddress, Resize, ScrollCursorMotion,
+    ScrollSelectionKind, Style, WebSharing,
 };
 use zellij_utils::errors::{prelude::*, ErrorContext};
 use zellij_utils::input::actions::Action;
@@ -13380,62 +13381,6 @@ fn attaching_web_watcher_follows_the_host_tab() {
 }
 
 #[test]
-pub fn keep_scroll_position_when_exiting_scroll_mode() {
-    // Regression: leaving Scroll mode must not snap the pane back to the bottom.
-    let size = Size { cols: 80, rows: 10 };
-    let client_id = 10; // fake client id should not appear in the screen's state
-    let mut initial_layout = TiledPaneLayout::default();
-    initial_layout.children_split_direction = SplitDirection::Vertical;
-    initial_layout.children = vec![TiledPaneLayout::default(), TiledPaneLayout::default()];
-    let mut mock_screen = MockScreen::new(size);
-    let session_metadata = mock_screen.clone_session_metadata();
-    let screen_thread = mock_screen.run(Some(initial_layout), vec![]);
-    let received_server_instructions = Arc::new(Mutex::new(vec![]));
-    let server_receiver = mock_screen.server_receiver.take().unwrap();
-    let server_instruction = log_actions_in_thread!(
-        received_server_instructions,
-        ServerInstruction::KillSession,
-        server_receiver
-    );
-    let scroll_up_cli_action = CliAction::ScrollUp { pane_id: None };
-    let mut pane_contents = String::new();
-    for i in 0..20 {
-        pane_contents.push_str(&format!("fill pane up with something {}\n\r", i));
-    }
-    let _ = mock_screen.to_screen.send(ScreenInstruction::PtyBytes(
-        0,
-        pane_contents.as_bytes().to_vec(),
-    ));
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    // enter Scroll mode and scroll up some
-    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Scroll,
-        None,
-        client_id,
-        None,
-    ));
-    send_cli_action_to_server(&session_metadata, scroll_up_cli_action.clone(), client_id);
-    send_cli_action_to_server(&session_metadata, scroll_up_cli_action.clone(), client_id);
-    send_cli_action_to_server(&session_metadata, scroll_up_cli_action.clone(), client_id);
-    send_cli_action_to_server(&session_metadata, scroll_up_cli_action.clone(), client_id);
-    // leave Scroll mode: the pane should keep its scroll position
-    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Normal,
-        None,
-        client_id,
-        None,
-    ));
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    mock_screen.teardown(vec![server_instruction, screen_thread]);
-    let snapshots = take_snapshots_and_cursor_coordinates_from_render_events(
-        received_server_instructions.lock().unwrap().iter(),
-        size,
-    );
-    let (_cursor_position, last_snapshot) = snapshots.last().unwrap();
-    assert_snapshot!(format!("{}", last_snapshot));
-}
-
-#[test]
 pub fn focusing_a_scrolled_pane_enters_scroll_mode() {
     assert_focus_change_syncs_scroll_mode(InputMode::Normal);
 }
@@ -13485,10 +13430,10 @@ fn assert_focus_change_syncs_scroll_mode(default_mode: InputMode) {
             })
     };
 
-    // Fill the first (left) pane, scroll it up in Scroll mode, then return to the default
-    // mode. The scroll position survives (see keep_scroll_position_when_exiting_scroll_mode),
-    // so the left pane is left scrolled while the client is back in its default mode; the
-    // right pane is unscrolled.
+    // Fill the first (left) pane, scroll it up in Scroll mode, then move to the right pane by
+    // way of Pane mode and return to the default mode. The scroll position survives, so the
+    // left pane is left scrolled while the client is back in its default mode; the right pane
+    // is unscrolled.
     let mut pane_contents = String::new();
     for i in 0..20 {
         pane_contents.push_str(&format!("fill pane up with something {}\n\r", i));
@@ -13508,23 +13453,12 @@ fn assert_focus_change_syncs_scroll_mode(default_mode: InputMode) {
     for _ in 0..4 {
         send_cli_action_to_server(&session_metadata, scroll_up.clone(), client_id);
     }
-    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        default_mode,
-        None,
-        client_id,
-        None,
-    ));
-    std::thread::sleep(std::time::Duration::from_millis(100));
-
-    // From the default mode, focus the unscrolled (right) pane: nothing to sync.
-    send_cli_action_to_server(
+    move_focus_right_from_pane_mode(
+        &mock_screen.to_screen,
         &session_metadata,
-        CliAction::MoveFocus {
-            direction: Direction::Right,
-        },
         client_id,
+        default_mode,
     );
-    std::thread::sleep(std::time::Duration::from_millis(100));
     // Focus back to the scrolled (left) pane: the client should be switched to Scroll.
     send_cli_action_to_server(
         &session_metadata,
@@ -13599,7 +13533,8 @@ pub fn focusing_a_scrolled_pane_with_the_mouse_enters_scroll_mode() {
             })
     };
 
-    // Fill and scroll the left pane, then return to Normal; its scroll position survives.
+    // Fill and scroll the left pane, then leave it by way of Pane mode; its scroll position
+    // survives.
     let mut pane_contents = String::new();
     for i in 0..20 {
         pane_contents.push_str(&format!("fill pane up with something {}\n\r", i));
@@ -13620,7 +13555,7 @@ pub fn focusing_a_scrolled_pane_with_the_mouse_enters_scroll_mode() {
         send_cli_action_to_server(&session_metadata, scroll_up.clone(), client_id);
     }
     let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Normal,
+        InputMode::Pane,
         None,
         client_id,
         None,
@@ -13638,6 +13573,12 @@ pub fn focusing_a_scrolled_pane_with_the_mouse_enters_scroll_mode() {
         ));
         let _ = mock_screen.to_screen.send(ScreenInstruction::MouseEvent(
             MouseEvent::new_left_release_event(Position::new(line, column)),
+            client_id,
+            None,
+        ));
+        let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
+            InputMode::Normal,
+            None,
             client_id,
             None,
         ));
@@ -13665,6 +13606,34 @@ fn last_change_mode_for_client(
             ServerInstruction::ChangeMode(cid, mode, _) if *cid == client_id => Some(*mode),
             _ => None,
         })
+}
+
+fn move_focus_right_from_pane_mode(
+    to_screen: &SenderWithContext<ScreenInstruction>,
+    session_metadata: &SessionMetaData,
+    client_id: ClientId,
+    default_mode: InputMode,
+) {
+    let _ = to_screen.send(ScreenInstruction::ChangeMode(
+        InputMode::Pane,
+        None,
+        client_id,
+        None,
+    ));
+    send_cli_action_to_server(
+        session_metadata,
+        CliAction::MoveFocus {
+            direction: Direction::Right,
+        },
+        client_id,
+    );
+    let _ = to_screen.send(ScreenInstruction::ChangeMode(
+        default_mode,
+        None,
+        client_id,
+        None,
+    ));
+    std::thread::sleep(std::time::Duration::from_millis(100));
 }
 
 fn fill_and_scroll_focused_pane(
@@ -13774,7 +13743,7 @@ pub fn switching_tabs_syncs_scroll_mode() {
 
     fill_and_scroll_focused_pane(&mock_screen.to_screen, &session_metadata, client_id);
     let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Normal,
+        InputMode::Tab,
         None,
         client_id,
         None,
@@ -13804,6 +13773,12 @@ pub fn switching_tabs_syncs_scroll_mode() {
         true,
         (client_id, false),
         None,
+        None,
+    ));
+    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
+        InputMode::Normal,
+        None,
+        client_id,
         None,
     ));
     std::thread::sleep(std::time::Duration::from_millis(100));
@@ -13862,21 +13837,12 @@ pub fn closing_focused_pane_syncs_scroll_mode_on_fallback_pane() {
     );
 
     fill_and_scroll_focused_pane(&mock_screen.to_screen, &session_metadata, client_id);
-    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Normal,
-        None,
-        client_id,
-        None,
-    ));
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    send_cli_action_to_server(
+    move_focus_right_from_pane_mode(
+        &mock_screen.to_screen,
         &session_metadata,
-        CliAction::MoveFocus {
-            direction: Direction::Right,
-        },
         client_id,
+        InputMode::Normal,
     );
-    std::thread::sleep(std::time::Duration::from_millis(100));
 
     send_cli_action_to_server(
         &session_metadata,
@@ -13912,21 +13878,12 @@ pub fn focus_pane_with_id_syncs_scroll_mode() {
     );
 
     fill_and_scroll_focused_pane(&mock_screen.to_screen, &session_metadata, client_id);
-    let _ = mock_screen.to_screen.send(ScreenInstruction::ChangeMode(
-        InputMode::Normal,
-        None,
-        client_id,
-        None,
-    ));
-    std::thread::sleep(std::time::Duration::from_millis(100));
-    send_cli_action_to_server(
+    move_focus_right_from_pane_mode(
+        &mock_screen.to_screen,
         &session_metadata,
-        CliAction::MoveFocus {
-            direction: Direction::Right,
-        },
         client_id,
+        InputMode::Normal,
     );
-    std::thread::sleep(std::time::Duration::from_millis(100));
 
     let _ = mock_screen
         .to_screen
@@ -14052,8 +14009,8 @@ pub fn scrolling_the_focused_pane_syncs_scroll_mode() {
     std::thread::sleep(std::time::Duration::from_millis(100));
     assert_eq!(
         last_change_mode_for_client(&received_server_instructions, client_id),
-        Some(InputMode::Normal),
-        "scrolling the focused pane back to the bottom should return the client to its default mode",
+        Some(InputMode::Scroll),
+        "scrolling the focused pane back to the bottom without the wheel should stay in Scroll",
     );
 
     mock_screen.teardown(vec![server_thread, screen_thread]);
@@ -22189,3 +22146,557 @@ fn a_pending_prefix_is_dropped_when_key_passthrough_starts_or_the_client_leaves(
 
 #[path = "tab_naming_tests.rs"]
 mod tab_naming;
+
+fn screen_with_two_panes_and_scrollback() -> (Screen, ServerReceiver) {
+    let size = Size { cols: 80, rows: 10 };
+    let (mut screen, _tty_stdin_bytes, server_receiver) =
+        create_new_screen_with_capture(size, true, true, true, true);
+    add_two_panes(&mut screen);
+    let contents: String = (0..30).map(|line| format!("line {line}\r\n")).collect();
+    write_to_pane(&mut screen, 1, &contents);
+    server_receiver.try_iter().for_each(drop);
+    (screen, server_receiver)
+}
+
+fn add_two_panes(screen: &mut Screen) {
+    screen
+        .new_tab(0, (vec![], vec![]), None, Some(1))
+        .expect("TEST");
+    let mut layout = TiledPaneLayout::default();
+    layout.children_split_direction = SplitDirection::Vertical;
+    layout.children = vec![TiledPaneLayout::default(), TiledPaneLayout::default()];
+    screen
+        .apply_layout(
+            layout,
+            vec![],
+            vec![(1, None), (2, None)],
+            vec![],
+            HashMap::new(),
+            0,
+            true,
+            (1, false),
+            None,
+        )
+        .expect("TEST");
+}
+
+fn write_to_pane(screen: &mut Screen, terminal_id: u32, contents: &str) {
+    screen
+        .get_active_tab_mut(1)
+        .expect("TEST")
+        .handle_pty_bytes(terminal_id, contents.as_bytes().to_vec())
+        .expect("TEST");
+}
+
+fn requested_modes(server_receiver: &ServerReceiver) -> Vec<(ClientId, InputMode)> {
+    server_receiver
+        .try_iter()
+        .filter_map(|(instruction, _)| match instruction {
+            ServerInstruction::ChangeMode(client_id, mode, _) => Some((client_id, mode)),
+            _ => None,
+        })
+        .collect()
+}
+
+fn deliver_mode_changes(screen: &mut Screen, server_receiver: &ServerReceiver) -> Vec<InputMode> {
+    requested_modes(server_receiver)
+        .into_iter()
+        .map(|(client_id, mode)| {
+            screen.change_mode(mode, None, client_id).expect("TEST");
+            mode
+        })
+        .collect()
+}
+
+fn has_frozen_copy(screen: &Screen) -> bool {
+    screen
+        .get_active_tab(1)
+        .expect("TEST")
+        .has_scroll_view(PaneId::Terminal(1))
+}
+
+fn move_scroll_cursor(screen: &mut Screen, motion: ScrollCursorMotion) {
+    screen
+        .get_active_tab_mut(1)
+        .expect("TEST")
+        .move_scroll_cursor(motion, 1)
+        .expect("TEST");
+}
+
+fn select_lines(screen: &mut Screen) {
+    screen
+        .get_active_tab_mut(1)
+        .expect("TEST")
+        .toggle_scroll_selection(ScrollSelectionKind::Line, 1);
+    screen.report_scroll_selections().expect("TEST");
+}
+
+fn reported_selection(screen: &Screen) -> Option<ScrollSelectionKind> {
+    screen
+        .mode_info
+        .get(&1)
+        .and_then(|info| info.scroll_selection)
+}
+
+fn focus_right_pane(screen: &mut Screen) {
+    screen
+        .get_active_tab_mut(1)
+        .expect("TEST")
+        .move_focus_right(1)
+        .expect("TEST");
+    screen.sync_scroll_mode_on_focus(1).expect("TEST");
+}
+
+fn focus_left_pane(screen: &mut Screen) {
+    screen
+        .get_active_tab_mut(1)
+        .expect("TEST")
+        .move_focus_left(1)
+        .expect("TEST");
+    screen.sync_scroll_mode_on_focus(1).expect("TEST");
+}
+
+fn mouse_wheel(screen: &mut Screen, event: MouseEvent, times: usize) {
+    for _ in 0..times {
+        screen.handle_mouse_event(event, 1);
+    }
+}
+
+#[test]
+fn returning_to_the_base_mode_discards_the_frozen_copy() {
+    let (mut screen, _server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    assert!(has_frozen_copy(&screen));
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    assert!(screen.active_pane_is_scrolled(1));
+    screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    assert!(!has_frozen_copy(&screen));
+    assert!(!screen.active_pane_is_scrolled(1));
+}
+
+#[test]
+fn search_modes_share_the_frozen_copy_and_its_selection() {
+    let (mut screen, _server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    select_lines(&mut screen);
+    for mode in [InputMode::EnterSearch, InputMode::Search, InputMode::Scroll] {
+        screen.change_mode(mode, None, 1).expect("TEST");
+        assert!(has_frozen_copy(&screen));
+        assert!(screen.active_pane_is_scrolled(1));
+        assert_eq!(reported_selection(&screen), Some(ScrollSelectionKind::Line));
+    }
+}
+
+#[test]
+fn escape_cancels_the_highlight_before_leaving() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    select_lines(&mut screen);
+    screen.cancel_scroll_selection(1, None).expect("TEST");
+    assert_eq!(requested_modes(&server_receiver), []);
+    assert_eq!(reported_selection(&screen), None);
+    assert!(screen.active_pane_is_scrolled(1));
+    screen.cancel_scroll_selection(1, None).expect("TEST");
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Normal]
+    );
+    assert!(!has_frozen_copy(&screen));
+}
+
+#[test]
+fn switching_panes_keeps_a_scrolled_position_without_its_selection() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    select_lines(&mut screen);
+    focus_right_pane(&mut screen);
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Normal]
+    );
+    assert!(has_frozen_copy(&screen));
+    focus_left_pane(&mut screen);
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Scroll]
+    );
+    assert!(screen.active_pane_is_scrolled(1));
+    assert_eq!(reported_selection(&screen), None);
+}
+
+#[test]
+fn switching_panes_at_the_bottom_discards_the_frozen_copy() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    focus_right_pane(&mut screen);
+    deliver_mode_changes(&mut screen, &server_receiver);
+    focus_left_pane(&mut screen);
+    assert_eq!(requested_modes(&server_receiver), []);
+    assert!(!has_frozen_copy(&screen));
+}
+
+#[test]
+fn other_modes_keep_a_scrolled_position_and_lead_back_to_scroll() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    select_lines(&mut screen);
+    screen.change_mode(InputMode::Pane, None, 1).expect("TEST");
+    assert!(has_frozen_copy(&screen));
+    assert_eq!(reported_selection(&screen), None);
+    screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Scroll]
+    );
+    assert!(screen.active_pane_is_scrolled(1));
+}
+
+#[test]
+fn typing_discards_the_frozen_copy_for_every_client() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    screen.add_client(2, false).expect("TEST");
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    server_receiver.try_iter().for_each(drop);
+    screen.clear_scroll_for_client(2).expect("TEST");
+    assert_eq!(requested_modes(&server_receiver), [(1, InputMode::Normal)]);
+    assert!(!has_frozen_copy(&screen));
+    assert!(!screen.active_pane_is_scrolled(1));
+}
+
+#[test]
+fn only_the_wheel_leaves_scroll_mode_at_the_bottom() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    let position = Position::new(2, 5);
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_up_event(position), 1);
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Scroll]
+    );
+    assert!(has_frozen_copy(&screen));
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackBottom);
+    screen
+        .sync_scroll_mode_if_scroll_changed(1, true)
+        .expect("TEST");
+    assert_eq!(requested_modes(&server_receiver), []);
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_up_event(position), 1);
+    select_lines(&mut screen);
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_down_event(position), 3);
+    assert!(!screen.active_pane_is_scrolled(1));
+    assert_eq!(requested_modes(&server_receiver), []);
+    screen.cancel_scroll_selection(1, None).expect("TEST");
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_up_event(position), 1);
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_down_event(position), 1);
+    assert_eq!(
+        deliver_mode_changes(&mut screen, &server_receiver),
+        [InputMode::Normal]
+    );
+    assert!(!has_frozen_copy(&screen));
+}
+
+#[test]
+fn a_frozen_pane_keeps_processing_output_without_a_limit() {
+    let (mut screen, _server_receiver) = screen_with_two_panes_and_scrollback();
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    for line in 0..7_500 {
+        write_to_pane(&mut screen, 1, &format!("new {line}\r\n"));
+    }
+    let cursor_line = |screen: &mut Screen| {
+        move_scroll_cursor(screen, ScrollCursorMotion::ScrollbackBottom);
+        screen
+            .get_active_tab(1)
+            .expect("TEST")
+            .get_active_pane(1)
+            .and_then(|pane| pane.scroll_view())
+            .map(|scroll_view| scroll_view.cursor().line)
+    };
+    assert_eq!(cursor_line(&mut screen), Some(29));
+    screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    assert_eq!(cursor_line(&mut screen), Some(29 + 7_500));
+}
+
+#[test]
+fn entering_a_scrolled_pane_processes_the_output_it_had_held_back() {
+    let (mut screen, server_receiver) = screen_with_two_panes_and_scrollback();
+    let position = Position::new(2, 5);
+    mouse_wheel(&mut screen, MouseEvent::new_scroll_up_event(position), 1);
+    write_to_pane(&mut screen, 1, "held back\r\n");
+    deliver_mode_changes(&mut screen, &server_receiver);
+    assert!(screen.active_pane_is_scrolled(1));
+    screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackBottom);
+    let cursor_line = screen
+        .get_active_tab(1)
+        .expect("TEST")
+        .get_active_pane(1)
+        .and_then(|pane| pane.scroll_view())
+        .map(|scroll_view| scroll_view.cursor().line);
+    assert_eq!(cursor_line, Some(30));
+}
+
+#[test]
+fn leaving_right_after_switching_panes_keeps_the_position_of_the_pane_left_behind() {
+    let (mut screen, _server_receiver) = screen_with_two_panes_and_scrollback();
+    let contents: String = (0..30).map(|line| format!("line {line}\r\n")).collect();
+    write_to_pane(&mut screen, 2, &contents);
+    focus_right_pane(&mut screen);
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    screen.change_mode(InputMode::Pane, None, 1).expect("TEST");
+    focus_left_pane(&mut screen);
+    screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut screen, ScrollCursorMotion::ScrollbackTop);
+    focus_right_pane(&mut screen);
+    screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    assert!(has_frozen_copy(&screen));
+    assert!(screen.active_pane_is_scrolled(1));
+}
+
+struct ScrollScreen {
+    screen: Screen,
+    pty_writer_receiver: Receiver<(PtyWriteInstruction, ErrorContext)>,
+    plugin_receiver: Receiver<(PluginInstruction, ErrorContext)>,
+}
+
+impl ScrollScreen {
+    fn with_pane_output(output: &str) -> Self {
+        let size = Size { cols: 80, rows: 10 };
+        let (mut screen, _tty_stdin_bytes, _server_receiver) =
+            create_new_screen_with_capture(size, true, true, true, true);
+        let (to_pty_writer, pty_writer_receiver): ChannelWithContext<PtyWriteInstruction> =
+            channels::unbounded();
+        let (to_plugin, plugin_receiver): ChannelWithContext<PluginInstruction> =
+            channels::unbounded();
+        screen.bus.senders.to_pty_writer = Some(SenderWithContext::new(to_pty_writer));
+        screen.bus.senders.to_plugin = Some(SenderWithContext::new(to_plugin));
+        add_two_panes(&mut screen);
+        write_to_pane(&mut screen, 1, output);
+        let mut scroll_screen = ScrollScreen {
+            screen,
+            pty_writer_receiver,
+            plugin_receiver,
+        };
+        scroll_screen.bytes_written_to_programs();
+        scroll_screen.made_a_copy();
+        scroll_screen
+    }
+
+    fn bytes_written_to_programs(&mut self) -> Vec<u8> {
+        self.pty_writer_receiver
+            .try_iter()
+            .filter_map(|(instruction, _)| match instruction {
+                PtyWriteInstruction::Write(bytes, ..) => Some(bytes),
+                _ => None,
+            })
+            .flatten()
+            .collect()
+    }
+
+    fn made_a_copy(&mut self) -> bool {
+        self.plugin_receiver
+            .try_iter()
+            .filter(|(instruction, _)| match instruction {
+                PluginInstruction::Update(updates) => updates
+                    .iter()
+                    .any(|(_, _, event)| matches!(event, Event::CopyToClipboard(..))),
+                _ => false,
+            })
+            .count()
+            > 0
+    }
+
+    fn scroll_view(&self) -> &crate::panes::scroll_view::ScrollView {
+        self.screen
+            .get_active_tab(1)
+            .expect("TEST")
+            .get_active_pane(1)
+            .and_then(|pane| pane.scroll_view())
+            .expect("TEST")
+    }
+
+    fn click(&mut self, position: Position) {
+        self.screen
+            .handle_mouse_event(MouseEvent::new_left_press_event(position), 1);
+        self.screen
+            .handle_mouse_event(MouseEvent::new_left_release_event(position), 1);
+    }
+
+    fn drag(&mut self, from: Position, to: Position) {
+        self.screen
+            .handle_mouse_event(MouseEvent::new_left_press_event(from), 1);
+        self.screen
+            .handle_mouse_event(MouseEvent::new_left_motion_event(to), 1);
+        self.screen
+            .handle_mouse_event(MouseEvent::new_left_release_event(to), 1);
+    }
+}
+
+const FULL_SCREEN_PROGRAM_WITH_MOUSE: &str =
+    "\x1b[?1049h\x1b[2J\x1b[Halpha beta\r\ngamma delta\x1b[?1002h\x1b[?1006h";
+
+#[test]
+fn a_frozen_full_screen_program_receives_no_mouse_input() {
+    let mut scroll = ScrollScreen::with_pane_output(FULL_SCREEN_PROGRAM_WITH_MOUSE);
+    scroll.click(Position::new(0, 1));
+    assert!(!scroll.bytes_written_to_programs().is_empty());
+
+    scroll
+        .screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    scroll.click(Position::new(1, 2));
+    assert_eq!(scroll.scroll_view().cursor().line, 1);
+    assert_eq!(scroll.scroll_view().cursor().column, 2);
+    scroll.drag(Position::new(0, 0), Position::new(0, 5));
+    assert_eq!(
+        scroll.scroll_view().selected_text().as_deref(),
+        Some("alpha")
+    );
+    let position = Position::new(1, 2);
+    mouse_wheel(
+        &mut scroll.screen,
+        MouseEvent::new_scroll_up_event(position),
+        2,
+    );
+    mouse_wheel(
+        &mut scroll.screen,
+        MouseEvent::new_scroll_down_event(position),
+        2,
+    );
+    let tab = scroll.screen.get_active_tab_mut(1).expect("TEST");
+    tab.scroll_terminal_up(1).expect("TEST");
+    tab.scroll_terminal_down(1).expect("TEST");
+    for event in [
+        MouseEvent::new_middle_press_event(position),
+        MouseEvent::new_middle_release_event(position),
+        MouseEvent::new_right_press_event(position),
+        MouseEvent::new_right_release_event(position),
+    ] {
+        scroll.screen.handle_mouse_event(event, 1);
+    }
+    assert_eq!(scroll.bytes_written_to_programs(), Vec::<u8>::new());
+
+    scroll
+        .screen
+        .change_mode(InputMode::Normal, None, 1)
+        .expect("TEST");
+    let tab = scroll.screen.get_active_tab_mut(1).expect("TEST");
+    tab.scroll_terminal_up(1).expect("TEST");
+    assert!(!scroll.bytes_written_to_programs().is_empty());
+}
+
+#[test]
+fn a_kept_copy_takes_the_mouse_while_the_mode_is_not_scroll() {
+    let contents: String = (0..30).map(|line| format!("line {line}\r\n")).collect();
+    let output = format!("{contents}\x1b[?1002h\x1b[?1006h");
+    let mut scroll = ScrollScreen::with_pane_output(&output);
+    scroll
+        .screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    mouse_wheel(
+        &mut scroll.screen,
+        MouseEvent::new_scroll_up_event(Position::new(2, 5)),
+        3,
+    );
+    assert!(scroll.screen.active_pane_is_scrolled(1));
+    scroll
+        .screen
+        .change_mode(InputMode::Pane, None, 1)
+        .expect("TEST");
+    scroll.click(Position::new(2, 3));
+    scroll.drag(Position::new(1, 0), Position::new(1, 4));
+    mouse_wheel(
+        &mut scroll.screen,
+        MouseEvent::new_scroll_up_event(Position::new(2, 5)),
+        1,
+    );
+    assert_eq!(scroll.bytes_written_to_programs(), Vec::<u8>::new());
+}
+
+#[test]
+fn an_empty_selection_leaves_the_clipboard_alone() {
+    let mut scroll = ScrollScreen::with_pane_output("\r\ntext");
+    scroll
+        .screen
+        .change_mode(InputMode::Scroll, None, 1)
+        .expect("TEST");
+    move_scroll_cursor(&mut scroll.screen, ScrollCursorMotion::ScrollbackTop);
+    let toggle = |screen: &mut Screen, kind| {
+        screen
+            .get_active_tab_mut(1)
+            .expect("TEST")
+            .toggle_scroll_selection(kind, 1)
+    };
+    let yank = |screen: &mut Screen| {
+        screen
+            .get_active_tab_mut(1)
+            .expect("TEST")
+            .yank_scroll_selection(1)
+            .expect("TEST")
+    };
+
+    toggle(&mut scroll.screen, ScrollSelectionKind::Character);
+    yank(&mut scroll.screen);
+    assert!(!scroll.made_a_copy());
+    assert!(!scroll.scroll_view().has_highlight());
+
+    toggle(&mut scroll.screen, ScrollSelectionKind::Character);
+    scroll
+        .screen
+        .get_active_tab(1)
+        .expect("TEST")
+        .copy_selection(1)
+        .expect("TEST");
+    assert!(!scroll.made_a_copy());
+
+    toggle(&mut scroll.screen, ScrollSelectionKind::Line);
+    assert_eq!(scroll.scroll_view().selected_text().as_deref(), Some("\n"));
+    yank(&mut scroll.screen);
+    assert!(scroll.made_a_copy());
+
+    yank(&mut scroll.screen);
+    yank(&mut scroll.screen);
+    assert!(scroll.made_a_copy());
+}

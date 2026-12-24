@@ -138,7 +138,7 @@ pub struct RgbColor {
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct Action {
-    #[prost(oneof = "action::ActionType", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 156, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196")]
+    #[prost(oneof = "action::ActionType", tags = "1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 156, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 157, 158, 159, 160, 161, 162, 163, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200")]
     pub action_type: ::core::option::Option<action::ActionType>,
 }
 /// Nested message and enum types in `Action`.
@@ -535,6 +535,14 @@ pub mod action {
         ToggleStackListOrientationByPaneId(super::ToggleStackListOrientationByPaneIdAction),
         #[prost(message, tag = "196")]
         DumpDiagnostics(super::DumpDiagnosticsAction),
+        #[prost(message, tag = "197")]
+        MoveScrollCursor(super::MoveScrollCursorAction),
+        #[prost(message, tag = "198")]
+        ToggleScrollSelection(super::ToggleScrollSelectionAction),
+        #[prost(message, tag = "199")]
+        YankScrollSelection(super::YankScrollSelectionAction),
+        #[prost(message, tag = "200")]
+        CancelScrollSelection(super::CancelScrollSelectionAction),
     }
 }
 // Action message definitions (all 92 variants)
@@ -601,6 +609,22 @@ pub struct ScrollToNextPromptAction {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct SelectCommandAtScrollPositionAction {
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MoveScrollCursorAction {
+    #[prost(enumeration = "ScrollCursorMotion", tag = "1")]
+    pub motion: i32,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToggleScrollSelectionAction {
+    #[prost(enumeration = "ScrollSelectionKind", tag = "1")]
+    pub kind: i32,
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct YankScrollSelectionAction {
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct CancelScrollSelectionAction {
 }
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
 pub struct CopyLastCommandOutputAction {
@@ -3198,6 +3222,115 @@ impl SearchDirection {
             "SEARCH_DIRECTION_UNSPECIFIED" => Some(Self::Unspecified),
             "SEARCH_DIRECTION_DOWN" => Some(Self::Down),
             "SEARCH_DIRECTION_UP" => Some(Self::Up),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ScrollCursorMotion {
+    Unspecified = 0,
+    Left = 1,
+    Down = 2,
+    Up = 3,
+    Right = 4,
+    NextWordStart = 5,
+    PreviousWordStart = 6,
+    NextWordEnd = 7,
+    NextLongWordStart = 8,
+    PreviousLongWordStart = 9,
+    NextLongWordEnd = 10,
+    LineStart = 11,
+    FirstNonBlank = 12,
+    LineEnd = 13,
+    ScrollbackTop = 14,
+    ScrollbackTopOnDoublePress = 15,
+    ScrollbackBottom = 16,
+    ViewportTop = 17,
+    ViewportMiddle = 18,
+    ViewportBottom = 19,
+}
+impl ScrollCursorMotion {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SCROLL_CURSOR_MOTION_UNSPECIFIED",
+            Self::Left => "SCROLL_CURSOR_MOTION_LEFT",
+            Self::Down => "SCROLL_CURSOR_MOTION_DOWN",
+            Self::Up => "SCROLL_CURSOR_MOTION_UP",
+            Self::Right => "SCROLL_CURSOR_MOTION_RIGHT",
+            Self::NextWordStart => "SCROLL_CURSOR_MOTION_NEXT_WORD_START",
+            Self::PreviousWordStart => "SCROLL_CURSOR_MOTION_PREVIOUS_WORD_START",
+            Self::NextWordEnd => "SCROLL_CURSOR_MOTION_NEXT_WORD_END",
+            Self::NextLongWordStart => "SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_START",
+            Self::PreviousLongWordStart => "SCROLL_CURSOR_MOTION_PREVIOUS_LONG_WORD_START",
+            Self::NextLongWordEnd => "SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_END",
+            Self::LineStart => "SCROLL_CURSOR_MOTION_LINE_START",
+            Self::FirstNonBlank => "SCROLL_CURSOR_MOTION_FIRST_NON_BLANK",
+            Self::LineEnd => "SCROLL_CURSOR_MOTION_LINE_END",
+            Self::ScrollbackTop => "SCROLL_CURSOR_MOTION_SCROLLBACK_TOP",
+            Self::ScrollbackTopOnDoublePress => "SCROLL_CURSOR_MOTION_SCROLLBACK_TOP_ON_DOUBLE_PRESS",
+            Self::ScrollbackBottom => "SCROLL_CURSOR_MOTION_SCROLLBACK_BOTTOM",
+            Self::ViewportTop => "SCROLL_CURSOR_MOTION_VIEWPORT_TOP",
+            Self::ViewportMiddle => "SCROLL_CURSOR_MOTION_VIEWPORT_MIDDLE",
+            Self::ViewportBottom => "SCROLL_CURSOR_MOTION_VIEWPORT_BOTTOM",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SCROLL_CURSOR_MOTION_UNSPECIFIED" => Some(Self::Unspecified),
+            "SCROLL_CURSOR_MOTION_LEFT" => Some(Self::Left),
+            "SCROLL_CURSOR_MOTION_DOWN" => Some(Self::Down),
+            "SCROLL_CURSOR_MOTION_UP" => Some(Self::Up),
+            "SCROLL_CURSOR_MOTION_RIGHT" => Some(Self::Right),
+            "SCROLL_CURSOR_MOTION_NEXT_WORD_START" => Some(Self::NextWordStart),
+            "SCROLL_CURSOR_MOTION_PREVIOUS_WORD_START" => Some(Self::PreviousWordStart),
+            "SCROLL_CURSOR_MOTION_NEXT_WORD_END" => Some(Self::NextWordEnd),
+            "SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_START" => Some(Self::NextLongWordStart),
+            "SCROLL_CURSOR_MOTION_PREVIOUS_LONG_WORD_START" => Some(Self::PreviousLongWordStart),
+            "SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_END" => Some(Self::NextLongWordEnd),
+            "SCROLL_CURSOR_MOTION_LINE_START" => Some(Self::LineStart),
+            "SCROLL_CURSOR_MOTION_FIRST_NON_BLANK" => Some(Self::FirstNonBlank),
+            "SCROLL_CURSOR_MOTION_LINE_END" => Some(Self::LineEnd),
+            "SCROLL_CURSOR_MOTION_SCROLLBACK_TOP" => Some(Self::ScrollbackTop),
+            "SCROLL_CURSOR_MOTION_SCROLLBACK_TOP_ON_DOUBLE_PRESS" => Some(Self::ScrollbackTopOnDoublePress),
+            "SCROLL_CURSOR_MOTION_SCROLLBACK_BOTTOM" => Some(Self::ScrollbackBottom),
+            "SCROLL_CURSOR_MOTION_VIEWPORT_TOP" => Some(Self::ViewportTop),
+            "SCROLL_CURSOR_MOTION_VIEWPORT_MIDDLE" => Some(Self::ViewportMiddle),
+            "SCROLL_CURSOR_MOTION_VIEWPORT_BOTTOM" => Some(Self::ViewportBottom),
+            _ => None,
+        }
+    }
+}
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+#[repr(i32)]
+pub enum ScrollSelectionKind {
+    Unspecified = 0,
+    Character = 1,
+    Line = 2,
+}
+impl ScrollSelectionKind {
+    /// String value of the enum field names used in the ProtoBuf definition.
+    ///
+    /// The values are not transformed in any way and thus are considered stable
+    /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+    pub fn as_str_name(&self) -> &'static str {
+        match self {
+            Self::Unspecified => "SCROLL_SELECTION_KIND_UNSPECIFIED",
+            Self::Character => "SCROLL_SELECTION_KIND_CHARACTER",
+            Self::Line => "SCROLL_SELECTION_KIND_LINE",
+        }
+    }
+    /// Creates an enum from field names used in the ProtoBuf definition.
+    pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+        match value {
+            "SCROLL_SELECTION_KIND_UNSPECIFIED" => Some(Self::Unspecified),
+            "SCROLL_SELECTION_KIND_CHARACTER" => Some(Self::Character),
+            "SCROLL_SELECTION_KIND_LINE" => Some(Self::Line),
             _ => None,
         }
     }

@@ -1501,6 +1501,7 @@ impl From<crate::input::actions::Action>
             BreakPaneAction,
             BreakPaneLeftAction,
             BreakPaneRightAction,
+            CancelScrollSelectionAction,
             ChangeFloatingPaneCoordinatesAction,
             ClearScreenAction,
             ClearScreenByPaneIdAction,
@@ -1564,6 +1565,7 @@ impl From<crate::input::actions::Action>
             MovePaneBackwardsAction,
             MovePaneBackwardsByPaneIdAction,
             MovePaneByPaneIdAction,
+            MoveScrollCursorAction,
             MoveTabAction,
             MoveTabByTabIdAction,
             MoveTabToPositionAction,
@@ -1668,6 +1670,7 @@ impl From<crate::input::actions::Action>
             TogglePaneInGroupByPaneIdAction,
             TogglePanePinnedAction,
             TogglePanePinnedByPaneIdAction,
+            ToggleScrollSelectionAction,
             ToggleSessionAction,
             ToggleSessionCardAction,
             ToggleStackListOrientationAction,
@@ -1689,6 +1692,7 @@ impl From<crate::input::actions::Action>
             WriteCharsToPaneIdAction,
             WriteKeyToPaneIdAction,
             WriteToPaneIdAction,
+            YankScrollSelectionAction,
         };
         use std::collections::HashMap;
 
@@ -1831,6 +1835,22 @@ impl From<crate::input::actions::Action>
             },
             crate::input::actions::Action::SelectCommandAtScrollPosition => {
                 ActionType::SelectCommandAtScrollPosition(SelectCommandAtScrollPositionAction {})
+            },
+            crate::input::actions::Action::MoveScrollCursor { motion } => {
+                ActionType::MoveScrollCursor(MoveScrollCursorAction {
+                    motion: scroll_cursor_motion_to_proto_i32(motion),
+                })
+            },
+            crate::input::actions::Action::ToggleScrollSelection { kind } => {
+                ActionType::ToggleScrollSelection(ToggleScrollSelectionAction {
+                    kind: scroll_selection_kind_to_proto_i32(kind),
+                })
+            },
+            crate::input::actions::Action::YankScrollSelection => {
+                ActionType::YankScrollSelection(YankScrollSelectionAction {})
+            },
+            crate::input::actions::Action::CancelScrollSelection => {
+                ActionType::CancelScrollSelection(CancelScrollSelectionAction {})
             },
             crate::input::actions::Action::CopyLastCommandOutput => {
                 ActionType::CopyLastCommandOutput(CopyLastCommandOutputAction {})
@@ -2928,6 +2948,22 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Action>
             },
             ActionType::SelectCommandAtScrollPosition(_) => {
                 Ok(crate::input::actions::Action::SelectCommandAtScrollPosition)
+            },
+            ActionType::MoveScrollCursor(action) => {
+                Ok(crate::input::actions::Action::MoveScrollCursor {
+                    motion: proto_i32_to_scroll_cursor_motion(action.motion)?,
+                })
+            },
+            ActionType::ToggleScrollSelection(action) => {
+                Ok(crate::input::actions::Action::ToggleScrollSelection {
+                    kind: proto_i32_to_scroll_selection_kind(action.kind)?,
+                })
+            },
+            ActionType::YankScrollSelection(_) => {
+                Ok(crate::input::actions::Action::YankScrollSelection)
+            },
+            ActionType::CancelScrollSelection(_) => {
+                Ok(crate::input::actions::Action::CancelScrollSelection)
             },
             ActionType::CopyLastCommandOutput(_) => {
                 Ok(crate::input::actions::Action::CopyLastCommandOutput)
@@ -4339,6 +4375,122 @@ fn search_direction_to_proto_i32(direction: crate::input::actions::SearchDirecti
     match direction {
         crate::input::actions::SearchDirection::Up => ProtoSearchDirection::Up as i32,
         crate::input::actions::SearchDirection::Down => ProtoSearchDirection::Down as i32,
+    }
+}
+
+fn scroll_cursor_motion_to_proto_i32(motion: crate::data::ScrollCursorMotion) -> i32 {
+    use crate::client_server_contract::client_server_contract::ScrollCursorMotion as ProtoScrollCursorMotion;
+    match motion {
+        crate::data::ScrollCursorMotion::Left => ProtoScrollCursorMotion::Left as i32,
+        crate::data::ScrollCursorMotion::Down => ProtoScrollCursorMotion::Down as i32,
+        crate::data::ScrollCursorMotion::Up => ProtoScrollCursorMotion::Up as i32,
+        crate::data::ScrollCursorMotion::Right => ProtoScrollCursorMotion::Right as i32,
+        crate::data::ScrollCursorMotion::NextWordStart => {
+            ProtoScrollCursorMotion::NextWordStart as i32
+        },
+        crate::data::ScrollCursorMotion::PreviousWordStart => {
+            ProtoScrollCursorMotion::PreviousWordStart as i32
+        },
+        crate::data::ScrollCursorMotion::NextWordEnd => ProtoScrollCursorMotion::NextWordEnd as i32,
+        crate::data::ScrollCursorMotion::NextLongWordStart => {
+            ProtoScrollCursorMotion::NextLongWordStart as i32
+        },
+        crate::data::ScrollCursorMotion::PreviousLongWordStart => {
+            ProtoScrollCursorMotion::PreviousLongWordStart as i32
+        },
+        crate::data::ScrollCursorMotion::NextLongWordEnd => {
+            ProtoScrollCursorMotion::NextLongWordEnd as i32
+        },
+        crate::data::ScrollCursorMotion::LineStart => ProtoScrollCursorMotion::LineStart as i32,
+        crate::data::ScrollCursorMotion::FirstNonBlank => {
+            ProtoScrollCursorMotion::FirstNonBlank as i32
+        },
+        crate::data::ScrollCursorMotion::LineEnd => ProtoScrollCursorMotion::LineEnd as i32,
+        crate::data::ScrollCursorMotion::ScrollbackTop => {
+            ProtoScrollCursorMotion::ScrollbackTop as i32
+        },
+        crate::data::ScrollCursorMotion::ScrollbackTopOnDoublePress => {
+            ProtoScrollCursorMotion::ScrollbackTopOnDoublePress as i32
+        },
+        crate::data::ScrollCursorMotion::ScrollbackBottom => {
+            ProtoScrollCursorMotion::ScrollbackBottom as i32
+        },
+        crate::data::ScrollCursorMotion::ViewportTop => ProtoScrollCursorMotion::ViewportTop as i32,
+        crate::data::ScrollCursorMotion::ViewportMiddle => {
+            ProtoScrollCursorMotion::ViewportMiddle as i32
+        },
+        crate::data::ScrollCursorMotion::ViewportBottom => {
+            ProtoScrollCursorMotion::ViewportBottom as i32
+        },
+    }
+}
+
+fn proto_i32_to_scroll_cursor_motion(motion: i32) -> Result<crate::data::ScrollCursorMotion> {
+    use crate::client_server_contract::client_server_contract::ScrollCursorMotion as ProtoScrollCursorMotion;
+    let proto_motion = ProtoScrollCursorMotion::try_from(motion)
+        .map_err(|_| anyhow!("Invalid ScrollCursorMotion: {}", motion))?;
+    match proto_motion {
+        ProtoScrollCursorMotion::Left => Ok(crate::data::ScrollCursorMotion::Left),
+        ProtoScrollCursorMotion::Down => Ok(crate::data::ScrollCursorMotion::Down),
+        ProtoScrollCursorMotion::Up => Ok(crate::data::ScrollCursorMotion::Up),
+        ProtoScrollCursorMotion::Right => Ok(crate::data::ScrollCursorMotion::Right),
+        ProtoScrollCursorMotion::NextWordStart => {
+            Ok(crate::data::ScrollCursorMotion::NextWordStart)
+        },
+        ProtoScrollCursorMotion::PreviousWordStart => {
+            Ok(crate::data::ScrollCursorMotion::PreviousWordStart)
+        },
+        ProtoScrollCursorMotion::NextWordEnd => Ok(crate::data::ScrollCursorMotion::NextWordEnd),
+        ProtoScrollCursorMotion::NextLongWordStart => {
+            Ok(crate::data::ScrollCursorMotion::NextLongWordStart)
+        },
+        ProtoScrollCursorMotion::PreviousLongWordStart => {
+            Ok(crate::data::ScrollCursorMotion::PreviousLongWordStart)
+        },
+        ProtoScrollCursorMotion::NextLongWordEnd => {
+            Ok(crate::data::ScrollCursorMotion::NextLongWordEnd)
+        },
+        ProtoScrollCursorMotion::LineStart => Ok(crate::data::ScrollCursorMotion::LineStart),
+        ProtoScrollCursorMotion::FirstNonBlank => {
+            Ok(crate::data::ScrollCursorMotion::FirstNonBlank)
+        },
+        ProtoScrollCursorMotion::LineEnd => Ok(crate::data::ScrollCursorMotion::LineEnd),
+        ProtoScrollCursorMotion::ScrollbackTop => {
+            Ok(crate::data::ScrollCursorMotion::ScrollbackTop)
+        },
+        ProtoScrollCursorMotion::ScrollbackTopOnDoublePress => {
+            Ok(crate::data::ScrollCursorMotion::ScrollbackTopOnDoublePress)
+        },
+        ProtoScrollCursorMotion::ScrollbackBottom => {
+            Ok(crate::data::ScrollCursorMotion::ScrollbackBottom)
+        },
+        ProtoScrollCursorMotion::ViewportTop => Ok(crate::data::ScrollCursorMotion::ViewportTop),
+        ProtoScrollCursorMotion::ViewportMiddle => {
+            Ok(crate::data::ScrollCursorMotion::ViewportMiddle)
+        },
+        ProtoScrollCursorMotion::ViewportBottom => {
+            Ok(crate::data::ScrollCursorMotion::ViewportBottom)
+        },
+        ProtoScrollCursorMotion::Unspecified => Err(anyhow!("Unspecified scroll cursor motion")),
+    }
+}
+
+fn scroll_selection_kind_to_proto_i32(kind: crate::data::ScrollSelectionKind) -> i32 {
+    use crate::client_server_contract::client_server_contract::ScrollSelectionKind as ProtoScrollSelectionKind;
+    match kind {
+        crate::data::ScrollSelectionKind::Character => ProtoScrollSelectionKind::Character as i32,
+        crate::data::ScrollSelectionKind::Line => ProtoScrollSelectionKind::Line as i32,
+    }
+}
+
+fn proto_i32_to_scroll_selection_kind(kind: i32) -> Result<crate::data::ScrollSelectionKind> {
+    use crate::client_server_contract::client_server_contract::ScrollSelectionKind as ProtoScrollSelectionKind;
+    let proto_kind = ProtoScrollSelectionKind::try_from(kind)
+        .map_err(|_| anyhow!("Invalid ScrollSelectionKind: {}", kind))?;
+    match proto_kind {
+        ProtoScrollSelectionKind::Character => Ok(crate::data::ScrollSelectionKind::Character),
+        ProtoScrollSelectionKind::Line => Ok(crate::data::ScrollSelectionKind::Line),
+        ProtoScrollSelectionKind::Unspecified => Err(anyhow!("Unspecified scroll selection kind")),
     }
 }
 

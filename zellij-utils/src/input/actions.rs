@@ -10,7 +10,7 @@ use crate::data::{
     BorderStyleOverride, CommandOrPlugin, Direction, KeyWithModifier, LayoutInfo, NewPanePlacement,
     OriginatingPlugin, PaneId, Resize, UnblockCondition,
 };
-use crate::data::{FloatingPaneCoordinates, InputMode};
+use crate::data::{FloatingPaneCoordinates, InputMode, ScrollCursorMotion, ScrollSelectionKind};
 use crate::home::{find_default_config_dir, get_layout_dir};
 use crate::input::config::{Config, ConfigError, KdlError};
 use crate::input::mouse::MouseEvent;
@@ -257,6 +257,14 @@ pub enum Action {
     ScrollToNextPrompt,
     SelectCommandAtScrollPosition,
     CopyLastCommandOutput,
+    MoveScrollCursor {
+        motion: ScrollCursorMotion,
+    },
+    ToggleScrollSelection {
+        kind: ScrollSelectionKind,
+    },
+    YankScrollSelection,
+    CancelScrollSelection,
     /// Scroll down to bottom in focus pane.
     ScrollToBottom,
     /// Scroll up to top in focus pane.
@@ -855,6 +863,18 @@ fn parse_cli_pane_id(pane_id_str: &str) -> Result<PaneId, String> {
             "Malformed pane id: {pane_id_str}, expecting either a bare integer (eg. 1), a terminal pane id (eg. terminal_1) or a plugin pane id (eg. plugin_1)"
         )
     })
+}
+
+impl Default for ScrollCursorMotion {
+    fn default() -> Self {
+        ScrollCursorMotion::Left
+    }
+}
+
+impl Default for ScrollSelectionKind {
+    fn default() -> Self {
+        ScrollSelectionKind::Character
+    }
 }
 
 impl Default for SearchDirection {

@@ -1,5 +1,5 @@
 use super::prefix_keys::{KeyDelivery, Keystroke, PressedKey};
-use zellij_utils::data::{BareKey, InputMode, KeyWithModifier};
+use zellij_utils::data::{BareKey, InputMode, KeyWithModifier, ScrollCursorMotion};
 use zellij_utils::input::actions::Action;
 use zellij_utils::input::keybinds::Keybinds;
 
@@ -58,6 +58,12 @@ pub(crate) fn popup_action_rule(action: &Action) -> PopupActionRule {
         Action::ScrollToTop => ScrollPopup(PopupScroll::Up(POPUP_EDGE_LINES)),
         Action::ScrollToBottom => ScrollPopup(PopupScroll::Down(POPUP_EDGE_LINES)),
         Action::CloseFocus => ClosePopup,
+        Action::MoveScrollCursor {
+            motion: ScrollCursorMotion::Up,
+        } => ScrollPopup(PopupScroll::Up(1)),
+        Action::MoveScrollCursor {
+            motion: ScrollCursorMotion::Down,
+        } => ScrollPopup(PopupScroll::Down(1)),
         Action::SearchInput { .. }
         | Action::Search { .. }
         | Action::SearchToggleOption { .. }
@@ -66,6 +72,9 @@ pub(crate) fn popup_action_rule(action: &Action) -> PopupActionRule {
         | Action::ScrollToNextPrompt
         | Action::SelectCommandAtScrollPosition
         | Action::CopyLastCommandOutput
+        | Action::MoveScrollCursor { .. }
+        | Action::ToggleScrollSelection { .. }
+        | Action::YankScrollSelection
         | Action::ClearScreen
         | Action::Copy
         | Action::Paste { pane_id: None, .. }
@@ -1089,6 +1098,32 @@ mod tests {
                 ScrollPopup(PopupScroll::Down(POPUP_PAGE_LINES)),
             ),
             (Action::SearchInput { input: vec![1] }, Ignore),
+            (
+                Action::MoveScrollCursor {
+                    motion: ScrollCursorMotion::Up,
+                },
+                ScrollPopup(PopupScroll::Up(1)),
+            ),
+            (
+                Action::MoveScrollCursor {
+                    motion: ScrollCursorMotion::Down,
+                },
+                ScrollPopup(PopupScroll::Down(1)),
+            ),
+            (
+                Action::MoveScrollCursor {
+                    motion: ScrollCursorMotion::Left,
+                },
+                Ignore,
+            ),
+            (
+                Action::ToggleScrollSelection {
+                    kind: zellij_utils::data::ScrollSelectionKind::Line,
+                },
+                Ignore,
+            ),
+            (Action::YankScrollSelection, Ignore),
+            (Action::CancelScrollSelection, Underneath),
             (Action::CloseFocus, ClosePopup),
             (Action::GoToNextTab, Underneath),
             (

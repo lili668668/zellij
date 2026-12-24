@@ -926,6 +926,12 @@ impl KittyGrid {
         }
         self.previous_cell_size = *self.character_cell_size.borrow();
     }
+    pub fn add_refs_for_cloned_placements(&self) {
+        let mut store = self.kitty_image_store.borrow_mut();
+        for placement in &self.placements {
+            store.add_placement_ref(placement.internal_id);
+        }
+    }
     pub fn clear_all_placements(&mut self) {
         let mut store = self.kitty_image_store.borrow_mut();
         for placement in self.placements.drain(..) {

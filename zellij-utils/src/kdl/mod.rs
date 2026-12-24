@@ -10,6 +10,7 @@ use crate::data::{
     ClickedPaneAction, ClickedTabAction, ContextMenuAction, ContextMenuEntry, HiddenBars,
     TAB_POSITION_END,
 };
+use crate::data::{ScrollCursorMotion, ScrollSelectionKind};
 use crate::envs::EnvironmentVariables;
 use crate::home::{find_default_config_dir, get_layout_dir};
 use crate::input::config::{Config, ConfigError, KdlError};
@@ -96,6 +97,8 @@ pub fn action_without_arguments(
         "ScrollToNextPrompt" => Ok(Action::ScrollToNextPrompt),
         "SelectCommandAtScrollPosition" => Ok(Action::SelectCommandAtScrollPosition),
         "CopyLastCommandOutput" => Ok(Action::CopyLastCommandOutput),
+        "YankScrollSelection" => Ok(Action::YankScrollSelection),
+        "CancelScrollSelection" => Ok(Action::CancelScrollSelection),
         "PageScrollUp" => Ok(Action::PageScrollUp),
         "PageScrollDown" => Ok(Action::PageScrollDown),
         "HalfPageScrollUp" => Ok(Action::HalfPageScrollUp),
@@ -701,6 +704,26 @@ impl Action {
                     direction: search_direction,
                 })
             },
+            "MoveScrollCursor" => {
+                let motion = ScrollCursorMotion::from_str(string.as_str()).map_err(|_| {
+                    ConfigError::new_kdl_error(
+                        format!("Invalid motion: '{}'", string),
+                        action_node.span().offset(),
+                        action_node.span().len(),
+                    )
+                })?;
+                Ok(Action::MoveScrollCursor { motion })
+            },
+            "ToggleScrollSelection" => {
+                let kind = ScrollSelectionKind::from_str(string.as_str()).map_err(|_| {
+                    ConfigError::new_kdl_error(
+                        format!("Invalid selection kind: '{}'", string),
+                        action_node.span().offset(),
+                        action_node.span().len(),
+                    )
+                })?;
+                Ok(Action::ToggleScrollSelection { kind })
+            },
             "RenameSession" => Ok(Action::RenameSession { name: string }),
             _ => Err(ConfigError::new_kdl_error(
                 format!("Unsupported action: {}", action_name),
@@ -829,6 +852,18 @@ impl Action {
             Action::SelectCommandAtScrollPosition => {
                 Some(KdlNode::new("SelectCommandAtScrollPosition"))
             },
+            Action::MoveScrollCursor { motion } => {
+                let mut node = KdlNode::new("MoveScrollCursor");
+                node.push(format!("{:?}", motion));
+                Some(node)
+            },
+            Action::ToggleScrollSelection { kind } => {
+                let mut node = KdlNode::new("ToggleScrollSelection");
+                node.push(format!("{:?}", kind));
+                Some(node)
+            },
+            Action::YankScrollSelection => Some(KdlNode::new("YankScrollSelection")),
+            Action::CancelScrollSelection => Some(KdlNode::new("CancelScrollSelection")),
             Action::CopyLastCommandOutput => Some(KdlNode::new("CopyLastCommandOutput")),
             Action::PageScrollUp => Some(KdlNode::new("PageScrollUp")),
             Action::PageScrollDown => Some(KdlNode::new("PageScrollDown")),
@@ -1963,6 +1998,22 @@ impl TryFrom<(&KdlNode, &Options)> for Action {
             "CopyLastCommandOutput" => {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
             },
+            "YankScrollSelection" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "CancelScrollSelection" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "MoveScrollCursor" => parse_kdl_action_char_or_string_arguments!(
+                action_name,
+                action_arguments,
+                kdl_action
+            ),
+            "ToggleScrollSelection" => parse_kdl_action_char_or_string_arguments!(
+                action_name,
+                action_arguments,
+                kdl_action
+            ),
             "PageScrollUp" => {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
             },

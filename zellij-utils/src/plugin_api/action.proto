@@ -261,7 +261,42 @@ message Action {
     SessionPanePayload session_pane_payload = 69;
     bytes session_name_input_payload = 70;
     BarNamesPayload bar_names_payload = 71;
+    MoveScrollCursorPayload move_scroll_cursor_payload = 72;
+    ToggleScrollSelectionPayload toggle_scroll_selection_payload = 73;
   }
+}
+
+message MoveScrollCursorPayload {
+  enum Motion {
+    Left = 0;
+    Down = 1;
+    Up = 2;
+    Right = 3;
+    NextWordStart = 4;
+    PreviousWordStart = 5;
+    NextWordEnd = 6;
+    NextLongWordStart = 7;
+    PreviousLongWordStart = 8;
+    NextLongWordEnd = 9;
+    LineStart = 10;
+    FirstNonBlank = 11;
+    LineEnd = 12;
+    ScrollbackTop = 13;
+    ScrollbackTopOnDoublePress = 14;
+    ScrollbackBottom = 15;
+    ViewportTop = 16;
+    ViewportMiddle = 17;
+    ViewportBottom = 18;
+  }
+  Motion motion = 1;
+}
+
+message ToggleScrollSelectionPayload {
+  enum Kind {
+    Character = 0;
+    Line = 1;
+  }
+  Kind kind = 1;
 }
 
 message BarNamesPayload {
@@ -600,6 +635,10 @@ enum ActionName {
     PasteFromClipboardByPaneId = 154;
     ToggleStackListOrientation = 155;
     ToggleStackListOrientationByPaneId = 156;
+    MoveScrollCursor = 157;
+    ToggleScrollSelection = 158;
+    YankScrollSelection = 159;
+    CancelScrollSelection = 160;
 }
 
 message Position {

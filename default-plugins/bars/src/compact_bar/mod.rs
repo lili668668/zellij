@@ -562,12 +562,20 @@ impl CompactBar {
         let old_mode = client.mode_info.mode;
         let new_mode = mode_info.mode;
         let base_mode = mode_info.base_mode.unwrap_or(InputMode::Normal);
+        let selection_changed = client.mode_info.scroll_selection != mode_info.scroll_selection;
 
         client.mode_info = mode_info;
 
         let lent = self.swap_keybinds(client_id, keybinds);
         for slot_id in self.tooltip_slots_for_client(client_id) {
-            self.handle_tooltip_mode_update(slot_id, client_id, old_mode, new_mode, base_mode);
+            self.handle_tooltip_mode_update(
+                slot_id,
+                client_id,
+                old_mode,
+                new_mode,
+                base_mode,
+                selection_changed,
+            );
         }
         self.handle_main_mode_update(client_id, new_mode, base_mode);
         if lent {
@@ -606,11 +614,12 @@ impl CompactBar {
         old_mode: InputMode,
         new_mode: InputMode,
         base_mode: InputMode,
+        selection_changed: bool,
     ) {
         let persist = self.slots.get(&slot_id).map(|s| s.persist).unwrap_or(false);
         if !persist && (new_mode == base_mode || is_restricted_mode(new_mode)) {
             let _ = close_slot(slot_id);
-        } else if new_mode != old_mode || persist {
+        } else if new_mode != old_mode || selection_changed || persist {
             self.update_tooltip_for_mode_change(slot_id, client_id, new_mode);
         }
     }

@@ -904,6 +904,11 @@ message ModeUpdatePayload {
   optional string remote_client = 23;
   repeated string hidden_bars = 24;
   optional bool prefix_pending = 25;
+  enum ScrollSelection {
+    Character = 0;
+    Line = 1;
+  }
+  optional ScrollSelection scroll_selection = 26;
 }
 
 enum WebSharing {

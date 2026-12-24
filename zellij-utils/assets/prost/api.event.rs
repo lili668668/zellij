@@ -1178,6 +1178,37 @@ pub struct ModeUpdatePayload {
     pub hidden_bars: ::prost::alloc::vec::Vec<::prost::alloc::string::String>,
     #[prost(bool, optional, tag = "25")]
     pub prefix_pending: ::core::option::Option<bool>,
+    #[prost(enumeration = "mode_update_payload::ScrollSelection", optional, tag = "26")]
+    pub scroll_selection: ::core::option::Option<i32>,
+}
+/// Nested message and enum types in `ModeUpdatePayload`.
+pub mod mode_update_payload {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+    #[repr(i32)]
+    pub enum ScrollSelection {
+        Character = 0,
+        Line = 1,
+    }
+    impl ScrollSelection {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Character => "Character",
+                Self::Line => "Line",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "Character" => Some(Self::Character),
+                "Line" => Some(Self::Line),
+                _ => None,
+            }
+        }
+    }
 }
 #[derive(Clone, PartialEq, ::prost::Message)]
 pub struct InputModeKeybinds {

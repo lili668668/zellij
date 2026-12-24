@@ -50,6 +50,8 @@ mod key_delivery;
 mod live_view;
 mod mirror;
 mod popups;
+mod scroll_views;
+use scroll_views::{is_scroll_related_mode, ScrollViews};
 
 use log::{debug, warn};
 use zellij_utils::data::{
@@ -98,6 +100,7 @@ use crate::pane_groups::PaneGroups;
 use crate::panes::alacritty_functions::xparse_color;
 use crate::panes::grid::{namespace_notification_id, Osc99PayloadType, PendingNotification};
 use crate::panes::nested_session_modal::GuestModalShortcuts;
+use crate::panes::scroll_view::ScrollPendingKey;
 use crate::panes::terminal_character::AnsiCode;
 use crate::panes::terminal_pane::{BRACKETED_PASTE_BEGIN, BRACKETED_PASTE_END};
 use crate::session_layout_metadata::{PaneLayoutMetadata, SessionLayoutMetadata};
@@ -124,7 +127,10 @@ use crate::{
     ClientId, ServerInstruction,
 };
 use zellij_utils::{
-    data::{Event, InputMode, ModeInfo, Palette, PaletteColor, PluginCapabilities, Style},
+    data::{
+        Event, InputMode, ModeInfo, Palette, PaletteColor, PluginCapabilities, ScrollCursorMotion,
+        ScrollSelectionKind, Style,
+    },
     errors::{ContextType, ScreenContext},
     input::get_mode_info,
     ipc::{ClientAttributes, PixelDimensions},
@@ -493,6 +499,11 @@ pub enum ScreenInstruction {
     ScrollToNextPrompt(ClientId, Option<NotificationEnd>),
     SelectCommandAtScrollPosition(ClientId, Option<NotificationEnd>),
     CopyLastCommandOutput(ClientId, Option<NotificationEnd>),
+    MoveScrollCursor(ScrollCursorMotion, ClientId, Option<NotificationEnd>),
+    ToggleScrollSelection(ScrollSelectionKind, ClientId, Option<NotificationEnd>),
+    YankScrollSelection(ClientId, Option<NotificationEnd>),
+    CancelScrollSelection(ClientId, Option<NotificationEnd>),
+    ScrollModeKeyPressed(ClientId, Option<ScrollPendingKey>),
     ClearCommandOutputFlash(PaneId),
     PageScrollUp(ClientId, Option<NotificationEnd>),
     PageScrollDown(ClientId, Option<NotificationEnd>),
@@ -1371,6 +1382,11 @@ impl From<&ScreenInstruction> for ScreenContext {
                 ScreenContext::SelectCommandAtScrollPosition
             },
             ScreenInstruction::CopyLastCommandOutput(..) => ScreenContext::CopyLastCommandOutput,
+            ScreenInstruction::MoveScrollCursor(..) => ScreenContext::MoveScrollCursor,
+            ScreenInstruction::ToggleScrollSelection(..) => ScreenContext::ToggleScrollSelection,
+            ScreenInstruction::YankScrollSelection(..) => ScreenContext::YankScrollSelection,
+            ScreenInstruction::CancelScrollSelection(..) => ScreenContext::CancelScrollSelection,
+            ScreenInstruction::ScrollModeKeyPressed(..) => ScreenContext::ScrollModeKeyPressed,
             ScreenInstruction::ClearCommandOutputFlash(..) => {
                 ScreenContext::ClearCommandOutputFlash
             },
@@ -2178,6 +2194,7 @@ pub(crate) struct Screen {
     word_separators: String,
     mouse_scroll_resize: bool,
     scroll_mode_sync: bool,
+    scroll_views: ScrollViews,
     mouse_hover_effects: bool,
     mouse_hover_tips: bool,
     visual_bell: bool,
@@ -2564,6 +2581,7 @@ impl Screen {
             word_separators,
             mouse_scroll_resize,
             scroll_mode_sync,
+            scroll_views: ScrollViews::default(),
             mouse_hover_effects,
             mouse_hover_tips,
             visual_bell,
@@ -5414,6 +5432,9 @@ impl Screen {
     }
 
     fn clear_scroll_for_client(&mut self, client_id: ClientId) -> Result<()> {
+        if let Some(pane_id) = self.get_active_pane_id(&client_id) {
+            self.discard_scroll_view_for_input(pane_id)?;
+        }
         let was_scrolled = self.active_pane_is_scrolled(client_id);
         active_tab_and_connected_client_id!(
             self,
@@ -5443,6 +5464,11 @@ impl Screen {
             .cloned()
             .unwrap_or_else(|| self.default_mode_info.clone());
         mode_info.prefix_pending = prefix_pending;
+        self.update_client_mode_info(mode_info, client_id)?;
+        self.render(None)
+    }
+
+    fn update_client_mode_info(&mut self, mode_info: ModeInfo, client_id: ClientId) -> Result<()> {
         self.mode_info.insert(client_id, mode_info.clone());
         for tab in self.tabs.values_mut() {
             tab.change_mode_info(mode_info.clone(), client_id);
@@ -5450,8 +5476,7 @@ impl Screen {
         for tab in self.tabs.values_mut() {
             tab.update_input_modes()?;
         }
-        self.update_background_plugins_with_mode_info(mode_info, client_id)?;
-        self.render(None)
+        self.update_background_plugins_with_mode_info(mode_info, client_id)
     }
 
     fn update_background_plugins_with_mode_info(
@@ -5990,6 +6015,8 @@ impl Screen {
         // this method does the actual rendering and is triggered by a debounced BackgroundJob (see
         // the render method for more details)
         let err_context = "failed to render screen";
+
+        self.reconcile_scroll_views().non_fatal();
 
         // Separate rendering for regular clients and watchers
         let has_regular_clients = self
@@ -7118,6 +7145,7 @@ impl Screen {
         self.client_mousebinds.remove(&client_id);
         self.last_client_input.remove(&client_id);
         self.last_mouse_positions.remove(&client_id);
+        self.scroll_views.forget_client(client_id);
         let passthrough_panes: Vec<PaneId> = self
             .nested_guest_choices
             .iter()
@@ -8365,6 +8393,14 @@ impl Screen {
         let previous_mode = mode_info.mode;
         mode_info.mode = new_mode;
         mode_info.base_mode = base_mode;
+        let is_mode_sync = self
+            .scroll_views
+            .take_pending_mode_sync(client_id, new_mode);
+        if !is_scroll_related_mode(new_mode) {
+            mode_info.scroll_selection = None;
+        }
+        let returns_to_base_mode =
+            new_mode == base_mode.unwrap_or_else(|| self.default_input_mode());
         let pending_session_rename = if new_mode == InputMode::RenameSession {
             if !self.session_rename_drafts.contains_key(&client_id) {
                 self.session_rename_drafts
@@ -8390,6 +8426,9 @@ impl Screen {
             && !search_related_modes.contains(&mode_info.mode)
         {
             active_tab!(self, client_id, |tab: &mut Tab| tab.clear_search(client_id));
+        }
+        if !is_mode_sync && returns_to_base_mode && is_scroll_related_mode(previous_mode) {
+            self.discard_scroll_view_of_client(client_id);
         }
 
         if mode_info.mode != InputMode::RenameTab {
@@ -8422,6 +8461,13 @@ impl Screen {
         self.style = mode_info.style;
         self.propagate_mode_info(mode_info, client_id)?;
         self.finish_abandoned_tab_name_edits();
+        self.reconcile_scroll_views()?;
+        let returns_from_another_mode = returns_to_base_mode
+            && !is_scroll_related_mode(previous_mode)
+            && !matches!(previous_mode, InputMode::Normal | InputMode::Locked);
+        if returns_from_another_mode && self.has_kept_scroll_position(client_id) {
+            self.sync_scroll_mode_on_focus(client_id)?;
+        }
         if let Some(error_text) = session_rename_error {
             log::error!("{}", error_text);
             self.show_session_rename_error(client_id, error_text);
@@ -8628,17 +8674,14 @@ impl Screen {
         let active_pane_is_scrolled = self.active_pane_is_scrolled(client_id);
         let new_mode = match (current_mode, active_pane_is_scrolled) {
             (mode, true) if mode == default_mode => InputMode::Scroll,
-            (InputMode::Scroll, false) => default_mode,
+            (InputMode::Scroll, false) if self.focus_left_scroll_pane(client_id) => default_mode,
             _ => return Ok(()),
         };
         // Route through the server like SwitchToMode does, so the client's authoritative
         // input mode (current_input_modes, used for keybind resolution) is updated and not
         // just the mode_info used for rendering. A direct change_mode() would desync the
         // two: the status line would show Scroll while keys still resolved in Normal.
-        self.bus
-            .senders
-            .send_to_server(ServerInstruction::ChangeMode(client_id, new_mode, None))
-            .with_context(|| format!("failed to sync scroll mode on focus for client {client_id}"))
+        self.request_mode_sync(client_id, new_mode)
     }
     fn active_pane_is_scrolled(&self, client_id: ClientId) -> bool {
         self.get_active_tab(client_id)
@@ -8650,7 +8693,7 @@ impl Screen {
         client_id: ClientId,
         was_scrolled: bool,
     ) -> Result<()> {
-        if self.active_pane_is_scrolled(client_id) == was_scrolled {
+        if was_scrolled || !self.active_pane_is_scrolled(client_id) {
             return Ok(());
         }
         self.sync_scroll_mode_on_focus(client_id)
@@ -10303,8 +10346,11 @@ impl Screen {
                     }
                     should_render = true;
                 }
-                let _ =
-                    self.sync_scroll_mode_if_scroll_changed(client_id, active_pane_was_scrolled);
+                let _ = if event.wheel_up || event.wheel_down {
+                    self.sync_scroll_mode_after_wheel(client_id, active_pane_was_scrolled)
+                } else {
+                    self.sync_scroll_mode_if_scroll_changed(client_id, active_pane_was_scrolled)
+                };
                 if should_render {
                     self.render(None).non_fatal();
                 }
@@ -12461,6 +12507,7 @@ pub(crate) fn screen_thread_main(
                     .non_fatal();
             },
             ScreenInstruction::EditScrollback(client_id, ansi, completion_tx) => {
+                let edited_pane_id = screen.get_active_pane_id(&client_id);
                 active_tab_and_connected_client_id!(
                     screen,
                     client_id,
@@ -12473,6 +12520,9 @@ pub(crate) fn screen_thread_main(
                     },
                     ?
                 );
+                if let Some(pane_id) = edited_pane_id {
+                    screen.discard_scroll_view_of_pane(pane_id);
+                }
                 screen.render(None)?;
                 screen.log_and_report_session_state()?;
             },
@@ -12558,6 +12608,49 @@ pub(crate) fn screen_thread_main(
                     ?
                 );
                 screen.render(None)?;
+            },
+            ScreenInstruction::MoveScrollCursor(motion, client_id, _completion_tx) => {
+                screen.reconcile_scroll_views()?;
+                active_tab_and_connected_client_id!(
+                    screen,
+                    client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.move_scroll_cursor(motion, client_id),
+                    ?
+                );
+                screen.render(None)?;
+            },
+            ScreenInstruction::ToggleScrollSelection(kind, client_id, _completion_tx) => {
+                screen.reconcile_scroll_views()?;
+                active_tab_and_connected_client_id!(
+                    screen,
+                    client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab
+                        .toggle_scroll_selection(kind, client_id)
+                );
+                screen.report_scroll_selections()?;
+                screen.render(None)?;
+            },
+            ScreenInstruction::YankScrollSelection(client_id, _completion_tx) => {
+                screen.reconcile_scroll_views()?;
+                active_tab_and_connected_client_id!(
+                    screen,
+                    client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab.yank_scroll_selection(client_id),
+                    ?
+                );
+                screen.report_scroll_selections()?;
+                screen.render(None)?;
+            },
+            ScreenInstruction::CancelScrollSelection(client_id, completion_tx) => {
+                screen.cancel_scroll_selection(client_id, completion_tx)?;
+            },
+            ScreenInstruction::ScrollModeKeyPressed(client_id, kept_key) => {
+                active_tab_and_connected_client_id!(
+                    screen,
+                    client_id,
+                    |tab: &mut Tab, client_id: ClientId| tab
+                        .cancel_pending_scroll_key(kept_key, client_id)
+                );
             },
             ScreenInstruction::ClearCommandOutputFlash(pane_id) => {
                 let all_tabs = screen.get_tabs_mut();
@@ -12660,7 +12753,7 @@ pub(crate) fn screen_thread_main(
                     |tab: &mut Tab, client_id: ClientId| tab
                         .handle_scrollwheel_up(&point, 3, client_id), ?
                 );
-                screen.sync_scroll_mode_if_scroll_changed(client_id, was_scrolled)?;
+                screen.sync_scroll_mode_after_wheel(client_id, was_scrolled)?;
                 screen.render(None)?;
             },
             ScreenInstruction::ScrollDown(
@@ -12690,7 +12783,7 @@ pub(crate) fn screen_thread_main(
                     |tab: &mut Tab, client_id: ClientId| tab
                         .handle_scrollwheel_down(&point, 3, client_id), ?
                 );
-                screen.sync_scroll_mode_if_scroll_changed(client_id, was_scrolled)?;
+                screen.sync_scroll_mode_after_wheel(client_id, was_scrolled)?;
                 screen.render(None)?;
             },
             ScreenInstruction::ScrollToBottom(

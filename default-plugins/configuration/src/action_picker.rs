@@ -160,6 +160,28 @@ const RESIZES: &[&str] = &[
 ];
 const SEARCH_DIRECTIONS: &[&str] = &["down", "up"];
 const SEARCH_OPTIONS: &[&str] = &["CaseSensitivity", "WholeWord", "Wrap"];
+const SCROLL_CURSOR_MOTIONS: &[&str] = &[
+    "Left",
+    "Down",
+    "Up",
+    "Right",
+    "NextWordStart",
+    "PreviousWordStart",
+    "NextWordEnd",
+    "NextLongWordStart",
+    "PreviousLongWordStart",
+    "NextLongWordEnd",
+    "LineStart",
+    "FirstNonBlank",
+    "LineEnd",
+    "ScrollbackTop",
+    "ScrollbackTopOnDoublePress",
+    "ScrollbackBottom",
+    "ViewportTop",
+    "ViewportMiddle",
+    "ViewportBottom",
+];
+const SCROLL_SELECTION_KINDS: &[&str] = &["Character", "Line"];
 const FRAME_STYLES: &[&str] = &["full", "titles", "none"];
 const PROMPT_DIRECTIONS: &[&str] = &["previous", "next"];
 const RESIZE_DIRECTIONS: &[&str] = &["increase", "decrease"];
@@ -321,6 +343,32 @@ pub const ACTION_SPECS: &[ActionSpec] = &[
         "Copy the output of the last command",
     ),
     plain("EditScrollback", "Open the scrollback in an editor"),
+    with_args(
+        "MoveScrollCursor",
+        "Move the cursor while scrolling",
+        &[positional(
+            "Motion",
+            ArgKind::Choice(SCROLL_CURSOR_MOTIONS),
+            true,
+        )],
+    ),
+    with_args(
+        "ToggleScrollSelection",
+        "Start or end a selection at the scroll cursor",
+        &[positional(
+            "Kind",
+            ArgKind::Choice(SCROLL_SELECTION_KINDS),
+            true,
+        )],
+    ),
+    plain(
+        "YankScrollSelection",
+        "Copy the selection, or the line when pressed twice",
+    ),
+    plain(
+        "CancelScrollSelection",
+        "Cancel the selection, or leave scroll mode if there is none",
+    ),
     with_args(
         "SearchInput",
         "Type into the search field",
@@ -1830,6 +1878,23 @@ mod tests {
         .unwrap();
         let action = parsed(&text);
         assert_eq!(parsed(&action.to_kdl().unwrap().to_string()), action);
+    }
+
+    #[test]
+    fn every_scroll_cursor_choice_parses() {
+        for name in ["MoveScrollCursor", "ToggleScrollSelection"] {
+            let spec = spec_named(name).unwrap();
+            let ArgKind::Choice(choices) = spec.args[0].kind else {
+                panic!("{} takes a choice", name);
+            };
+            for choice in choices {
+                let text = build_action(&spec, &[choice.to_string()]).unwrap();
+                let written = parsed(&text).to_kdl().unwrap().to_string();
+                let (read_spec, values) = parse_action(&written);
+                assert_eq!(read_spec.name, name, "{}", written);
+                assert_eq!(values, vec![choice.to_string()], "{}", written);
+            }
+        }
     }
 
     #[test]

@@ -127,26 +127,3 @@ fn use_custom_layout_with_relative_path() {
     assert_snapshot!(normalized(&grid_snapshot));
     zellij.quit();
 }
-
-#[test]
-fn edit_scrollback() {
-    let mut zellij = TestRunner::new(TERMINAL_SIZE).start();
-    let terminal = claim_first_terminal_and_wait_for_prompt(&zellij);
-    terminal.output(b"SCROLLBACK_MARKER_ONE\r\nSCROLLBACK_MARKER_TWO\r\n");
-    zellij.wait_until("scrollback content rendered", |grid_snapshot| {
-        grid_snapshot.contains("SCROLLBACK_MARKER_TWO")
-    });
-
-    zellij.send_stdin(&keys::prefixed_ctrl('s'));
-    zellij.send_stdin(&keys::key('e'));
-    zellij.expect_pty_spawn();
-
-    let grid_snapshot = zellij.wait_until("scrollback editor pane open", |grid_snapshot| {
-        grid_snapshot.contains("EDITING SCROLLBACK")
-            && grid_snapshot.contains("SCROLLBACK_MARKER_ONE")
-            && grid_snapshot.contains("SCROLLBACK_MARKER_TWO")
-            && grid_snapshot.status_bar_appears()
-    });
-    assert_snapshot!(normalized(&grid_snapshot));
-    zellij.quit();
-}

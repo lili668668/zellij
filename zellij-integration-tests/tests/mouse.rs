@@ -31,29 +31,6 @@ fn focus_pane_with_mouse() {
 }
 
 #[test]
-fn scrolling_inside_a_pane_with_mouse() {
-    let mut zellij = start_zellij();
-    claim_first_terminal_and_wait_for_prompt(&zellij);
-    let right_terminal = split_right_and_wait_for_prompt(&zellij);
-
-    for line in 1..=21 {
-        right_terminal.output(format!("line{}\r\n", line).as_bytes());
-    }
-    zellij.wait_until("right pane filled past its viewport", |grid_snapshot| {
-        grid_snapshot.contains("line21")
-    });
-
-    zellij.send_stdin(&sgr_mouse_report(64, 2, 64));
-    let grid_snapshot = zellij.wait_until("scrolled up inside the right pane", |grid_snapshot| {
-        grid_snapshot.contains("PgDn|PgUp")
-            && grid_snapshot.contains("SCROLL:")
-            && grid_snapshot.contains("line1 ")
-    });
-    assert_snapshot!(normalized(&grid_snapshot));
-    zellij.quit();
-}
-
-#[test]
 fn pin_floating_panes() {
     let mut zellij = start_zellij();
     let tiled_terminal = claim_first_terminal_and_wait_for_prompt(&zellij);

@@ -211,6 +211,8 @@ pub struct Scene {
     pub nested_descend_keys: Vec<KeyWithModifier>,
     pub pane_frame_style: Option<PaneFrameStyle>,
     pub tabs: Vec<TabInfo>,
+    pub scroll_selection: Option<ScrollSelectionKind>,
+    pub keybinds: Option<KeybindsVec>,
 }
 
 impl Default for Scene {
@@ -232,6 +234,8 @@ impl Default for Scene {
             nested_descend_keys: vec![],
             pane_frame_style: None,
             tabs: tabs(&["Tab #1", "Tab #2", "Tab #3"], 0),
+            scroll_selection: None,
+            keybinds: None,
         }
     }
 }
@@ -249,7 +253,10 @@ impl Scene {
         ModeInfo {
             mode: self.mode,
             base_mode: self.base_mode,
-            keybinds: preset_keybinds(self.preset),
+            keybinds: self
+                .keybinds
+                .clone()
+                .unwrap_or_else(|| preset_keybinds(self.preset)),
             style: self.style(),
             capabilities: PluginCapabilities {
                 arrow_fonts: self.simplified_ui,
@@ -263,6 +270,7 @@ impl Scene {
             host_fullscreen: Some(self.host_fullscreen),
             nested_ascend_keys: self.nested_ascend_keys.clone(),
             nested_descend_keys: self.nested_descend_keys.clone(),
+            scroll_selection: self.scroll_selection,
             ..Default::default()
         }
     }

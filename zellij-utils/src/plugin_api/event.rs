@@ -4,7 +4,8 @@ pub use super::generated_api::api::{
         context_menu_action::Action as ProtobufContextMenuActionKind,
         event::Payload as ProtobufEventPayload,
         layout_parsing_error::ErrorType as ProtobufLayoutParsingErrorType,
-        pane_scrollback_response, ActionCompletePayload as ProtobufActionCompletePayload,
+        mode_update_payload::ScrollSelection as ProtobufScrollSelection, pane_scrollback_response,
+        ActionCompletePayload as ProtobufActionCompletePayload,
         ActivePaneScrollPayload as ProtobufActivePaneScrollPayload,
         AvailableKeybindPresetsPayload as ProtobufAvailableKeybindPresetsPayload,
         AvailableLayoutInfoPayload as ProtobufAvailableLayoutInfoPayload,
@@ -73,8 +74,8 @@ use crate::data::{
     LayoutInfo, LayoutMetadata, ModeInfo, Mouse, NestedSessionEndReason, NestedSessionKeybinds,
     NestedSessionKeybindsError, NestedSessionKeybindsResponse, PaneContents, PaneId, PaneInfo,
     PaneManifest, PaneMetadata, PaneScrollbackResponse, PermissionStatus, PluginCapabilities,
-    PluginInfo, PluginSettingsEntry, SelectedText, SessionInfo, SettingKey, Style, StyledText,
-    TabInfo, TabMetadata, WebServerStatus, WebSharing,
+    PluginInfo, PluginSettingsEntry, ScrollSelectionKind, SelectedText, SessionInfo, SettingKey,
+    Style, StyledText, TabInfo, TabMetadata, WebServerStatus, WebSharing,
 };
 #[allow(hidden_glob_reexports)]
 use crate::data::{HostId, LiveViewRelease, MirrorClosedReason, MirrorState, PaneAddress};
@@ -2841,6 +2842,13 @@ impl TryFrom<ProtobufModeUpdatePayload> for ModeInfo {
             remote_client: protobuf_mode_update_payload.remote_client,
             hidden_bars: HiddenBars::from_names(&protobuf_mode_update_payload.hidden_bars),
             prefix_pending: protobuf_mode_update_payload.prefix_pending,
+            scroll_selection: protobuf_mode_update_payload
+                .scroll_selection
+                .and_then(|kind| ProtobufScrollSelection::try_from(kind).ok())
+                .map(|kind| match kind {
+                    ProtobufScrollSelection::Character => ScrollSelectionKind::Character,
+                    ProtobufScrollSelection::Line => ScrollSelectionKind::Line,
+                }),
         };
         Ok(mode_info)
     }
@@ -2886,6 +2894,10 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
         let remote_client = mode_info.remote_client;
         let hidden_bars = mode_info.hidden_bars.names();
         let prefix_pending = mode_info.prefix_pending;
+        let scroll_selection = mode_info.scroll_selection.map(|kind| match kind {
+            ScrollSelectionKind::Character => ProtobufScrollSelection::Character as i32,
+            ScrollSelectionKind::Line => ProtobufScrollSelection::Line as i32,
+        });
         let protobuf_input_mode_keybinds = keybinds_to_protobuf(mode_info.keybinds);
         Ok(ProtobufModeUpdatePayload {
             current_mode: current_mode as i32,
@@ -2913,6 +2925,7 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
             remote_client,
             hidden_bars,
             prefix_pending,
+            scroll_selection,
         })
     }
 }
@@ -3332,6 +3345,7 @@ fn serialize_mode_update_event_with_non_default_values() {
         remote_client: Some("over SSH from 192.168.1.5".to_owned()),
         hidden_bars: HiddenBars::from_names(&["tab-bar"]),
         prefix_pending: Some(true),
+        scroll_selection: Some(ScrollSelectionKind::Line),
     });
     let protobuf_event: ProtobufEvent = mode_update_event.clone().try_into().unwrap();
     let serialized_protobuf_event = protobuf_event.encode_to_vec();

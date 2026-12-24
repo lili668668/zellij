@@ -91,13 +91,34 @@ keybinds {
     }
     scroll {
         bind "Ctrl s" { SwitchToMode "Normal"; }
-        bind "e" { EditScrollback; SwitchToMode "Normal"; }
-        bind "s" { SwitchToMode "EnterSearch"; SearchInput 0; }
+        bind "a" { EditScrollback; SwitchToMode "Normal"; }
+        bind "s" "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
         bind "Ctrl c" { ScrollToBottom; SwitchToMode "Normal"; }
-        bind "j" "Down" { ScrollDown; }
-        bind "k" "Up" { ScrollUp; }
-        bind "Ctrl f" "PageDown" "Right" "l" { PageScrollDown; }
-        bind "Ctrl b" "PageUp" "Left" "h" { PageScrollUp; }
+        bind "h" "Left" { MoveScrollCursor "Left"; }
+        bind "j" "Down" { MoveScrollCursor "Down"; }
+        bind "k" "Up" { MoveScrollCursor "Up"; }
+        bind "l" "Right" { MoveScrollCursor "Right"; }
+        bind "w" { MoveScrollCursor "NextWordStart"; }
+        bind "b" { MoveScrollCursor "PreviousWordStart"; }
+        bind "e" { MoveScrollCursor "NextWordEnd"; }
+        bind "W" { MoveScrollCursor "NextLongWordStart"; }
+        bind "B" { MoveScrollCursor "PreviousLongWordStart"; }
+        bind "E" { MoveScrollCursor "NextLongWordEnd"; }
+        bind "0" { MoveScrollCursor "LineStart"; }
+        bind "^" { MoveScrollCursor "FirstNonBlank"; }
+        bind "$" { MoveScrollCursor "LineEnd"; }
+        bind "g" { MoveScrollCursor "ScrollbackTopOnDoublePress"; }
+        bind "G" { MoveScrollCursor "ScrollbackBottom"; }
+        bind "H" { MoveScrollCursor "ViewportTop"; }
+        bind "M" { MoveScrollCursor "ViewportMiddle"; }
+        bind "L" { MoveScrollCursor "ViewportBottom"; }
+        bind "v" { ToggleScrollSelection "Character"; }
+        bind "V" { ToggleScrollSelection "Line"; }
+        bind "y" { YankScrollSelection; }
+        bind "Enter" { Copy; SwitchToMode "Normal"; }
+        bind "Esc" { CancelScrollSelection; }
+        bind "Ctrl f" "PageDown" { PageScrollDown; }
+        bind "Ctrl b" "PageUp" { PageScrollUp; }
         bind "d" { HalfPageScrollDown; }
         bind "u" { HalfPageScrollUp; }
         bind "[" { ScrollToPreviousPrompt; }
@@ -110,10 +131,25 @@ keybinds {
     search {
         bind "Ctrl s" { SwitchToMode "Normal"; }
         bind "Ctrl c" { ScrollToBottom; SwitchToMode "Normal"; }
-        bind "j" "Down" { ScrollDown; }
-        bind "k" "Up" { ScrollUp; }
-        bind "Ctrl f" "PageDown" "Right" "l" { PageScrollDown; }
-        bind "Ctrl b" "PageUp" "Left" "h" { PageScrollUp; }
+        bind "h" "Left" { MoveScrollCursor "Left"; }
+        bind "j" "Down" { MoveScrollCursor "Down"; }
+        bind "k" "Up" { MoveScrollCursor "Up"; }
+        bind "l" "Right" { MoveScrollCursor "Right"; }
+        bind "0" { MoveScrollCursor "LineStart"; }
+        bind "^" { MoveScrollCursor "FirstNonBlank"; }
+        bind "$" { MoveScrollCursor "LineEnd"; }
+        bind "g" { MoveScrollCursor "ScrollbackTopOnDoublePress"; }
+        bind "G" { MoveScrollCursor "ScrollbackBottom"; }
+        bind "H" { MoveScrollCursor "ViewportTop"; }
+        bind "M" { MoveScrollCursor "ViewportMiddle"; }
+        bind "L" { MoveScrollCursor "ViewportBottom"; }
+        bind "v" { ToggleScrollSelection "Character"; }
+        bind "V" { ToggleScrollSelection "Line"; }
+        bind "y" { YankScrollSelection; }
+        bind "Enter" { Copy; SwitchToMode "Normal"; }
+        bind "Esc" { CancelScrollSelection; }
+        bind "Ctrl f" "PageDown" { PageScrollDown; }
+        bind "Ctrl b" "PageUp" { PageScrollUp; }
         bind "d" { HalfPageScrollDown; }
         bind "u" { HalfPageScrollUp; }
         bind "[" { ScrollToPreviousPrompt; }

@@ -2652,8 +2652,8 @@ h: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 a: bg=text_unselected.bg
 
 == width 36
- 0 │ SEARCHING   ↓↑  Scroll  ...    │
-   │aaaaaaaaaaabcaddddeffffffffg.....hhh│
+ 0 │ SEARCHING   ←↓↑→  Move  ...    │
+   │aaaaaaaaaaabcaddddddeffffffg.....hhh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2664,9 +2664,9 @@ f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
-== width 54
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  ... │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffg.....│
+== width 48
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  ... │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffg.....│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2676,9 +2676,9 @@ e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 
-== width 72
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  ...    │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffg.....hhh│
+== width 60
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  ... │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffg.....│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2687,11 +2687,10 @@ d: fg=text_unselected.e2 bg=text_unselected.bg bold
 e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-h: bg=text_unselected.bg
 
 == width 84
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  ...     │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffg.....hhhh│
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  ...    │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffg.....hhh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2702,9 +2701,9 @@ f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
-== width 90
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  ...  │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffg.....h│
+== width 96
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  ... │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffg.....│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2713,24 +2712,10 @@ d: fg=text_unselected.e2 bg=text_unselected.bg bold
 e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-h: bg=text_unselected.bg
 
-== width 102
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  ...   │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffg.....hh│
-
-a: fg=text_unselected.e0 bg=ribbon_selected.base bold
-b: fg=ribbon_selected.base bg=text_unselected.e0 bold
-c: fg=text_unselected.e0 bg=text_unselected.e0 bold
-d: fg=text_unselected.e2 bg=text_unselected.bg bold
-e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
-f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
-g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-h: bg=text_unselected.bg
-
-== width 114
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  ...    │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffgdddeffffffg.....hhh│
+== width 108
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  ...  │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffg.....h│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2742,8 +2727,8 @@ g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
 == width 120
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  o  Whole   │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffgdddeffffffgdddefffffffghh│
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  ...     │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffg.....hhhh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2754,9 +2739,47 @@ f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
-== width 168
- 0 │ SEARCHING   ↓↑  Scroll  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words      │
-   │aaaaaaaaaaabcaddddeffffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghhhhh│
+== width 132
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  ...      │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffg.....hhhhh│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+h: bg=text_unselected.bg
+
+== width 138
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  ... │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffgdddeffffffg.....│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+
+== width 150
+ 0 │ SEARCHING   ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  o  Whole      │
+   │aaaaaaaaaaabcaddddddeffffffgdddddeffffffffgddddeffffffgdddddddddddeffffffffgdddddeffffffffgdddeffffffgdddeffffgdddeffffffgdddeffffffgdddefffffffghhhhh│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+f: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
+h: bg=text_unselected.bg
+
+== width 204
+ 0 │ SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words   │
+   │aaaaaaaaaaabcaddddddefffffffffffffgdddddeffffffffgddddefffffffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2780,8 +2803,19 @@ h: bg=text_unselected.bg
 a: bg=text_unselected.bg
 
 == width 36
- 0 │ SEARCHING     ↓↑  Scroll  ...      │
-   │aaaaaaaaaaabcaddddeeeeeeee.....fffff│
+ 0 │ SEARCHING     ←↓↑→  Move  ...      │
+   │aaaaaaaaaaabcaddddddeeeeee.....fffff│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+f: bg=text_unselected.bg
+
+== width 48
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  ...     │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeee.....ffff│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2791,30 +2825,8 @@ e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 f: bg=text_unselected.bg
 
 == width 54
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  ...     │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeee.....ffff│
-
-a: fg=text_unselected.e0 bg=ribbon_selected.base bold
-b: fg=ribbon_selected.base bg=text_unselected.e0 bold
-c: fg=text_unselected.e0 bg=text_unselected.e0 bold
-d: fg=text_unselected.e2 bg=text_unselected.bg bold
-e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
-f: bg=text_unselected.bg
-
-== width 66
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  ...    │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeedddddeeeeeeee.....fff│
-
-a: fg=text_unselected.e0 bg=ribbon_selected.base bold
-b: fg=ribbon_selected.base bg=text_unselected.e0 bold
-c: fg=text_unselected.e0 bg=text_unselected.e0 bold
-d: fg=text_unselected.e2 bg=text_unselected.bg bold
-e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
-f: bg=text_unselected.bg
-
-== width 72
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  ... │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeee.....│
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  ... │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeee.....│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2822,9 +2834,9 @@ c: fg=text_unselected.e0 bg=text_unselected.e0 bold
 d: fg=text_unselected.e2 bg=text_unselected.bg bold
 e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 
-== width 84
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  ...      │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeee.....fffff│
+== width 78
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  ...      │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeee.....fffff│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2834,8 +2846,19 @@ e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 f: bg=text_unselected.bg
 
 == width 90
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  ...   │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeeedddeeeeee.....ff│
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  ...     │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeee.....ffff│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+f: bg=text_unselected.bg
+
+== width 96
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  ...  │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeee.....f│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2845,8 +2868,8 @@ e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 f: bg=text_unselected.bg
 
 == width 102
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  o  Whole │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeeedddeeeeeedddeeeeeedddeeeeeee│
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  ... │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeee.....│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -2854,9 +2877,41 @@ c: fg=text_unselected.e0 bg=text_unselected.e0 bold
 d: fg=text_unselected.e2 bg=text_unselected.bg bold
 e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 
-== width 150
- 0 │ SEARCHING     ↓↑  Scroll  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words    │
-   │aaaaaaaaaaabcaddddeeeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeefff│
+== width 114
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  ...    │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeeedddeeeeee.....fff│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+f: bg=text_unselected.bg
+
+== width 120
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  ... │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeeedddeeeeeedddeeeeee.....│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+
+== width 126
+ 0 │ SEARCHING     ←↓↑→  Move  v|V  Select  yy  Copy  PgDn|PgUp  Scroll  d|u  Scroll  n  Down  p  Up  c  Case  w  Wrap  o  Whole  │
+   │aaaaaaaaaaabcaddddddeeeeeedddddeeeeeeeeddddeeeeeedddddddddddeeeeeeeedddddeeeeeeeedddeeeeeedddeeeedddeeeeeedddeeeeeedddeeeeeeef│
+
+a: fg=text_unselected.e0 bg=ribbon_selected.base bold
+b: fg=ribbon_selected.base bg=text_unselected.e0 bold
+c: fg=text_unselected.e0 bg=text_unselected.e0 bold
+d: fg=text_unselected.e2 bg=text_unselected.bg bold
+e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+f: bg=text_unselected.bg
+
+== width 186
+ 0 │ SEARCHING     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words     │
+   │aaaaaaaaaaabcaddddddeeeeeeeeeeeeedddddeeeeeeeeddddeeeeeeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeeffff│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold

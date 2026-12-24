@@ -147,8 +147,8 @@ c: fg=text_unselected.base bold
 == Default, Rgb, simplified_ui false, Scroll, two rows
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                             │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfghhihhhhhhhhhjcddeddddddddddfccceccdddddfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk│
- 1 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │llmlnnnnnnnnnnnnnnnnnnllllmmlnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnllllmmmmmlnnnnnnnnnnnn.......................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │llmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnllllmmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn......................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -166,8 +166,8 @@ m: fg=text_unselected.e2 bold
 n: fg=text_unselected.base bold
 
 == Default, Rgb, simplified_ui false, Scroll, one row
- 0 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccccccccccccccccccccccccaaaabbbbbacccccccccccc.......................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -201,8 +201,8 @@ c: fg=text_unselected.base bold
 == Default, Rgb, simplified_ui false, Search, two rows
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                             │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfghhihhhhhhhhhjcddeddddddddddfccceccdddddfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │llmmlnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnllllmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnllllmlnnnnnllllmlnnnnnnnnnnnn.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │llmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnllllmmlnnnnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnllllmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnllllmlnnnnnllllmlnnnnnnnnnnnn..................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -220,8 +220,8 @@ m: fg=text_unselected.e2 bold
 n: fg=text_unselected.base bold
 
 == Default, Rgb, simplified_ui false, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -570,8 +570,8 @@ c: fg=text_unselected.base bold
 == Default, EightBit, simplified_ui false, Scroll, two rows
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                             │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfghhihhhhhhhhhjcddeddddddddddfccceccdddddfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk│
- 1 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │llmlnnnnnnnnnnnnnnnnnnllllmmlnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnllllmmmmmlnnnnnnnnnnnn.......................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │llmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnllllmmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn......................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -589,8 +589,8 @@ m: fg=text_unselected.e2 bold
 n: fg=text_unselected.base bold
 
 == Default, EightBit, simplified_ui false, Scroll, one row
- 0 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccccccccccccccccccccccccaaaabbbbbacccccccccccc.......................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -624,8 +624,8 @@ c: fg=text_unselected.base bold
 == Default, EightBit, simplified_ui false, Search, two rows
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                             │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfghhihhhhhhhhhjcddeddddddddddfccceccdddddfkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │llmmlnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnllllmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnllllmlnnnnnllllmlnnnnnnnnnnnn.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │llmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnllllmmlnnnnnnnnnnllllmmmmlmmmmlnnnnnnnnnnnnllllmlmlnnnnnnnnnnnnnnnnnllllmlnnnnnnnnnnnnllllmlnnnnnnnnnnllllmlnnnnnnnnnnnnnnnllllmlnnnnnllllmlnnnnnnnnnnnn..................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -643,8 +643,8 @@ m: fg=text_unselected.e2 bold
 n: fg=text_unselected.base bold
 
 == Default, EightBit, simplified_ui false, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -982,8 +982,8 @@ c: fg=text_unselected.base bold
 == Default, Rgb, simplified_ui true, Scroll, two rows
  0 │ Ctrl a +  <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                                             │
    │aaaaaaaaaabbcbbbbbbbddeddfffffbbcbbbbbbddeddfffffffbbcbbbbbbbgghgggggggggbbcbbbbbbbbbbddeddfffffiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
- 1 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │jjkjlllllllllllllllllljjjjkkjllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjlllllllllllllllllllllllllllllllllljjjjkkkkkjllllllllllll.......................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │jjkkkkjlllllllllllljjjjkjkjllllllljjjjkkjlllllllllljjjjkjlllllllllllllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjllllllllllllllllllllllllllllllllll......................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
@@ -999,8 +999,8 @@ k: fg=text_unselected.e2 bold
 l: fg=text_unselected.base bold
 
 == Default, Rgb, simplified_ui true, Scroll, one row
- 0 │ <s> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <e> Edit scrollback in default editor / <ENTER> Select pane                                                                       │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccccccccccccccccccccccccaaaabbbbbacccccccccccc.......................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -1034,8 +1034,8 @@ c: fg=text_unselected.base bold
 == Default, Rgb, simplified_ui true, Search, two rows
  0 │ Ctrl a +  <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                                                             │
    │aaaaaaaaaabbcbbbbbbbddeddfffffbbcbbbbbbddeddfffffffbbcbbbbbbbgghgggggggggbbcbbbbbbbbbbddeddfffffiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │jjkkjllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjlllllllllllljjjjkjlllllllllljjjjkjllllllllllllllljjjjkjllllljjjjkjllllllllllll.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │jjkkkkjlllllllllllljjjjkjkjllllllljjjjkkjlllllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjlllllllllllljjjjkjlllllllllljjjjkjllllllllllllllljjjjkjllllljjjjkjllllllllllll..................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
@@ -1051,8 +1051,8 @@ k: fg=text_unselected.e2 bold
 l: fg=text_unselected.base bold
 
 == Default, Rgb, simplified_ui true, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -1378,8 +1378,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, Rgb, simplified_ui false, Scroll, two rows
  0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT                                                                                                                  │
    │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaaceffgfffffffffhdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaaciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
- 1 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │jjkjlllllllllllllllllljjjjkkjllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjllllllllllll...................................................................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │jjkkkkjlllllllllllljjjjkjkjllllllljjjjkkjlllllllllljjjjkjlllllllllllllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjllllllllllllllllllllllllllllllllll......................................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -1395,8 +1395,8 @@ k: fg=text_unselected.e2 bold
 l: fg=text_unselected.base bold
 
 == UnlockFirst, Rgb, simplified_ui false, Scroll, one row
- 0 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccc...................................................................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -1430,8 +1430,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, Rgb, simplified_ui false, Search, two rows
  0 │ <Ctrl a> <g> LOCK  <t> TAB  <r> RESIZE  <Ctrl a> <q> QUIT                                                                                                                                                           │
    │aabbbbbbbbbbaaaaaaacdaabaaaaaacdddbddaaaaaaacdddbbbbbbbbbbddaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │ffggfhhhhhhhffffggggfggggfhhhhhhhhhhhhffffgfgfhhhhhhhhhhhhhhhhhffffgfhhhhhhhhhhhhffffgfhhhhhhhhhhffffgfhhhhhhhhhhhhhhhffffgfhhhhhffffgfhhhhhhhhhhhh.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │ffggggfhhhhhhhhhhhhffffgfgfhhhhhhhffffggfhhhhhhhhhhffffggggfggggfhhhhhhhhhhhhffffgfgfhhhhhhhhhhhhhhhhhffffgfhhhhhhhhhhhhffffgfhhhhhhhhhhffffgfhhhhhhhhhhhhhhhffffgfhhhhhffffgfhhhhhhhhhhhh..................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -1443,8 +1443,8 @@ g: fg=text_unselected.e2 bold
 h: fg=text_unselected.base bold
 
 == UnlockFirst, Rgb, simplified_ui false, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -1723,8 +1723,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, EightBit, simplified_ui false, Scroll, two rows
  0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT                                                                                                                  │
    │aabbbbbbbbbbaaaaaaacdddbddaaaaacdaabaaaaaacdddbddaaaaaaaceffgfffffffffhdaabaaaaaaaaaacdddbbbbbbbbbbddaaaaaciiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
- 1 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │jjkjlllllllllllllllllljjjjkkjllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjllllllllllll...................................................................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │jjkkkkjlllllllllllljjjjkjkjllllllljjjjkkjlllllllllljjjjkjlllllllllllllllllljjjjkkkkjkkkkjlllllllllllljjjjkjkjllllllllllllllllljjjjkjllllllllllllllllllllllllllllllllll......................................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -1740,8 +1740,8 @@ k: fg=text_unselected.e2 bold
 l: fg=text_unselected.base bold
 
 == UnlockFirst, EightBit, simplified_ui false, Scroll, one row
- 0 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccc...................................................................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -1775,8 +1775,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, EightBit, simplified_ui false, Search, two rows
  0 │ <Ctrl a> <g> LOCK  <t> TAB  <r> RESIZE  <Ctrl a> <q> QUIT                                                                                                                                                           │
    │aabbbbbbbbbbaaaaaaacdaabaaaaaacdddbddaaaaaaacdddbbbbbbbbbbddaaaaaceeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │ffggfhhhhhhhffffggggfggggfhhhhhhhhhhhhffffgfgfhhhhhhhhhhhhhhhhhffffgfhhhhhhhhhhhhffffgfhhhhhhhhhhffffgfhhhhhhhhhhhhhhhffffgfhhhhhffffgfhhhhhhhhhhhh.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │ffggggfhhhhhhhhhhhhffffgfgfhhhhhhhffffggfhhhhhhhhhhffffggggfggggfhhhhhhhhhhhhffffgfgfhhhhhhhhhhhhhhhhhffffgfhhhhhhhhhhhhffffgfhhhhhhhhhhffffgfhhhhhhhhhhhhhhhffffgfhhhhhffffgfhhhhhhhhhhhh..................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -1788,8 +1788,8 @@ g: fg=text_unselected.e2 bold
 h: fg=text_unselected.base bold
 
 == UnlockFirst, EightBit, simplified_ui false, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -2062,8 +2062,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, Rgb, simplified_ui true, Scroll, two rows
  0 │ <Ctrl a> <g> LOCK  <p> PANE  <t> TAB  <r> RESIZE  <s> SEARCH  <o> SESSION  <Ctrl a> <q> QUIT                                                                                                                               │
    │aabbbbbbbbbbaaaaaaaccdcceeeeeaabaaaaaaccdcceeeeeeeffgfffffffffaabaaaaaaaaaaccddddddddddcceeeeehhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh│
- 1 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │iijikkkkkkkkkkkkkkkkkkiiiijjikkkkkkkiiiijjjjijjjjikkkkkkkkkkkkiiiijijikkkkkkkkkkkkkkkkkiiiijikkkkkkkkkkkk...................................................................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │iijjjjikkkkkkkkkkkkiiiijijikkkkkkkiiiijjikkkkkkkkkkiiiijikkkkkkkkkkkkkkkkkkiiiijjjjijjjjikkkkkkkkkkkkiiiijijikkkkkkkkkkkkkkkkkiiiijikkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk......................................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -2078,8 +2078,8 @@ j: fg=text_unselected.e2 bold
 k: fg=text_unselected.base bold
 
 == UnlockFirst, Rgb, simplified_ui true, Scroll, one row
- 0 │ <f> Enter search term / <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <s> Select pane                                                                                                                   │
-   │aabaccccccccccccccccccaaaabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccc...................................................................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / </> Enter search term / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <a> Edit scrollback in default editor                                                      │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabaccccccccccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabacccccccccccccccccccccccccccccccccc......................................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold
@@ -2113,8 +2113,8 @@ c: fg=text_unselected.base bold
 == UnlockFirst, Rgb, simplified_ui true, Search, two rows
  0 │ <Ctrl a> <g> LOCK  <t> TAB  <r> RESIZE  <Ctrl a> <q> QUIT                                                                                                                                                                  │
    │aabbbbbbbbbbaaaaaaaaabaaaaaaccdcceeeeeeeccddddddddddcceeeeefffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff│
- 1 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │gghhgiiiiiiigggghhhhghhhhgiiiiiiiiiiiigggghghgiiiiiiiiiiiiiiiiigggghgiiiiiiiiiiiigggghgiiiiiiiiiigggghgiiiiiiiiiiiiiiigggghgiiiiigggghgiiiiiiiiiiii.........................................................................│
+ 1 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │gghhhhgiiiiiiiiiiiigggghghgiiiiiiigggghhgiiiiiiiiiigggghhhhghhhhgiiiiiiiiiiiigggghghgiiiiiiiiiiiiiiiiigggghgiiiiiiiiiiiigggghgiiiiiiiiiigggghgiiiiiiiiiiiiiiigggghgiiiiigggghgiiiiiiiiiiii..................................│
 
 a: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 b: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
@@ -2127,8 +2127,8 @@ h: fg=text_unselected.e2 bold
 i: fg=text_unselected.base bold
 
 == UnlockFirst, Rgb, simplified_ui true, Search, one row
- 0 │ <↓↑> Scroll / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                                                         │
-   │aabbacccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc.........................................................................│
+ 0 │ <←↓↑→> Move cursor / <v|V> Select / <yy> Copy line / <PgDn|PgUp> Scroll page / <d|u> Scroll half page / <n> Search down / <p> Search up / <c> Case sensitive / <w> Wrap / <o> Whole words                                  │
+   │aabbbbaccccccccccccaaaababacccccccaaaabbaccccccccccaaaabbbbabbbbaccccccccccccaaaababacccccccccccccccccaaaabaccccccccccccaaaabaccccccccccaaaabacccccccccccccccaaaabacccccaaaabacccccccccccc..................................│
 
 a: fg=text_unselected.base
 b: fg=text_unselected.e2 bold

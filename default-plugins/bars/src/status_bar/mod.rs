@@ -7,6 +7,7 @@ pub(crate) mod system_stats;
 mod tip;
 
 use crate::painting::{Ink, PaintStyle, Painted, PaintedLine};
+use crate::scroll_hints::pressed_twice_label;
 use std::collections::BTreeMap;
 use std::fmt::{Display, Error, Formatter};
 use zellij_tile::prelude::actions::Action;
@@ -811,6 +812,17 @@ pub fn action_key_group(
         ret.extend(action_key(keymap, action));
     }
     ret
+}
+
+pub fn style_key_pressed_twice(key: &KeyWithModifier) -> Vec<Painted<'static>> {
+    vec![
+        PaintStyle::new().fg(Ink::Base).paint("<"),
+        PaintStyle::new()
+            .fg(Ink::Emphasis(2))
+            .bold()
+            .paint(pressed_twice_label(key, " ")),
+        PaintStyle::new().fg(Ink::Base).paint(">"),
+    ]
 }
 
 pub fn style_key_with_modifier(keyvec: &[KeyWithModifier]) -> Vec<Painted<'static>> {

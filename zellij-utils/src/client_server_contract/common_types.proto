@@ -360,6 +360,10 @@ message Action {
     ToggleStackListOrientationAction toggle_stack_list_orientation = 194;
     ToggleStackListOrientationByPaneIdAction toggle_stack_list_orientation_by_pane_id = 195;
     DumpDiagnosticsAction dump_diagnostics = 196;
+    MoveScrollCursorAction move_scroll_cursor = 197;
+    ToggleScrollSelectionAction toggle_scroll_selection = 198;
+    YankScrollSelectionAction yank_scroll_selection = 199;
+    CancelScrollSelectionAction cancel_scroll_selection = 200;
   }
 }
 
@@ -388,6 +392,10 @@ message ScrollToTopAction {}
 message ScrollToPreviousPromptAction {}
 message ScrollToNextPromptAction {}
 message SelectCommandAtScrollPositionAction {}
+message MoveScrollCursorAction { ScrollCursorMotion motion = 1; }
+message ToggleScrollSelectionAction { ScrollSelectionKind kind = 1; }
+message YankScrollSelectionAction {}
+message CancelScrollSelectionAction {}
 message CopyLastCommandOutputAction {}
 message PageScrollUpAction {}
 message PageScrollDownAction {}
@@ -1211,6 +1219,35 @@ enum SearchDirection {
   SEARCH_DIRECTION_UNSPECIFIED = 0;
   SEARCH_DIRECTION_DOWN = 1;   // Changed from FORWARD to match Rust enum
   SEARCH_DIRECTION_UP = 2;     // Changed from BACKWARD to match Rust enum
+}
+
+enum ScrollCursorMotion {
+  SCROLL_CURSOR_MOTION_UNSPECIFIED = 0;
+  SCROLL_CURSOR_MOTION_LEFT = 1;
+  SCROLL_CURSOR_MOTION_DOWN = 2;
+  SCROLL_CURSOR_MOTION_UP = 3;
+  SCROLL_CURSOR_MOTION_RIGHT = 4;
+  SCROLL_CURSOR_MOTION_NEXT_WORD_START = 5;
+  SCROLL_CURSOR_MOTION_PREVIOUS_WORD_START = 6;
+  SCROLL_CURSOR_MOTION_NEXT_WORD_END = 7;
+  SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_START = 8;
+  SCROLL_CURSOR_MOTION_PREVIOUS_LONG_WORD_START = 9;
+  SCROLL_CURSOR_MOTION_NEXT_LONG_WORD_END = 10;
+  SCROLL_CURSOR_MOTION_LINE_START = 11;
+  SCROLL_CURSOR_MOTION_FIRST_NON_BLANK = 12;
+  SCROLL_CURSOR_MOTION_LINE_END = 13;
+  SCROLL_CURSOR_MOTION_SCROLLBACK_TOP = 14;
+  SCROLL_CURSOR_MOTION_SCROLLBACK_TOP_ON_DOUBLE_PRESS = 15;
+  SCROLL_CURSOR_MOTION_SCROLLBACK_BOTTOM = 16;
+  SCROLL_CURSOR_MOTION_VIEWPORT_TOP = 17;
+  SCROLL_CURSOR_MOTION_VIEWPORT_MIDDLE = 18;
+  SCROLL_CURSOR_MOTION_VIEWPORT_BOTTOM = 19;
+}
+
+enum ScrollSelectionKind {
+  SCROLL_SELECTION_KIND_UNSPECIFIED = 0;
+  SCROLL_SELECTION_KIND_CHARACTER = 1;
+  SCROLL_SELECTION_KIND_LINE = 2;
 }
 
 enum SearchOption {

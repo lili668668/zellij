@@ -6,6 +6,7 @@ mod link;
 mod mode_hints;
 mod output;
 mod painting;
+mod scroll_hints;
 mod session_indicator;
 mod status_bar;
 mod tab_bar;

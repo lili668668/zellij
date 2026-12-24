@@ -7,7 +7,10 @@ use crate::panes::LinkHandler;
 use crate::panes::{
     grid::{Grid, PendingNotification},
     nested_session_modal::GuestModalShortcuts,
-    terminal_character::{render_first_run_banner, TerminalCharacter, EMPTY_TERMINAL_CHARACTER},
+    scroll_view::ScrollView,
+    terminal_character::{
+        render_first_run_banner, CursorShape, TerminalCharacter, EMPTY_TERMINAL_CHARACTER,
+    },
 };
 use crate::pty::VteBytes;
 use crate::route::NotificationEnd;
@@ -131,6 +134,7 @@ type IsFirstRun = bool;
 #[allow(clippy::too_many_arguments)]
 pub struct TerminalPane {
     pub grid: Grid,
+    scroll_view: Option<Box<ScrollView>>,
     program_resized_at: Option<Instant>,
     pub pid: u32,
     pub selectable: bool,
@@ -233,7 +237,11 @@ impl Pane for TerminalPane {
         self.reflow_lines();
     }
     fn handle_pty_bytes(&mut self, bytes: VteBytes) {
-        self.set_should_render(true);
+        if self.scroll_view.is_some() {
+            self.grid.note_change();
+        } else {
+            self.set_should_render(true);
+        }
         self.grid.forget_cursor_pulled_back_by_reflow();
         let bytes = if std::mem::take(&mut self.held_escape) {
             let mut joined = Vec::with_capacity(bytes.len() + 1);
@@ -354,17 +362,16 @@ impl Pane for TerminalPane {
             return None;
         }
         let Offset { top, left, .. } = self.content_offset;
-        self.grid
-            .cursor_coordinates()
+        self.shown_cursor_coordinates()
             .filter(|(x, y, _)| self.cursor_is_in_the_visible_area(*x, *y))
             .map(|(x, y, is_visible)| (x + left, y + top, is_visible))
     }
     fn is_mid_frame(&self) -> bool {
-        self.grid.is_mid_frame()
+        self.shown_grid().is_mid_frame()
     }
     fn synchronized_render_deadline(&self) -> Option<std::time::Instant> {
         if self.should_render() && self.get_content_rows() > 0 && self.get_content_columns() > 0 {
-            self.grid.synchronized_render_deadline()
+            self.shown_grid().synchronized_render_deadline()
         } else {
             None
         }
@@ -374,7 +381,7 @@ impl Pane for TerminalPane {
         text: Vec<u8>,
         client_id: Option<ClientId>,
     ) -> Option<AdjustedPaste> {
-        self.reset_selection(client_id);
+        self.grid.reset_selection();
         let in_guest_modal = client_id.is_some_and(|c| self.guest_modal.contains_key(&c));
         if self.is_held.is_some() || in_guest_modal {
             return None;
@@ -401,7 +408,7 @@ impl Pane for TerminalPane {
         // here we match against those cases - if need be, we adjust the input and if not
         // we send back the original input
 
-        self.reset_selection(client_id);
+        self.grid.reset_selection();
         if !self.grid.bracketed_paste_mode {
             // Zellij itself operates in bracketed paste mode, so the terminal sends these
             // instructions (bracketed paste start and bracketed paste end respectively)
@@ -533,10 +540,10 @@ impl Pane for TerminalPane {
         self.geom_override
     }
     fn should_render(&self) -> bool {
-        self.grid.should_render
+        self.shown_grid().should_render
     }
     fn set_should_render(&mut self, should_render: bool) {
-        self.grid.should_render = should_render;
+        self.shown_grid_mut().should_render = should_render;
         if should_render {
             self.grid.note_change();
         }
@@ -545,7 +552,7 @@ impl Pane for TerminalPane {
         // this marks the pane for a full re-render, rather than just rendering the
         // diff as it usually does with the OutputBuffer
         self.frame.clear();
-        self.grid.render_full_viewport();
+        self.shown_grid_mut().render_full_viewport();
     }
     fn selectable(&self) -> bool {
         self.selectable
@@ -554,6 +561,11 @@ impl Pane for TerminalPane {
         self.selectable = selectable;
     }
     fn set_pane_default_colors(&mut self, fg: Option<String>, bg: Option<String>) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view
+                .grid_mut()
+                .set_pane_default_colors(fg.clone(), bg.clone());
+        }
         self.grid.set_pane_default_colors(fg, bg);
         self.set_should_render(true);
     }
@@ -579,8 +591,12 @@ impl Pane for TerminalPane {
             if rows < 1 || columns < 1 {
                 return Ok(None);
             }
-            let full_redraw = self.grid.will_render_all_lines();
-            match self.grid.render(content_x, content_y, &self.style) {
+            let full_redraw = self.shown_grid().will_render_all_lines();
+            let grid = match self.scroll_view.as_mut() {
+                Some(scroll_view) => scroll_view.grid_mut(),
+                None => &mut self.grid,
+            };
+            match grid.render(content_x, content_y, &self.style) {
                 Ok(rendered_assets) => {
                     if rendered_assets.is_some() {
                         self.set_should_render(false);
@@ -629,16 +645,17 @@ impl Pane for TerminalPane {
             && !self.search_term.is_empty()
         {
             let mut modifier_text = String::new();
-            if self.grid.search_results.has_modifiers_set() {
+            let search_results = &self.shown_grid().search_results;
+            if search_results.has_modifiers_set() {
                 let mut modifiers = Vec::new();
                 modifier_text.push_str(" [");
-                if self.grid.search_results.case_insensitive {
+                if search_results.case_insensitive {
                     modifiers.push("c")
                 }
-                if self.grid.search_results.whole_word_only {
+                if search_results.whole_word_only {
                     modifiers.push("o")
                 }
-                if self.grid.search_results.wrap_search {
+                if search_results.wrap_search {
                     modifiers.push("w")
                 }
                 modifier_text.push_str(&modifiers.join(", "));
@@ -677,7 +694,7 @@ impl Pane for TerminalPane {
         let is_pinned = frame_geom.is_pinned;
         let mut frame = PaneFrame::new(
             frame_geom.into(),
-            self.grid.scrollback_position_and_length(),
+            self.shown_grid().scrollback_position_and_length(),
             pane_title,
             frame_params,
         )
@@ -701,7 +718,7 @@ impl Pane for TerminalPane {
             Some(last_frame) => {
                 if &frame != last_frame {
                     if frame.omits_title() && !last_frame.omits_title() {
-                        self.grid.update_line_for_rendering(0);
+                        self.shown_grid_mut().update_line_for_rendering(0);
                         self.set_should_render(true);
                     }
                     if !self.borderless {
@@ -735,10 +752,11 @@ impl Pane for TerminalPane {
         let Some((cursor_x, cursor_y, true)) = self.cursor_coordinates() else {
             return None;
         };
-        let mut character_under_cursor = self
-            .grid
-            .get_character_under_cursor()
-            .unwrap_or(EMPTY_TERMINAL_CHARACTER);
+        let mut character_under_cursor = match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.character_under_cursor(),
+            None => self.grid.get_character_under_cursor(),
+        }
+        .unwrap_or(EMPTY_TERMINAL_CHARACTER);
         character_under_cursor.styles.update(|styles| {
             styles.background = Some(cursor_color.into());
             styles.foreground = Some(text_color.into());
@@ -840,47 +858,159 @@ impl Pane for TerminalPane {
         self.grid.clear_screen()
     }
     fn scroll_up(&mut self, count: usize, _client_id: ClientId) {
-        self.grid.move_viewport_up(count);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.grid_mut().move_viewport_up(count);
+                scroll_view.keep_cursor_in_view();
+            },
+            None => self.grid.move_viewport_up(count),
+        }
         self.set_should_render(true);
     }
     fn scroll_down(&mut self, count: usize, _client_id: ClientId) {
-        self.grid.move_viewport_down(count);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.grid_mut().move_viewport_down(count);
+                scroll_view.keep_cursor_in_view();
+            },
+            None => self.grid.move_viewport_down(count),
+        }
         self.set_should_render(true);
+    }
+    fn page_scroll_up(&mut self, count: usize, client_id: ClientId) {
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.page_up(count);
+                self.set_should_render(true);
+            },
+            None => self.scroll_up(count, client_id),
+        }
+    }
+    fn page_scroll_down(&mut self, count: usize, client_id: ClientId) {
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.page_down(count);
+                self.set_should_render(true);
+            },
+            None => self.scroll_down(count, client_id),
+        }
     }
     fn scroll_left(&mut self, _count: usize, _client_id: ClientId) {}
     fn scroll_right(&mut self, _count: usize, _client_id: ClientId) {}
     fn scroll_to_previous_prompt(&mut self, _client_id: ClientId) {
-        if self.grid.scroll_to_previous_prompt() {
-            self.set_should_render(true);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.scroll_to_previous_prompt();
+                self.set_should_render(true);
+            },
+            None => {
+                if self.grid.scroll_to_previous_prompt() {
+                    self.set_should_render(true);
+                }
+            },
         }
     }
     fn scroll_to_next_prompt(&mut self, _client_id: ClientId) {
-        if self.grid.scroll_to_next_prompt() {
-            self.set_should_render(true);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.scroll_to_next_prompt();
+                self.set_should_render(true);
+            },
+            None => {
+                if self.grid.scroll_to_next_prompt() {
+                    self.set_should_render(true);
+                }
+            },
         }
     }
     fn select_command_at_scroll_position(&mut self, _client_id: ClientId) {
-        if self.grid.select_command_at_scroll_position() {
+        if self.shown_grid_mut().select_command_at_scroll_position() {
+            if let Some(scroll_view) = self.scroll_view.as_mut() {
+                scroll_view.keep_grid_highlight_only();
+            }
             self.set_should_render(true);
         }
     }
     fn copy_last_command_output(&mut self) -> Option<String> {
-        let (output, start, end) = self.grid.last_completed_command_output()?;
-        self.grid.set_command_output_flash(start, end);
+        let grid = self.shown_grid_mut();
+        let (output, start, end) = grid.last_completed_command_output()?;
+        grid.set_command_output_flash(start, end);
+        if self.scroll_view.is_some() {
+            self.grid.flash_command_output(&output);
+        }
         self.set_should_render(true);
         Some(output)
     }
     fn clear_command_output_flash(&mut self) {
-        if self.grid.clear_command_output_flash() {
+        let cleared_in_live_grid = self.grid.clear_command_output_flash();
+        let cleared_in_scroll_view = self
+            .scroll_view
+            .as_mut()
+            .is_some_and(|scroll_view| scroll_view.grid_mut().clear_command_output_flash());
+        if cleared_in_live_grid || cleared_in_scroll_view {
             self.set_should_render(true);
         }
     }
     fn clear_scroll(&mut self) {
-        self.grid.reset_viewport();
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.grid_mut().reset_viewport();
+                scroll_view.keep_cursor_in_view();
+            },
+            None => self.grid.reset_viewport(),
+        }
         self.set_should_render(true);
     }
     fn is_scrolled(&self) -> bool {
+        match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.is_scrolled(),
+            None => self.grid.is_scrolled,
+        }
+    }
+    fn is_live_scrolled(&self) -> bool {
         self.grid.is_scrolled
+    }
+    fn scroll_view(&self) -> Option<&ScrollView> {
+        self.scroll_view.as_deref()
+    }
+    fn scroll_view_mut(&mut self) -> Option<&mut ScrollView> {
+        self.scroll_view.as_deref_mut()
+    }
+    fn create_scroll_view(&mut self) -> bool {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.activate();
+            return false;
+        }
+        self.scroll_view = Some(Box::new(ScrollView::new(&self.grid)));
+        self.grid.reset_selection();
+        let live_grid_was_scrolled = self.grid.is_scrolled;
+        if live_grid_was_scrolled {
+            self.grid.reset_viewport();
+        }
+        self.set_should_render(true);
+        live_grid_was_scrolled
+    }
+    fn release_scroll_view(&mut self) {
+        let Some(scroll_view) = self.scroll_view.as_mut() else {
+            return;
+        };
+        let was_active = scroll_view.is_active();
+        if was_active {
+            scroll_view.deactivate();
+        }
+        if !scroll_view.is_scrolled() {
+            self.discard_scroll_view();
+        } else if was_active {
+            self.set_should_render(true);
+        }
+    }
+    fn discard_scroll_view(&mut self) {
+        if self.scroll_view.take().is_some() {
+            self.search_term.clear();
+            self.grid.reset_viewport();
+            self.grid.render_full_viewport();
+            self.set_should_render(true);
+        }
     }
 
     fn active_at(&self) -> Instant {
@@ -891,7 +1021,11 @@ impl Pane for TerminalPane {
         self.active_at = time;
     }
     fn cursor_shape_csi(&self) -> String {
-        self.grid.cursor_shape().get_csi_str().to_string()
+        let cursor_shape = match self.scroll_view.as_ref() {
+            Some(scroll_view) if scroll_view.is_active() => CursorShape::Block,
+            _ => self.grid.cursor_shape(),
+        };
+        cursor_shape.get_csi_str().to_string()
     }
     fn drain_messages_to_pty(&mut self) -> Vec<Vec<u8>> {
         self.grid.pending_messages_to_pty.drain(..).collect()
@@ -1058,49 +1192,80 @@ impl Pane for TerminalPane {
     }
 
     fn set_selection_options(&mut self, osc133_command_selection: bool, word_separators: &str) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view
+                .grid_mut()
+                .set_selection_options(osc133_command_selection, word_separators);
+        }
         self.grid
             .set_selection_options(osc133_command_selection, word_separators);
     }
 
     fn start_selection(&mut self, start: &Position, _client_id: ClientId) {
-        self.grid.start_selection(start);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => scroll_view.mouse_press(start),
+            None => self.grid.start_selection(start),
+        }
         self.set_should_render(true);
     }
 
     fn update_selection(&mut self, to: &Position, _client_id: ClientId) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.mouse_drag(to);
+        }
+        let grid_height = self.shown_grid().height;
         let should_scroll = self.selection_scrolled_at.elapsed()
             >= time::Duration::from_millis(SELECTION_SCROLL_INTERVAL_MS);
         let cursor_at_the_bottom = to.line.0 < 0 && should_scroll;
-        let cursor_at_the_top = to.line.0 as usize >= self.grid.height && should_scroll;
-        let cursor_in_the_middle = to.line.0 >= 0 && (to.line.0 as usize) < self.grid.height;
+        let cursor_at_the_top = to.line.0 as usize >= grid_height && should_scroll;
+        let cursor_in_the_middle = to.line.0 >= 0 && (to.line.0 as usize) < grid_height;
 
         // TODO: check how far up/down mouse is relative to pane, to increase scroll lines?
         if cursor_at_the_bottom {
-            self.grid.scroll_up_one_line();
+            self.shown_grid_mut().scroll_up_one_line();
             self.selection_scrolled_at = time::Instant::now();
             self.set_should_render(true);
         } else if cursor_at_the_top {
-            self.grid.scroll_down_one_line();
+            self.shown_grid_mut().scroll_down_one_line();
             self.selection_scrolled_at = time::Instant::now();
             self.set_should_render(true);
         } else if cursor_in_the_middle {
             // here we'll only render if the selection was updated, and that'll be handled by the
             // grid
-            self.grid.update_selection(to);
+            self.shown_grid_mut().update_selection(to);
+        }
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.keep_cursor_in_view();
         }
     }
 
     fn end_selection(&mut self, end: &Position, _client_id: ClientId) {
-        self.grid.end_selection(end);
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => scroll_view.mouse_release(end),
+            None => self.grid.end_selection(end),
+        }
         self.set_should_render(true);
     }
 
     fn reset_selection(&mut self, _client_id: Option<ClientId>) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.end_selection();
+        }
         self.grid.reset_selection();
     }
 
     fn get_selected_text(&self, _client_id: ClientId) -> Option<String> {
-        self.grid.get_selected_text()
+        match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.selected_text(),
+            None => self.grid.get_selected_text(),
+        }
+    }
+
+    fn get_mouse_selected_text(&self, _client_id: ClientId) -> Option<String> {
+        match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.mouse_selected_text(),
+            None => self.grid.get_selected_text(),
+        }
     }
 
     fn set_frame(&mut self, _frame: bool) {
@@ -1156,38 +1321,48 @@ impl Pane for TerminalPane {
     }
 
     fn mouse_event(&self, event: &MouseEvent, _client_id: ClientId) -> Option<String> {
-        self.grid.mouse_event_signal(event)
+        self.grid_taking_mouse_input()?.mouse_event_signal(event)
     }
 
     fn mouse_left_click(&self, position: &Position, is_held: bool) -> Option<String> {
-        self.grid.mouse_left_click_signal(position, is_held)
+        self.grid_taking_mouse_input()?
+            .mouse_left_click_signal(position, is_held)
     }
     fn mouse_left_click_release(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_left_click_release_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_left_click_release_signal(position)
     }
     fn mouse_right_click(&self, position: &Position, is_held: bool) -> Option<String> {
-        self.grid.mouse_right_click_signal(position, is_held)
+        self.grid_taking_mouse_input()?
+            .mouse_right_click_signal(position, is_held)
     }
     fn mouse_right_click_release(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_right_click_release_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_right_click_release_signal(position)
     }
     fn mouse_middle_click(&self, position: &Position, is_held: bool) -> Option<String> {
-        self.grid.mouse_middle_click_signal(position, is_held)
+        self.grid_taking_mouse_input()?
+            .mouse_middle_click_signal(position, is_held)
     }
     fn mouse_middle_click_release(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_middle_click_release_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_middle_click_release_signal(position)
     }
     fn mouse_scroll_up(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_scroll_up_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_scroll_up_signal(position)
     }
     fn mouse_scroll_down(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_scroll_down_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_scroll_down_signal(position)
     }
     fn mouse_scroll_left(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_scroll_left_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_scroll_left_signal(position)
     }
     fn mouse_scroll_right(&self, position: &Position) -> Option<String> {
-        self.grid.mouse_scroll_right_signal(position)
+        self.grid_taking_mouse_input()?
+            .mouse_scroll_right_signal(position)
     }
     fn focus_event(&self) -> Option<String> {
         self.grid.focus_event()
@@ -1197,7 +1372,7 @@ impl Pane for TerminalPane {
     }
     fn get_line_number(&self) -> Option<usize> {
         // + 1 because the absolute position in the scrollback is 0 indexed and this should be 1 indexed
-        Some(self.grid.absolute_position_in_scrollback() + 1)
+        Some(self.shown_grid().absolute_position_in_scrollback() + 1)
     }
 
     fn update_search_term(&mut self, needle: &str) {
@@ -1212,9 +1387,16 @@ impl Pane for TerminalPane {
                 self.search_term.push_str(c);
             },
         }
-        self.grid.clear_search();
+        let grid = match self.scroll_view.as_mut() {
+            Some(scroll_view) => scroll_view.grid_mut(),
+            None => &mut self.grid,
+        };
+        grid.clear_search();
         if !self.search_term.is_empty() {
-            self.grid.set_search_string(&self.search_term);
+            grid.set_search_string(&self.search_term);
+        }
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.keep_cursor_in_view();
         }
         self.set_should_render(true);
     }
@@ -1222,39 +1404,55 @@ impl Pane for TerminalPane {
         if self.search_term.is_empty() {
             return; // No-op
         }
-        self.grid.search_down();
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.grid_mut().search_down();
+                scroll_view.move_cursor_to_search_result();
+            },
+            None => self.grid.search_down(),
+        }
         self.set_should_render(true);
     }
     fn search_up(&mut self) {
         if self.search_term.is_empty() {
             return; // No-op
         }
-        self.grid.search_up();
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => {
+                scroll_view.grid_mut().search_up();
+                scroll_view.move_cursor_to_search_result();
+            },
+            None => self.grid.search_up(),
+        }
         self.set_should_render(true);
     }
     fn toggle_search_case_sensitivity(&mut self) {
-        self.grid.toggle_search_case_sensitivity();
+        self.shown_grid_mut().toggle_search_case_sensitivity();
         self.set_should_render(true);
     }
     fn toggle_search_whole_words(&mut self) {
-        self.grid.toggle_search_whole_words();
+        self.shown_grid_mut().toggle_search_whole_words();
         self.set_should_render(true);
     }
     fn toggle_search_wrap(&mut self) {
-        self.grid.toggle_search_wrap();
+        self.shown_grid_mut().toggle_search_wrap();
     }
     fn clear_search(&mut self) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().clear_search();
+        }
         self.grid.clear_search();
         self.search_term.clear();
     }
     fn is_alternate_mode_active(&self) -> bool {
-        self.grid.is_alternate_mode_active()
+        self.grid_taking_mouse_input()
+            .is_some_and(|grid| grid.is_alternate_mode_active())
     }
     fn grid_diagnostics(&self) -> Option<zellij_utils::diagnostics::GridDiagnostics> {
         Some(self.grid.diagnostics())
     }
     fn grid_count(&self) -> usize {
-        1
+        1 + usize::from(self.scroll_view.is_some())
     }
     fn hold(&mut self, exit_status: Option<i32>, is_first_run: bool, run_command: RunCommand) {
         self.invoked_with = Some(Run::Command(run_command.clone()));
@@ -1383,10 +1581,10 @@ impl Pane for TerminalPane {
         !self.pane_name.is_empty() || self.grid.title.is_some()
     }
     fn scroll_position(&self) -> (usize, usize) {
-        self.grid.scrollback_position_and_length()
+        self.shown_grid().scrollback_position_and_length()
     }
     fn viewport_scroll_state(&self) -> Option<(usize, u64)> {
-        self.grid.viewport_scroll_state()
+        self.shown_grid().viewport_scroll_state()
     }
     fn exit_status(&self) -> Option<i32> {
         self.is_held
@@ -1425,6 +1623,9 @@ impl Pane for TerminalPane {
     }
     fn update_theme(&mut self, theme: Styling) {
         self.style.colors = theme.clone();
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().update_theme(theme.clone());
+        }
         self.grid.update_theme(theme);
         if self.banner.is_some() {
             // we do this so that the banner will be updated with the new theme colors
@@ -1433,12 +1634,23 @@ impl Pane for TerminalPane {
     }
     fn update_arrow_fonts(&mut self, should_support_arrow_fonts: bool) {
         self.arrow_fonts = should_support_arrow_fonts;
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view
+                .grid_mut()
+                .update_arrow_fonts(should_support_arrow_fonts);
+        }
         self.grid.update_arrow_fonts(should_support_arrow_fonts);
     }
     fn update_kitty_host_support(&mut self, supported: KittyHostSupport) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().update_kitty_host_support(supported);
+        }
         self.grid.update_kitty_host_support(supported);
     }
     fn update_sixel_host_support(&mut self, supported: bool) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().update_sixel_host_support(supported);
+        }
         self.grid.update_sixel_host_support(supported);
     }
     fn update_rounded_corners(&mut self, rounded_corners: bool) {
@@ -1456,7 +1668,10 @@ impl Pane for TerminalPane {
                 // have been drained, we have to make sure to render the line
                 // they appeared on so that whatever clears their location
                 // won't leave a hole
-                self.grid.update_line_for_rendering(*y);
+                match self.scroll_view.as_mut() {
+                    Some(scroll_view) => scroll_view.grid_mut().update_line_for_rendering(*y),
+                    None => self.grid.update_line_for_rendering(*y),
+                }
             }
             Some(self.fake_cursor_locations.drain().collect())
         } else {
@@ -1543,23 +1758,33 @@ impl Pane for TerminalPane {
         highlights: Vec<RegexHighlight>,
         style: &Style,
     ) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().set_plugin_regex_highlights(
+                plugin_id,
+                highlights.clone(),
+                style,
+            );
+        }
         self.grid
             .set_plugin_regex_highlights(plugin_id, highlights, style);
         self.set_should_render(true);
     }
     fn clear_plugin_highlights(&mut self, plugin_id: u32) {
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.grid_mut().clear_plugin_highlights(plugin_id);
+        }
         self.grid.clear_plugin_highlights(plugin_id);
         self.set_should_render(true);
     }
     fn set_hover_position(&mut self, position: Option<Position>) -> bool {
-        let changed = self.grid.set_hover_position(position);
+        let changed = self.shown_grid_mut().set_hover_position(position);
         if changed {
             self.set_should_render(true);
         }
         changed
     }
     fn cached_hover_tooltip(&self) -> Option<String> {
-        self.grid.cached_hover_tooltip.clone()
+        self.shown_grid().cached_hover_tooltip.clone()
     }
     fn plugin_highlight_at(
         &self,
@@ -1570,10 +1795,11 @@ impl Pane for TerminalPane {
         String,
         std::collections::BTreeMap<String, String>,
     )> {
-        self.grid.plugin_highlight_at(position)
+        self.shown_grid().plugin_highlight_at(position)
     }
     fn terminal_emulator_wants_mouse(&self) -> bool {
-        self.grid.mouse_tracking != crate::panes::grid::MouseTracking::Off
+        self.grid_taking_mouse_input()
+            .is_some_and(|grid| grid.mouse_tracking != crate::panes::grid::MouseTracking::Off)
     }
     fn mirror_screen(&mut self) -> Option<zellij_utils::pane_mirror::MirrorScreen> {
         self.grid.link_urls_in_changed_lines();
@@ -1706,6 +1932,7 @@ impl TerminalPane {
             content_offset: Offset::default(),
             pid,
             grid,
+            scroll_view: None,
             selectable: true,
             geom: position_and_size,
             geom_override: None,
@@ -1776,6 +2003,9 @@ impl TerminalPane {
             self.program_resized_at = Some(Instant::now());
         }
         self.grid.change_size(rows, cols);
+        if let Some(scroll_view) = self.scroll_view.as_mut() {
+            scroll_view.resize(rows, cols);
+        }
         if self.banner.is_some() {
             self.grid.reset_terminal_state();
             self.render_first_run_banner();
@@ -1795,9 +2025,29 @@ impl TerminalPane {
             // do not render cursor if there's no room for it
             return None;
         }
-        self.grid
-            .cursor_coordinates()
+        self.shown_cursor_coordinates()
             .filter(|(x, y, _)| self.cursor_is_in_the_visible_area(*x, *y))
+    }
+    fn grid_taking_mouse_input(&self) -> Option<&Grid> {
+        self.scroll_view.is_none().then_some(&self.grid)
+    }
+    fn shown_cursor_coordinates(&self) -> Option<(usize, usize, bool)> {
+        match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.cursor_coordinates().map(|(x, y)| (x, y, true)),
+            None => self.grid.cursor_coordinates(),
+        }
+    }
+    fn shown_grid(&self) -> &Grid {
+        match self.scroll_view.as_ref() {
+            Some(scroll_view) => scroll_view.grid(),
+            None => &self.grid,
+        }
+    }
+    fn shown_grid_mut(&mut self) -> &mut Grid {
+        match self.scroll_view.as_mut() {
+            Some(scroll_view) => scroll_view.grid_mut(),
+            None => &mut self.grid,
+        }
     }
     fn cursor_is_in_the_visible_area(&self, x: usize, y: usize) -> bool {
         self.mirror_pinned_size.is_none()

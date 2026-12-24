@@ -1,12 +1,14 @@
 use crate::painting::Ink;
 use crate::painting::{PaintStyle, Painted, PaintedLine};
+use crate::scroll_hints::{cursor_hints, line_yank_key, selection_hints, shown_selection};
+use crate::status_bar::one_line_ui::single_action_key;
 use crate::status_bar::unstyled_len;
 use zellij_tile::graphemes::display_width;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
 
 use crate::status_bar::{
-    action_key, action_key_group, bars_hint, style_key_with_modifier,
+    action_key, action_key_group, bars_hint, style_key_pressed_twice, style_key_with_modifier,
     tip::{data::TIPS, TipFn},
     LinePart, MORE_MSG, TO_NORMAL,
 };
@@ -16,7 +18,15 @@ fn full_length_shortcut(
     key: Vec<KeyWithModifier>,
     action: &str,
 ) -> LinePart {
-    if key.is_empty() {
+    shortcut_with_key_bits(is_first_shortcut, style_key_with_modifier(&key), action)
+}
+
+fn shortcut_with_key_bits(
+    is_first_shortcut: bool,
+    key_bits: Vec<Painted>,
+    action: &str,
+) -> LinePart {
+    if key_bits.is_empty() {
         return LinePart::default();
     }
 
@@ -24,7 +34,7 @@ fn full_length_shortcut(
 
     let separator = if is_first_shortcut { " " } else { " / " };
     let mut bits: Vec<Painted> = vec![PaintStyle::new().fg(text_color).paint(separator)];
-    bits.extend(style_key_with_modifier(&key));
+    bits.extend(key_bits);
     bits.push(
         PaintStyle::new()
             .fg(text_color)
@@ -53,15 +63,15 @@ fn locked_interface_indication() -> LinePart {
 }
 
 fn add_shortcut(
-    _help: &ModeInfo,
+    help: &ModeInfo,
     linepart: &LinePart,
     text: &str,
     keys: Vec<KeyWithModifier>,
 ) -> LinePart {
-    let shortcut = if linepart.len == 0 {
-        full_length_shortcut(true, keys, text)
-    } else {
-        full_length_shortcut(false, keys, text)
+    let is_first_shortcut = linepart.len == 0;
+    let shortcut = match line_yank_key(help, &keys) {
+        Some(key) => shortcut_with_key_bits(is_first_shortcut, style_key_pressed_twice(key), text),
+        None => full_length_shortcut(is_first_shortcut, keys, text),
     };
 
     let mut new_linepart = LinePart::default();
@@ -111,7 +121,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         }
     }
 
-    if mi.mode == IM::Pane { vec![
+    if shown_selection(mi).is_some() {
+        selection_hints(&mi.get_mode_keybinds())
+    } else if mi.mode == IM::Pane { vec![
         (s("New"), s("New"), action_key(&km, &[A::NewPane{direction: None, pane_name: None, start_suppressed: false}, TO_NORMAL])),
         (s("Change Focus"), s("Move"),
             action_key_group(&km, &[&[A::MoveFocus{direction: Dir::Left}], &[A::MoveFocus{direction: Dir::Down}],
@@ -191,7 +203,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         (s("Switch Location"), s("Move"), action_key_group(&km, &[
             &[Action::MovePane{direction: Some(Dir::Left)}], &[Action::MovePane{direction: Some(Dir::Down)}],
             &[Action::MovePane{direction: Some(Dir::Up)}], &[Action::MovePane{direction: Some(Dir::Right)}]])),
-    ]} else if mi.mode == IM::Scroll { vec![
+    ]} else if mi.mode == IM::Scroll {
+        let mut hints = cursor_hints(&mi.get_mode_keybinds());
+        hints.extend(vec![
         (s("Enter search term"), s("Search"),
             action_key(&km, &[A::SwitchToMode{input_mode: IM::EnterSearch}, A::SearchInput{input: vec![0]}])),
         (s("Scroll"), s("Scroll"),
@@ -201,13 +215,16 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         (s("Scroll half page"), s("Scroll"),
             action_key_group(&km, &[&[Action::HalfPageScrollDown], &[Action::HalfPageScrollUp]])),
         (s("Edit scrollback in default editor"), s("Edit"),
-            action_key(&km, &[Action::EditScrollback { ansi: false }, TO_NORMAL])),
-        (s("Select pane"), s("Select"), to_normal_key),
-    ]} else if mi.mode == IM::EnterSearch { vec![
+            single_action_key(&km, &[Action::EditScrollback { ansi: false }])),
+        ]);
+        hints
+    } else if mi.mode == IM::EnterSearch { vec![
         (s("When done"), s("Done"), action_key(&km, &[A::SwitchToMode{input_mode: IM::Search}])),
         (s("Cancel"), s("Cancel"),
             action_key(&km, &[A::SearchInput{input: vec![27]}, A::SwitchToMode{input_mode: IM::Scroll}])),
-    ]} else if mi.mode == IM::Search { vec![
+    ]} else if mi.mode == IM::Search {
+        let mut hints = cursor_hints(&mi.get_mode_keybinds());
+        hints.extend(vec![
         (s("Enter Search term"), s("Search"),
             action_key(&km, &[A::SwitchToMode{input_mode: IM::EnterSearch}, A::SearchInput{input: vec![0]}])),
         (s("Scroll"), s("Scroll"),
@@ -224,7 +241,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
             action_key(&km, &[A::SearchToggleOption{option: SOpt::Wrap}])),
         (s("Whole words"), s("Whole"),
             action_key(&km, &[A::SearchToggleOption{option: SOpt::WholeWord}])),
-    ]} else if mi.mode == IM::Session { vec![
+        ]);
+        hints
+    } else if mi.mode == IM::Session { vec![
         (s("Next item"), s("Next"), action_key(&km, &[A::GoToNextAttention, TO_NORMAL])),
         (s("Inbox"), s("Inbox"), action_key(&km, &[A::ToggleSessionCard, TO_NORMAL])),
         (s("Detach"), s("Detach"), action_key(&km, &[Action::Detach])),

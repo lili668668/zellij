@@ -39,6 +39,9 @@ pub enum ActionType {
     ToggleStackListOrientation,
     ToggleBars,
     ShowBars,
+    MoveScrollCursor,
+    ToggleScrollSelection,
+    CopyLine,
     Other(String),
 }
 
@@ -101,6 +104,9 @@ impl ActionType {
             },
             ActionType::ToggleBars => "Show/hide bars".to_string(),
             ActionType::ShowBars => "Show bars".to_string(),
+            ActionType::MoveScrollCursor => "Move cursor".to_string(),
+            ActionType::ToggleScrollSelection => "Select".to_string(),
+            ActionType::CopyLine => "Copy line".to_string(),
             ActionType::Other(_) => "Other action".to_string(),
         }
     }
@@ -151,6 +157,15 @@ impl ActionType {
             Action::ToggleStackListOrientation => ActionType::ToggleStackListOrientation,
             Action::ToggleBars { .. } => ActionType::ToggleBars,
             Action::ShowBars => ActionType::ShowBars,
+            Action::MoveScrollCursor {
+                motion:
+                    ScrollCursorMotion::Left
+                    | ScrollCursorMotion::Down
+                    | ScrollCursorMotion::Up
+                    | ScrollCursorMotion::Right,
+            } => ActionType::MoveScrollCursor,
+            Action::ToggleScrollSelection { .. } => ActionType::ToggleScrollSelection,
+            Action::YankScrollSelection => ActionType::CopyLine,
             action if action.launches_plugin("session-manager") => ActionType::SessionManager,
             action if action.launches_plugin("configuration") => ActionType::Configuration,
             action if action.launches_plugin("plugin-manager") => ActionType::PluginManager,

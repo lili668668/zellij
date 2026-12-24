@@ -2912,6 +2912,74 @@ impl From<Palette> for Styling {
 // FIXME: Poor devs hashtable since HashTable can't derive `Default`...
 pub type KeybindsVec = Vec<(InputMode, Vec<(KeyWithModifier, Vec<Action>)>)>;
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ScrollCursorMotion {
+    Left,
+    Down,
+    Up,
+    Right,
+    NextWordStart,
+    PreviousWordStart,
+    NextWordEnd,
+    NextLongWordStart,
+    PreviousLongWordStart,
+    NextLongWordEnd,
+    LineStart,
+    FirstNonBlank,
+    LineEnd,
+    ScrollbackTop,
+    ScrollbackTopOnDoublePress,
+    ScrollbackBottom,
+    ViewportTop,
+    ViewportMiddle,
+    ViewportBottom,
+}
+
+impl FromStr for ScrollCursorMotion {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "Left" => Ok(ScrollCursorMotion::Left),
+            "Down" => Ok(ScrollCursorMotion::Down),
+            "Up" => Ok(ScrollCursorMotion::Up),
+            "Right" => Ok(ScrollCursorMotion::Right),
+            "NextWordStart" => Ok(ScrollCursorMotion::NextWordStart),
+            "PreviousWordStart" => Ok(ScrollCursorMotion::PreviousWordStart),
+            "NextWordEnd" => Ok(ScrollCursorMotion::NextWordEnd),
+            "NextLongWordStart" => Ok(ScrollCursorMotion::NextLongWordStart),
+            "PreviousLongWordStart" => Ok(ScrollCursorMotion::PreviousLongWordStart),
+            "NextLongWordEnd" => Ok(ScrollCursorMotion::NextLongWordEnd),
+            "LineStart" => Ok(ScrollCursorMotion::LineStart),
+            "FirstNonBlank" => Ok(ScrollCursorMotion::FirstNonBlank),
+            "LineEnd" => Ok(ScrollCursorMotion::LineEnd),
+            "ScrollbackTop" => Ok(ScrollCursorMotion::ScrollbackTop),
+            "ScrollbackTopOnDoublePress" => Ok(ScrollCursorMotion::ScrollbackTopOnDoublePress),
+            "ScrollbackBottom" => Ok(ScrollCursorMotion::ScrollbackBottom),
+            "ViewportTop" => Ok(ScrollCursorMotion::ViewportTop),
+            "ViewportMiddle" => Ok(ScrollCursorMotion::ViewportMiddle),
+            "ViewportBottom" => Ok(ScrollCursorMotion::ViewportBottom),
+            _ => Err(format!("Unknown ScrollCursorMotion: {}", s)),
+        }
+    }
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+pub enum ScrollSelectionKind {
+    Character,
+    Line,
+}
+
+impl FromStr for ScrollSelectionKind {
+    type Err = String;
+    fn from_str(s: &str) -> Result<Self, Self::Err> {
+        match s {
+            "Character" => Ok(ScrollSelectionKind::Character),
+            "Line" => Ok(ScrollSelectionKind::Line),
+            _ => Err(format!("Unknown ScrollSelectionKind: {}", s)),
+        }
+    }
+}
+
 /// Provides information helpful in rendering the Zellij controls for UI bars
 #[derive(Default, Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ModeInfo {
@@ -2944,6 +3012,8 @@ pub struct ModeInfo {
     pub hidden_bars: HiddenBars,
     #[serde(default)]
     pub prefix_pending: Option<bool>,
+    #[serde(default)]
+    pub scroll_selection: Option<ScrollSelectionKind>,
 }
 
 pub const ALL_BARS: &str = "all";

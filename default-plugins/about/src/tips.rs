@@ -117,14 +117,14 @@ impl Page {
                 match *base_mode.borrow() {
                     InputMode::Locked => {
                         ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("While focused on a terminal pane: Ctrl a + g + s + e")
+                            Text::from("While focused on a terminal pane: Ctrl a + g + s + a")
                                 .color_range(0, 34..=39)
                                 .color_indices(0, vec![43, 47, 51])
                         ))
                     },
                     _ => {
                         ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("While focused on a terminal pane: Ctrl a + s + e")
+                            Text::from("While focused on a terminal pane: Ctrl a + s + a")
                                 .color_range(0, 34..=39)
                                 .color_indices(0, vec![43, 47])
                         ))

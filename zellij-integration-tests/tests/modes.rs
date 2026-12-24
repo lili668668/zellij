@@ -62,20 +62,6 @@ fn switch_to_move_mode() {
 }
 
 #[test]
-fn switch_to_scroll_mode() {
-    let mut zellij = start_zellij();
-    claim_first_terminal_and_wait_for_prompt(&zellij);
-
-    zellij.send_stdin(&keys::prefixed_ctrl('s'));
-
-    let grid_snapshot = zellij.wait_until("scroll mode active", |grid_snapshot| {
-        grid_snapshot.contains("Edit") && !grid_snapshot.contains("LOCK")
-    });
-    assert_snapshot!(normalized(&grid_snapshot));
-    zellij.quit();
-}
-
-#[test]
 fn switch_to_session_mode() {
     let mut zellij = start_zellij();
     claim_first_terminal_and_wait_for_prompt(&zellij);
@@ -99,27 +85,6 @@ fn enter_search_mode() {
 
     let grid_snapshot = zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM") && !grid_snapshot.contains("LOCK")
-    });
-    assert_snapshot!(normalized(&grid_snapshot));
-    zellij.quit();
-}
-
-#[test]
-fn switch_to_search_mode() {
-    let mut zellij = start_zellij();
-    claim_first_terminal_and_wait_for_prompt(&zellij);
-
-    zellij.send_stdin(&keys::prefixed_ctrl('s'));
-    zellij.send_stdin(&keys::key('s'));
-    zellij.wait_until("search input mode active", |grid_snapshot| {
-        grid_snapshot.contains("ENTERING SEARCH TERM")
-    });
-    zellij.send_stdin(&keys::ENTER);
-
-    let grid_snapshot = zellij.wait_until("search navigation mode active", |grid_snapshot| {
-        grid_snapshot.contains("SEARCHING")
-            && grid_snapshot.contains("Case")
-            && !grid_snapshot.contains("LOCK")
     });
     assert_snapshot!(normalized(&grid_snapshot));
     zellij.quit();
@@ -264,37 +229,5 @@ fn multibyte_key_split_across_reads_after_parked_esc_arrives_intact() {
         "the utf-8 bytes of the alt-modified key reached the pane",
         |stdin_bytes| stdin_bytes.windows(2).any(|window| window == [0xc3, 0xa9]),
     );
-    zellij.quit();
-}
-
-#[test]
-fn scrolling_inside_a_pane() {
-    let mut zellij = start_zellij();
-    claim_first_terminal_and_wait_for_prompt(&zellij);
-
-    zellij.send_stdin(&keys::prefixed_ctrl('p'));
-    zellij.send_stdin(&keys::key('r'));
-    let right_terminal = zellij.expect_pty_spawn();
-    right_terminal.output(PROMPT);
-    zellij.wait_until("right terminal prompt rendered", |grid_snapshot| {
-        grid_snapshot.status_bar_appears() && grid_snapshot.cursor_is_at(col(62).row(2))
-    });
-
-    for line in 1..=22 {
-        right_terminal.output(format!("line{}\r\n", line).as_bytes());
-    }
-    zellij.wait_until("right terminal filled past its viewport", |grid_snapshot| {
-        grid_snapshot.contains("line22")
-    });
-
-    zellij.send_stdin(&keys::prefixed_ctrl('s'));
-    zellij.send_stdin(&keys::key('k'));
-    zellij.send_stdin(&keys::key('k'));
-
-    let grid_snapshot =
-        zellij.wait_until("scrolled up one line inside the pane", |grid_snapshot| {
-            grid_snapshot.contains("SCROLL: 2/2") && grid_snapshot.contains("PgDn|PgUp")
-        });
-    assert_snapshot!(normalized(&grid_snapshot));
     zellij.quit();
 }

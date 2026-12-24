@@ -182,23 +182,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │............................................................│
- 6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
+ 6 │<hjkl>/<←↓↑→>                         - Move cursor         │
+   │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<v>/<V>                               - Select              │
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
-10 │<s>                                             - Search    │
+ 8 │<yy>                                  - Copy line           │
+   │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │</>/<s>                               - Search              │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<d>/<u>                               - Scroll half Page    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page         │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
+12 │<a>                                   - Open pane scrollback│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                             - Open pane │
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │scrollback in editor                                        │
-   │cccccccccccccccccccc........................................│
-13 │                                                            │
-   │............................................................│
+13 │ in editor                                                  │
+   │cccccccccc..................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -222,25 +222,25 @@ c: fg=table_cell_unselected.base bold
  3 │                                                            │
    │............................................................│
  4 │                                                            │
-   │............................................................│
- 5 │                                                            │
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 6 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<n>/<p>                                         - Search    │
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<c>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<w>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<o>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │on                                                          │
-   │cccccc......................................................│
+   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
+ 5 │  <hjkl>/<←↓↑→>                         - Move cursor       │
+   │..bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccc..│
+ 6 │  <v>/<V>                               - Select            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 7 │  <yy>                                  - Copy line         │
+   │..bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 8 │  <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page       │
+   │..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc..│
+ 9 │  <d>/<u>                               - Scroll half Page  │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+10 │  <n>/<p>                               - Search            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+11 │  <c>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+12 │  <w>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+13 │  <o>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -532,23 +532,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │............................................................│
- 6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
+ 6 │<hjkl>/<←↓↑→>                         - Move cursor         │
+   │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<v>/<V>                               - Select              │
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
-10 │<s>                                             - Search    │
+ 8 │<yy>                                  - Copy line           │
+   │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │</>/<s>                               - Search              │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<d>/<u>                               - Scroll half Page    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page         │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
+12 │<a>                                   - Open pane scrollback│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                             - Open pane │
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │scrollback in editor                                        │
-   │cccccccccccccccccccc........................................│
-13 │                                                            │
-   │............................................................│
+13 │ in editor                                                  │
+   │cccccccccc..................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -572,25 +572,25 @@ c: fg=table_cell_unselected.base bold
  3 │                                                            │
    │............................................................│
  4 │                                                            │
-   │............................................................│
- 5 │                                                            │
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 6 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<n>/<p>                                         - Search    │
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<c>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<w>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<o>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │on                                                          │
-   │cccccc......................................................│
+   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
+ 5 │  <hjkl>/<←↓↑→>                         - Move cursor       │
+   │..bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccc..│
+ 6 │  <v>/<V>                               - Select            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 7 │  <yy>                                  - Copy line         │
+   │..bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 8 │  <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page       │
+   │..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc..│
+ 9 │  <d>/<u>                               - Scroll half Page  │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+10 │  <n>/<p>                               - Search            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+11 │  <c>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+12 │  <w>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+13 │  <o>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -874,23 +874,23 @@ c: fg=table_cell_unselected.base bold
  4 │                                                            │
    │............................................................│
  5 │                                                            │
-   │............................................................│
- 6 │                                                            │
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 7 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
+ 6 │<hjkl>/<←↓↑→>                         - Move cursor         │
+   │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<v>/<V>                               - Select              │
    │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
-10 │<s>                                             - Search    │
+ 8 │<yy>                                  - Copy line           │
+   │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+ 9 │</>/<s>                               - Search              │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+10 │<d>/<u>                               - Scroll half Page    │
+   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
+11 │<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page         │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
+12 │<a>                                   - Open pane scrollback│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<e>                                             - Open pane │
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │scrollback in editor                                        │
-   │cccccccccccccccccccc........................................│
-13 │                                                            │
-   │............................................................│
+13 │ in editor                                                  │
+   │cccccccccc..................................................│
 14 │                                                            │
    │............................................................│
 15 │                                                            │
@@ -914,25 +914,25 @@ c: fg=table_cell_unselected.base bold
  3 │                                                            │
    │............................................................│
  4 │                                                            │
-   │............................................................│
- 5 │                                                            │
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 6 │<jk>/<↓↑>                                       - Scroll    │
-   │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 7 │<hl>/<←→>/<PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll pag│
-   │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccc│
- 8 │<d>/<u>                                         - Scroll hal│
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<n>/<p>                                         - Search    │
-   │bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<c>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<w>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<o>                                             - Other acti│
-   │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │on                                                          │
-   │cccccc......................................................│
+   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
+ 5 │  <hjkl>/<←↓↑→>                         - Move cursor       │
+   │..bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccc..│
+ 6 │  <v>/<V>                               - Select            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 7 │  <yy>                                  - Copy line         │
+   │..bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+ 8 │  <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page       │
+   │..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccc..│
+ 9 │  <d>/<u>                               - Scroll half Page  │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+10 │  <n>/<p>                               - Search            │
+   │..bbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc..│
+11 │  <c>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+12 │  <w>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
+13 │  <o>                                   - Other action      │
+   │..bbbccccccccccccccccccccccccccccccccccccccccccccccccccccc..│
 14 │                                                            │
    │............................................................│
 15 │                                                            │

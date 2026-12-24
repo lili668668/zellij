@@ -1094,7 +1094,7 @@ f: bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │ Search using $EDITOR with Ctrl a + <s>, <e>      │
+ 1 │ Search using $EDITOR with Ctrl a + <s>, <a>      │
    │..............aaaaaaa......aaaaaabbbbcb..bcb......│
 
 a: fg=text_unselected.e0 bold
@@ -1104,7 +1104,7 @@ c: fg=text_unselected.e2 bold
 == width 60
  0 │ Ctrl a + g  p  t  n  h  s  o  q           │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffff│
- 1 │ Search using $EDITOR with Ctrl a + <s>, <e>                │
+ 1 │ Search using $EDITOR with Ctrl a + <s>, <a>                │
    │..............ggggggg......gggggghhhhih..hih................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
@@ -1120,7 +1120,7 @@ i: fg=text_unselected.e2 bold
 == width 80
  0 │ Ctrl a + g  p  t  n  h  s  o  q                               │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffff│
- 1 │ Tip: Search the scrollbuffer using your $EDITOR with Ctrl a + <s>, <e>         │
+ 1 │ Tip: Search the scrollbuffer using your $EDITOR with Ctrl a + <s>, <a>         │
    │.........................................ggggggg......gggggghhhhih..hih.........│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
@@ -1136,7 +1136,7 @@ i: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <e>   │
+ 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <a>   │
    │.........................................................ggggggg......gggggghhhhih..hih...│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
@@ -1152,7 +1152,7 @@ i: fg=text_unselected.e2 bold
 == width 120
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggg│
- 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <e>                                 │
+ 1 │ Tip: Search through the scrollbuffer using your default $EDITOR with Ctrl a + <s>, <a>                                 │
    │.........................................................hhhhhhh......hhhhhhiiiiji..iji.................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold

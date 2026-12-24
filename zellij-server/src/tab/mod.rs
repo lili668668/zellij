@@ -39,6 +39,7 @@ use zellij_utils::structured_render::{
 
 use crate::background_jobs::BackgroundJob;
 use crate::pane_groups::PaneGroups;
+use crate::panes::scroll_view::{ScrollPendingKey, ScrollView, ScrollYank};
 use crate::panes::CoveredPanes;
 use crate::pty_writer::PtyWriteInstruction;
 use crate::screen::{CopyOptions, GuestModalOutcome, ScreenInstruction, TypedInput};
@@ -81,7 +82,10 @@ use std::{
     sync::Arc,
 };
 use zellij_utils::{
-    data::{Event, FloatingPaneCoordinates, InputMode, ModeInfo, Palette, PaletteColor, Styling},
+    data::{
+        Event, FloatingPaneCoordinates, InputMode, ModeInfo, Palette, PaletteColor,
+        ScrollCursorMotion, ScrollSelectionKind, Styling,
+    },
     input::{
         command::TerminalAction,
         layout::{
@@ -664,6 +668,29 @@ pub trait Pane {
         None
     }
     fn clear_command_output_flash(&mut self) {}
+    fn scroll_view(&self) -> Option<&ScrollView> {
+        None
+    }
+    fn scroll_view_mut(&mut self) -> Option<&mut ScrollView> {
+        None
+    }
+    fn create_scroll_view(&mut self) -> bool {
+        false
+    }
+    fn release_scroll_view(&mut self) {}
+    fn discard_scroll_view(&mut self) {}
+    fn is_live_scrolled(&self) -> bool {
+        self.is_scrolled()
+    }
+    fn page_scroll_up(&mut self, count: usize, client_id: ClientId) {
+        self.scroll_up(count, client_id);
+    }
+    fn page_scroll_down(&mut self, count: usize, client_id: ClientId) {
+        self.scroll_down(count, client_id);
+    }
+    fn get_mouse_selected_text(&self, client_id: ClientId) -> Option<String> {
+        self.get_selected_text(client_id)
+    }
     fn clear_scroll(&mut self);
     fn is_scrolled(&self) -> bool;
     fn active_at(&self) -> Instant;
@@ -5220,7 +5247,7 @@ impl Tab {
             })
         {
             // If the pane is scrolled buffer the vte events
-            if terminal_output.is_scrolled() {
+            if terminal_output.is_live_scrolled() {
                 self.pending_vte_events.entry(pid).or_default().push(bytes);
                 if let Some(evs) = self.pending_vte_events.get(&pid) {
                     // Reset scroll - and process all pending events for this pane
@@ -5307,7 +5334,7 @@ impl Tab {
             terminal_output.clear_forward_pause();
             (
                 terminal_output.drain_pending_pty_input(),
-                terminal_output.is_scrolled(),
+                terminal_output.is_live_scrolled(),
             )
         } else {
             // Pane closed between forward dispatch and reply arrival.
@@ -7862,6 +7889,157 @@ impl Tab {
         }
     }
 
+    fn pane_with_scroll_view_mut(&mut self, pane_id: PaneId) -> Option<&mut Box<dyn Pane>> {
+        if self.get_pane_with_id(pane_id).is_some() {
+            return self.get_pane_with_id_mut(pane_id);
+        }
+        self.suppressed_panes
+            .values_mut()
+            .map(|(_, pane)| pane)
+            .find(|pane| pane.pid() == pane_id)
+    }
+
+    pub fn has_scroll_view(&self, pane_id: PaneId) -> bool {
+        self.get_pane_with_id(pane_id)
+            .into_iter()
+            .chain(
+                self.suppressed_panes
+                    .values()
+                    .map(|(_, pane)| pane.as_ref())
+                    .filter(|pane| pane.pid() == pane_id),
+            )
+            .any(|pane| pane.scroll_view().is_some())
+    }
+
+    pub fn active_pane_has_scroll_highlight(&self, client_id: ClientId) -> bool {
+        self.get_active_pane(client_id)
+            .and_then(|pane| pane.scroll_view())
+            .is_some_and(|scroll_view| scroll_view.has_highlight())
+    }
+
+    pub fn create_scroll_view(&mut self, pane_id: PaneId) -> Result<bool> {
+        let Some(pane) = self.get_pane_with_id_mut(pane_id) else {
+            return Ok(false);
+        };
+        if pane.create_scroll_view() {
+            if let PaneId::Terminal(terminal_id) = pane_id {
+                self.process_pending_vte_events(terminal_id)
+                    .with_context(|| format!("failed to freeze pane {pane_id:?}"))?;
+            }
+        }
+        Ok(true)
+    }
+
+    pub fn release_scroll_view(&mut self, pane_id: PaneId) {
+        if let Some(pane) = self.pane_with_scroll_view_mut(pane_id) {
+            pane.release_scroll_view();
+        }
+    }
+
+    pub fn discard_scroll_view(&mut self, pane_id: PaneId) {
+        if let Some(pane) = self.pane_with_scroll_view_mut(pane_id) {
+            pane.discard_scroll_view();
+        }
+    }
+
+    pub fn scroll_selection_kind(&self, pane_id: PaneId) -> Option<ScrollSelectionKind> {
+        self.get_pane_with_id(pane_id)
+            .and_then(|pane| pane.scroll_view())
+            .and_then(|scroll_view| scroll_view.selection_kind())
+    }
+
+    pub fn move_scroll_cursor(
+        &mut self,
+        motion: ScrollCursorMotion,
+        client_id: ClientId,
+    ) -> Result<()> {
+        let osc133_command_selection = self.osc133_command_selection;
+        let word_separators = self.word_separators.clone();
+        let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) else {
+            return Ok(());
+        };
+        active_pane.set_selection_options(osc133_command_selection, &word_separators);
+        if let Some(scroll_view) = active_pane.scroll_view_mut() {
+            scroll_view.move_cursor(motion);
+            active_pane.set_should_render(true);
+        } else if matches!(active_pane.pid(), PaneId::Plugin(_)) {
+            match motion {
+                ScrollCursorMotion::Up => self.scroll_active_terminal_up(client_id),
+                ScrollCursorMotion::Down => self.scroll_active_terminal_down(client_id)?,
+                _ => {},
+            }
+        }
+        Ok(())
+    }
+
+    pub fn toggle_scroll_selection(&mut self, kind: ScrollSelectionKind, client_id: ClientId) {
+        let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) else {
+            return;
+        };
+        if let Some(scroll_view) = active_pane.scroll_view_mut() {
+            scroll_view.toggle_selection(kind);
+            active_pane.set_should_render(true);
+        }
+    }
+
+    pub fn yank_scroll_selection(&mut self, client_id: ClientId) -> Result<()> {
+        let err_context = || format!("failed to copy the selection of client {client_id}");
+        let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) else {
+            return Ok(());
+        };
+        let pane_id = active_pane.pid();
+        let Some(scroll_view) = active_pane.scroll_view_mut() else {
+            if matches!(pane_id, PaneId::Plugin(_)) {
+                self.copy_selection(client_id).with_context(err_context)?;
+            }
+            return Ok(());
+        };
+        let yank = scroll_view.yank();
+        active_pane.set_should_render(true);
+        match yank {
+            ScrollYank::AwaitingSecondKey => {},
+            ScrollYank::Selection(text) if text.is_empty() => {},
+            ScrollYank::Selection(text) => {
+                self.copy_text_to_clipboard(&text)
+                    .with_context(err_context)?;
+            },
+            ScrollYank::Line(text) => {
+                self.copy_text_to_clipboard(&text)
+                    .with_context(err_context)?;
+                self.senders
+                    .send_to_background_jobs(BackgroundJob::ClearCommandOutputFlash { pane_id })
+                    .with_context(err_context)?;
+            },
+        }
+        Ok(())
+    }
+
+    pub fn cancel_scroll_selection(&mut self, client_id: ClientId) -> bool {
+        let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) else {
+            return false;
+        };
+        let cancelled = active_pane
+            .scroll_view_mut()
+            .is_some_and(|scroll_view| scroll_view.cancel_highlight());
+        if cancelled {
+            active_pane.set_should_render(true);
+        }
+        cancelled
+    }
+
+    pub fn cancel_pending_scroll_key(
+        &mut self,
+        kept_key: Option<ScrollPendingKey>,
+        client_id: ClientId,
+    ) {
+        if let Some(scroll_view) = self
+            .get_active_pane_or_floating_pane_mut(client_id)
+            .and_then(|active_pane| active_pane.scroll_view_mut())
+        {
+            scroll_view.cancel_pending_key_unless(kept_key);
+        }
+    }
+
     pub fn copy_last_command_output(&mut self, client_id: ClientId) -> Result<()> {
         let err_context = || format!("failed to copy last command output for client {client_id}");
         let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) else {
@@ -7961,7 +8139,7 @@ impl Tab {
         if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
             // prevent overflow when row == 0
             let scroll_rows = active_pane.rows().max(1).saturating_sub(1);
-            active_pane.scroll_up(scroll_rows, client_id);
+            active_pane.page_scroll_up(scroll_rows, client_id);
         }
     }
 
@@ -7972,7 +8150,7 @@ impl Tab {
                                           // TODO: traits were a mistake
                                           // prevent overflow when row == 0
             let scroll_rows = terminal_pane.rows().max(1).saturating_sub(1);
-            terminal_pane.scroll_up(scroll_rows, fictitious_client_id);
+            terminal_pane.page_scroll_up(scroll_rows, fictitious_client_id);
         }
     }
 
@@ -7982,7 +8160,7 @@ impl Tab {
 
         if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
             let scroll_rows = active_pane.get_content_rows();
-            active_pane.scroll_down(scroll_rows, client_id);
+            active_pane.page_scroll_down(scroll_rows, client_id);
             if !active_pane.is_scrolled() {
                 if let PaneId::Terminal(raw_fd) = active_pane.pid() {
                     self.process_pending_vte_events(raw_fd)
@@ -7999,7 +8177,7 @@ impl Tab {
                                           // don't have an actual client id here
                                           // TODO: traits were a mistake
             let scroll_rows = terminal_pane.get_content_rows();
-            terminal_pane.scroll_down(scroll_rows, fictitious_client_id);
+            terminal_pane.page_scroll_down(scroll_rows, fictitious_client_id);
             if !terminal_pane.is_scrolled() {
                 if let PaneId::Terminal(raw_fd) = terminal_pane.pid() {
                     self.process_pending_vte_events(raw_fd).non_fatal()
@@ -8012,7 +8190,7 @@ impl Tab {
         if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
             // prevent overflow when row == 0
             let scroll_rows = (active_pane.rows().max(1).saturating_sub(1)) / 2;
-            active_pane.scroll_up(scroll_rows, client_id);
+            active_pane.page_scroll_up(scroll_rows, client_id);
         }
     }
 
@@ -8022,7 +8200,7 @@ impl Tab {
 
         if let Some(active_pane) = self.get_active_pane_or_floating_pane_mut(client_id) {
             let scroll_rows = (active_pane.rows().max(1) - 1) / 2;
-            active_pane.scroll_down(scroll_rows, client_id);
+            active_pane.page_scroll_down(scroll_rows, client_id);
             if !active_pane.is_scrolled() {
                 if let PaneId::Terminal(raw_fd) = active_pane.pid() {
                     self.process_pending_vte_events(raw_fd)
@@ -10021,14 +10199,14 @@ impl Tab {
         let fictitious_client_id = 1;
         if let Some(pane) = self.get_pane_with_id_mut(pane_id) {
             let scroll_rows = pane.rows().max(1).saturating_sub(1);
-            pane.scroll_up(scroll_rows, fictitious_client_id);
+            pane.page_scroll_up(scroll_rows, fictitious_client_id);
         }
     }
     pub fn page_scroll_down_by_pane_id(&mut self, pane_id: PaneId) -> Result<()> {
         let fictitious_client_id = 1;
         if let Some(pane) = self.get_pane_with_id_mut(pane_id) {
             let scroll_rows = pane.get_content_rows();
-            pane.scroll_down(scroll_rows, fictitious_client_id);
+            pane.page_scroll_down(scroll_rows, fictitious_client_id);
             if !pane.is_scrolled() {
                 if let PaneId::Terminal(raw_fd) = pane.pid() {
                     self.process_pending_vte_events(raw_fd)?;
@@ -10041,14 +10219,14 @@ impl Tab {
         let fictitious_client_id = 1;
         if let Some(pane) = self.get_pane_with_id_mut(pane_id) {
             let scroll_rows = (pane.rows().max(1).saturating_sub(1)) / 2;
-            pane.scroll_up(scroll_rows, fictitious_client_id);
+            pane.page_scroll_up(scroll_rows, fictitious_client_id);
         }
     }
     pub fn half_page_scroll_down_by_pane_id(&mut self, pane_id: PaneId) -> Result<()> {
         let fictitious_client_id = 1;
         if let Some(pane) = self.get_pane_with_id_mut(pane_id) {
             let scroll_rows = (pane.rows().max(1).saturating_sub(1)) / 2;
-            pane.scroll_down(scroll_rows, fictitious_client_id);
+            pane.page_scroll_down(scroll_rows, fictitious_client_id);
             if !pane.is_scrolled() {
                 if let PaneId::Terminal(raw_fd) = pane.pid() {
                     self.process_pending_vte_events(raw_fd)?;

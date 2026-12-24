@@ -4,6 +4,10 @@ use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
 
 use crate::click_actions::{actions_for_key, ClickRegion};
+use crate::scroll_hints::{
+    cursor_hints, line_yank_key, pressed_twice_label, selection_hints, selection_label,
+    shown_selection,
+};
 use crate::status_bar::first_line::{to_char, KeyAction, KeyMode, KeyShortcut};
 use crate::status_bar::hover::is_hovered;
 use crate::status_bar::second_line::{
@@ -1202,6 +1206,16 @@ fn hovered_inline_ribbon(
     }
     serialize_ribbon(&ribbon)
 }
+
+fn add_hint(help: &ModeInfo, text: &str, keys: &Vec<KeyWithModifier>) -> LinePart {
+    let presses = if line_yank_key(help, keys).is_some() {
+        2
+    } else {
+        1
+    };
+    add_shortcut_pressed(help, text, keys, false, Some(2), presses)
+}
+
 fn add_shortcut(
     help: &ModeInfo,
     text: &str,
@@ -1209,13 +1223,27 @@ fn add_shortcut(
     selected: bool,
     key_color_index: Option<usize>,
 ) -> LinePart {
+    add_shortcut_pressed(help, text, keys, selected, key_color_index, 1)
+}
+
+fn add_shortcut_pressed(
+    help: &ModeInfo,
+    text: &str,
+    keys: &Vec<KeyWithModifier>,
+    selected: bool,
+    key_color_index: Option<usize>,
+    presses: usize,
+) -> LinePart {
     let dimmed = help.session_dimmed.unwrap_or(false);
     let mut ret = LinePart::default();
     if keys.is_empty() {
         return ret;
     }
 
-    let targets = key_targets(help, keys, &[]);
+    let targets: Vec<Option<Vec<Action>>> = key_targets(help, keys, &[])
+        .into_iter()
+        .map(|target| target.map(|actions| vec![actions; presses].concat()))
+        .collect();
     let hover = hint_hover(help, &targets);
     let (key_part, key_ranges) = style_key_with_modifier(
         &keys,
@@ -1223,6 +1251,7 @@ fn add_shortcut(
         dimmed,
         hover.key,
         is_prefix_pending(help),
+        presses,
     );
     ret.append(&key_part);
     let supports_arrow_fonts = !help.capabilities.arrow_fonts;
@@ -1344,14 +1373,14 @@ fn add_shortcut_with_key_only(
 }
 
 fn add_keygroup_separator(help: &ModeInfo, max_len: usize) -> Option<LinePart> {
-    let mode_help_text = match help.mode {
+    let mode_help_text = selection_label(help).or(match help.mode {
         InputMode::RenamePane => Some("RENAMING PANE"),
         InputMode::RenameTab => Some("RENAMING TAB"),
         InputMode::RenameSession => Some("RENAMING SESSION"),
         InputMode::EnterSearch => Some("ENTERING SEARCH TERM"),
         InputMode::Search => Some("SEARCHING"),
         _ => None,
-    };
+    });
     let mut label = Text::from(mode_help_text.unwrap_or(""));
     if help.session_dimmed.unwrap_or(false) {
         label = label.disabled();
@@ -1384,7 +1413,7 @@ fn full_shortcut_list_nonstandard_mode(help: &ModeInfo) -> LinePart {
     let keys_and_hints = get_keys_and_hints(help);
 
     for (long, _short, keys) in keys_and_hints.into_iter() {
-        line_part.append(&add_shortcut(help, &long, &keys.to_vec(), false, Some(2)));
+        line_part.append(&add_hint(help, &long, &keys));
     }
     line_part
 }
@@ -1421,7 +1450,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         }
     }
 
-    if mi.mode == IM::Pane { vec![
+    if shown_selection(mi).is_some() {
+        selection_hints(&mi.get_mode_keybinds())
+    } else if mi.mode == IM::Pane { vec![
         (s("New"), s("New"), single_action_key(&km, &[A::NewPane{direction: None, pane_name: None, start_suppressed: false}, TO_NORMAL])),
         (s("Change Focus"), s("Move"),
             action_key_group(&km, &[&[A::MoveFocus{direction: Dir::Left}], &[A::MoveFocus{direction: Dir::Down}],
@@ -1505,7 +1536,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
             &[Action::MovePane{direction: Some(Dir::Left)}], &[Action::MovePane{direction: Some(Dir::Down)}],
             &[Action::MovePane{direction: Some(Dir::Up)}], &[Action::MovePane{direction: Some(Dir::Right)}]])),
         (s("When done"), s("Back"), to_basemode_key),
-    ]} else if mi.mode == IM::Scroll { vec![
+    ]} else if mi.mode == IM::Scroll {
+        let mut hints = cursor_hints(&mi.get_mode_keybinds());
+        hints.extend(vec![
         (s("Enter search term"), s("Search"),
             action_key(&km, &[A::SwitchToMode{input_mode: IM::EnterSearch}, A::SearchInput{input: vec![0]}])),
         (s("Scroll"), s("Scroll"), action_key_group(&km, &[
@@ -1514,14 +1547,15 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
             &[Action::HalfPageScrollDown], &[Action::HalfPageScrollUp]])),
         (s("Edit scrollback in default editor"), s("Edit"),
             single_action_key(&km, &[Action::EditScrollback { ansi: false }, TO_NORMAL])),
-        (s("Select pane"), s("Select"), to_basemode_key),
-        (s("Scroll commands"), s("Commands"),
-            action_key_group(&km, &[&[Action::ScrollToPreviousPrompt], &[Action::ScrollToNextPrompt]])),
-    ]} else if mi.mode == IM::EnterSearch { vec![
+        ]);
+        hints
+    } else if mi.mode == IM::EnterSearch { vec![
         (s("When done"), s("Done"), action_key(&km, &[A::SwitchToMode{input_mode: IM::Search}])),
         (s("Cancel"), s("Cancel"),
             action_key(&km, &[A::SearchInput{input: vec![27]}, A::SwitchToMode{input_mode: IM::Scroll}])),
-    ]} else if mi.mode == IM::Search { vec![
+    ]} else if mi.mode == IM::Search {
+        let mut hints = cursor_hints(&mi.get_mode_keybinds());
+        hints.extend(vec![
         (s("Enter Search term"), s("Search"),
             action_key(&km, &[A::SwitchToMode{input_mode: IM::EnterSearch}, A::SearchInput{input: vec![0]}])),
         (s("Scroll"), s("Scroll"),
@@ -1538,7 +1572,9 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
             action_key(&km, &[A::SearchToggleOption{option: SOpt::Wrap}])),
         (s("Whole words"), s("Whole"),
             action_key(&km, &[A::SearchToggleOption{option: SOpt::WholeWord}])),
-    ]} else if mi.mode == IM::Session {
+        ]);
+        hints
+    } else if mi.mode == IM::Session {
         let hints = crate::status_bar::session_hints::session_hints();
         let toggle_keys = crate::status_bar::session_hints::first_action_keys(&km, &A::ToggleSession);
         let back_keys = crate::status_bar::session_hints::first_action_keys(&km, &A::GoToPreviousSession);
@@ -1600,7 +1636,7 @@ fn shortened_shortcut_list_nonstandard_mode(help: &ModeInfo) -> LinePart {
     let keys_and_hints = get_keys_and_hints(help);
 
     for (_, short, keys) in keys_and_hints.into_iter() {
-        line_part.append(&add_shortcut(help, &short, &keys.to_vec(), false, Some(2)));
+        line_part.append(&add_hint(help, &short, &keys));
     }
     line_part
 }
@@ -1617,7 +1653,7 @@ fn best_effort_shortcut_list(help: &ModeInfo, max_len: usize) -> LinePart {
     let mut line_part = LinePart::default();
     let keys_and_hints = get_keys_and_hints(help);
     for (_, short, keys) in keys_and_hints.into_iter() {
-        let shortcut = add_shortcut(help, &short, &keys.to_vec(), false, Some(2));
+        let shortcut = add_hint(help, &short, &keys);
         if line_part.len + shortcut.len + display_width(&MORE_MSG) > max_len {
             line_part.part = format!("{}{}", line_part.part, MORE_MSG);
             line_part.len += display_width(&MORE_MSG);
@@ -1629,7 +1665,7 @@ fn best_effort_shortcut_list(help: &ModeInfo, max_len: usize) -> LinePart {
     line_part
 }
 
-fn single_action_key(
+pub(crate) fn single_action_key(
     keymap: &[(KeyWithModifier, Vec<Action>)],
     action: &[Action],
 ) -> Vec<KeyWithModifier> {
@@ -1797,6 +1833,7 @@ fn style_key_with_modifier(
     dimmed: bool,
     hovered_key: Option<usize>,
     prefix_pending: bool,
+    presses: usize,
 ) -> (LinePart, Vec<(usize, usize)>) {
     if keyvec.is_empty() {
         return (LinePart::default(), vec![]);
@@ -1815,7 +1852,9 @@ fn style_key_with_modifier(
     let key = keyvec
         .iter()
         .map(|key| {
-            if no_common_modifier || keyvec.len() == 1 {
+            if presses == 2 {
+                pressed_twice_label(key, " ")
+            } else if no_common_modifier || keyvec.len() == 1 {
                 key.pressed_label(" + ")
             } else {
                 key.strip_common_modifiers(&common_modifiers)
@@ -2160,8 +2199,9 @@ mod tests {
             key(BareKey::Up),
             key(BareKey::Right),
         ];
-        let (plain_keys, _) = style_key_with_modifier(&arrows, Some(2), false, None, false);
-        let (up_highlighted, _) = style_key_with_modifier(&arrows, Some(2), false, Some(2), false);
+        let (plain_keys, _) = style_key_with_modifier(&arrows, Some(2), false, None, false, 1);
+        let (up_highlighted, _) =
+            style_key_with_modifier(&arrows, Some(2), false, Some(2), false, 1);
         let plain = render(&mode_info, None);
         let hovered = render(
             &mode_info,
@@ -2182,7 +2222,7 @@ mod tests {
     fn hovering_a_single_key_hint_leaves_its_key_text_alone() {
         let mode_info = mode_info(InputMode::Resize, '+', '-');
         let enter_like = vec![ctrl('n')];
-        let (plain_key, _) = style_key_with_modifier(&enter_like, Some(2), false, None, false);
+        let (plain_key, _) = style_key_with_modifier(&enter_like, Some(2), false, None, false, 1);
         let hovered = render(&mode_info, Some(to_mode(InputMode::Normal)));
         assert!(hovered.part.contains(&plain_key.part));
     }

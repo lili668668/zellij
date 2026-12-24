@@ -2,9 +2,11 @@ pub use super::generated_api::api::{
     action::{
         action::OptionalPayload,
         command_or_plugin::CommandOrPluginType,
+        move_scroll_cursor_payload::Motion as ProtobufScrollCursorMotion,
         pane_run::RunType,
         run_plugin_location_data::LocationData,
         run_plugin_or_alias::PluginType,
+        toggle_scroll_selection_payload::Kind as ProtobufScrollSelectionKind,
         Action as ProtobufAction,
         ActionName as ProtobufActionName,
         AreFloatingPanesVisiblePayload,
@@ -30,6 +32,7 @@ pub use super::generated_api::api::{
         LayoutConstraintWithValue as ProtobufLayoutConstraintWithValue,
         MouseEventPayload as ProtobufMouseEventPayload,
         MovePanePayload,
+        MoveScrollCursorPayload,
         MoveTabByTabIdPayload,
         MoveTabDirection as ProtobufMoveTabDirection,
         MoveTabToPositionPayload,
@@ -76,6 +79,7 @@ pub use super::generated_api::api::{
         TargetTabIdPayload,
         TiledPaneLayout as ProtobufTiledPaneLayout,
         TiledPlacement as ProtobufTiledPlacement,
+        ToggleScrollSelectionPayload,
         UnblockCondition as ProtobufUnblockCondition,
         WriteCharsPayload,
         WritePayload,
@@ -86,7 +90,8 @@ pub use super::generated_api::api::{
 };
 use crate::data::{
     BorderStyleOverride, CommandOrPlugin, Direction, FloatingPaneCoordinates, InputMode,
-    KeyWithModifier, NewPanePlacement, PaneId, PluginTag, ResizeStrategy, UnblockCondition,
+    KeyWithModifier, NewPanePlacement, PaneId, PluginTag, ResizeStrategy, ScrollCursorMotion,
+    ScrollSelectionKind, UnblockCondition,
 };
 use crate::errors::prelude::*;
 use crate::input::actions::Action;
@@ -1038,6 +1043,42 @@ impl TryFrom<ProtobufAction> for Action {
                         .try_into()?,
                 }),
                 _ => Err("Wrong payload for Action::Search"),
+            },
+            Some(ProtobufActionName::MoveScrollCursor) => match protobuf_action.optional_payload {
+                Some(OptionalPayload::MoveScrollCursorPayload(payload)) => {
+                    Ok(Action::MoveScrollCursor {
+                        motion: ProtobufScrollCursorMotion::try_from(payload.motion)
+                            .ok()
+                            .ok_or("Malformed payload for Action::MoveScrollCursor")?
+                            .try_into()?,
+                    })
+                },
+                _ => Err("Wrong payload for Action::MoveScrollCursor"),
+            },
+            Some(ProtobufActionName::ToggleScrollSelection) => {
+                match protobuf_action.optional_payload {
+                    Some(OptionalPayload::ToggleScrollSelectionPayload(payload)) => {
+                        Ok(Action::ToggleScrollSelection {
+                            kind: ProtobufScrollSelectionKind::try_from(payload.kind)
+                                .ok()
+                                .ok_or("Malformed payload for Action::ToggleScrollSelection")?
+                                .try_into()?,
+                        })
+                    },
+                    _ => Err("Wrong payload for Action::ToggleScrollSelection"),
+                }
+            },
+            Some(ProtobufActionName::YankScrollSelection) => {
+                match protobuf_action.optional_payload {
+                    Some(_) => Err("YankScrollSelection should not have a payload"),
+                    None => Ok(Action::YankScrollSelection),
+                }
+            },
+            Some(ProtobufActionName::CancelScrollSelection) => {
+                match protobuf_action.optional_payload {
+                    Some(_) => Err("CancelScrollSelection should not have a payload"),
+                    None => Ok(Action::CancelScrollSelection),
+                }
             },
             Some(ProtobufActionName::SearchToggleOption) => {
                 match protobuf_action.optional_payload {
@@ -2359,6 +2400,30 @@ impl TryFrom<Action> for ProtobufAction {
                     )),
                 })
             },
+            Action::MoveScrollCursor { motion } => Ok(ProtobufAction {
+                name: ProtobufActionName::MoveScrollCursor as i32,
+                optional_payload: Some(OptionalPayload::MoveScrollCursorPayload(
+                    MoveScrollCursorPayload {
+                        motion: ProtobufScrollCursorMotion::from(motion) as i32,
+                    },
+                )),
+            }),
+            Action::ToggleScrollSelection { kind } => Ok(ProtobufAction {
+                name: ProtobufActionName::ToggleScrollSelection as i32,
+                optional_payload: Some(OptionalPayload::ToggleScrollSelectionPayload(
+                    ToggleScrollSelectionPayload {
+                        kind: ProtobufScrollSelectionKind::from(kind) as i32,
+                    },
+                )),
+            }),
+            Action::YankScrollSelection => Ok(ProtobufAction {
+                name: ProtobufActionName::YankScrollSelection as i32,
+                optional_payload: None,
+            }),
+            Action::CancelScrollSelection => Ok(ProtobufAction {
+                name: ProtobufActionName::CancelScrollSelection as i32,
+                optional_payload: None,
+            }),
             Action::ToggleMouseMode => Ok(ProtobufAction {
                 name: ProtobufActionName::ToggleMouseMode as i32,
                 optional_payload: None,
@@ -2679,6 +2744,92 @@ impl TryFrom<SearchOption> for ProtobufSearchOption {
             SearchOption::CaseSensitivity => Ok(ProtobufSearchOption::CaseSensitivity),
             SearchOption::WholeWord => Ok(ProtobufSearchOption::WholeWord),
             SearchOption::Wrap => Ok(ProtobufSearchOption::Wrap),
+        }
+    }
+}
+
+impl TryFrom<ProtobufScrollCursorMotion> for ScrollCursorMotion {
+    type Error = &'static str;
+    fn try_from(protobuf_motion: ProtobufScrollCursorMotion) -> Result<Self, &'static str> {
+        match protobuf_motion {
+            ProtobufScrollCursorMotion::Left => Ok(ScrollCursorMotion::Left),
+            ProtobufScrollCursorMotion::Down => Ok(ScrollCursorMotion::Down),
+            ProtobufScrollCursorMotion::Up => Ok(ScrollCursorMotion::Up),
+            ProtobufScrollCursorMotion::Right => Ok(ScrollCursorMotion::Right),
+            ProtobufScrollCursorMotion::NextWordStart => Ok(ScrollCursorMotion::NextWordStart),
+            ProtobufScrollCursorMotion::PreviousWordStart => {
+                Ok(ScrollCursorMotion::PreviousWordStart)
+            },
+            ProtobufScrollCursorMotion::NextWordEnd => Ok(ScrollCursorMotion::NextWordEnd),
+            ProtobufScrollCursorMotion::NextLongWordStart => {
+                Ok(ScrollCursorMotion::NextLongWordStart)
+            },
+            ProtobufScrollCursorMotion::PreviousLongWordStart => {
+                Ok(ScrollCursorMotion::PreviousLongWordStart)
+            },
+            ProtobufScrollCursorMotion::NextLongWordEnd => Ok(ScrollCursorMotion::NextLongWordEnd),
+            ProtobufScrollCursorMotion::LineStart => Ok(ScrollCursorMotion::LineStart),
+            ProtobufScrollCursorMotion::FirstNonBlank => Ok(ScrollCursorMotion::FirstNonBlank),
+            ProtobufScrollCursorMotion::LineEnd => Ok(ScrollCursorMotion::LineEnd),
+            ProtobufScrollCursorMotion::ScrollbackTop => Ok(ScrollCursorMotion::ScrollbackTop),
+            ProtobufScrollCursorMotion::ScrollbackTopOnDoublePress => {
+                Ok(ScrollCursorMotion::ScrollbackTopOnDoublePress)
+            },
+            ProtobufScrollCursorMotion::ScrollbackBottom => {
+                Ok(ScrollCursorMotion::ScrollbackBottom)
+            },
+            ProtobufScrollCursorMotion::ViewportTop => Ok(ScrollCursorMotion::ViewportTop),
+            ProtobufScrollCursorMotion::ViewportMiddle => Ok(ScrollCursorMotion::ViewportMiddle),
+            ProtobufScrollCursorMotion::ViewportBottom => Ok(ScrollCursorMotion::ViewportBottom),
+        }
+    }
+}
+
+impl From<ScrollCursorMotion> for ProtobufScrollCursorMotion {
+    fn from(motion: ScrollCursorMotion) -> Self {
+        match motion {
+            ScrollCursorMotion::Left => ProtobufScrollCursorMotion::Left,
+            ScrollCursorMotion::Down => ProtobufScrollCursorMotion::Down,
+            ScrollCursorMotion::Up => ProtobufScrollCursorMotion::Up,
+            ScrollCursorMotion::Right => ProtobufScrollCursorMotion::Right,
+            ScrollCursorMotion::NextWordStart => ProtobufScrollCursorMotion::NextWordStart,
+            ScrollCursorMotion::PreviousWordStart => ProtobufScrollCursorMotion::PreviousWordStart,
+            ScrollCursorMotion::NextWordEnd => ProtobufScrollCursorMotion::NextWordEnd,
+            ScrollCursorMotion::NextLongWordStart => ProtobufScrollCursorMotion::NextLongWordStart,
+            ScrollCursorMotion::PreviousLongWordStart => {
+                ProtobufScrollCursorMotion::PreviousLongWordStart
+            },
+            ScrollCursorMotion::NextLongWordEnd => ProtobufScrollCursorMotion::NextLongWordEnd,
+            ScrollCursorMotion::LineStart => ProtobufScrollCursorMotion::LineStart,
+            ScrollCursorMotion::FirstNonBlank => ProtobufScrollCursorMotion::FirstNonBlank,
+            ScrollCursorMotion::LineEnd => ProtobufScrollCursorMotion::LineEnd,
+            ScrollCursorMotion::ScrollbackTop => ProtobufScrollCursorMotion::ScrollbackTop,
+            ScrollCursorMotion::ScrollbackTopOnDoublePress => {
+                ProtobufScrollCursorMotion::ScrollbackTopOnDoublePress
+            },
+            ScrollCursorMotion::ScrollbackBottom => ProtobufScrollCursorMotion::ScrollbackBottom,
+            ScrollCursorMotion::ViewportTop => ProtobufScrollCursorMotion::ViewportTop,
+            ScrollCursorMotion::ViewportMiddle => ProtobufScrollCursorMotion::ViewportMiddle,
+            ScrollCursorMotion::ViewportBottom => ProtobufScrollCursorMotion::ViewportBottom,
+        }
+    }
+}
+
+impl TryFrom<ProtobufScrollSelectionKind> for ScrollSelectionKind {
+    type Error = &'static str;
+    fn try_from(protobuf_kind: ProtobufScrollSelectionKind) -> Result<Self, &'static str> {
+        match protobuf_kind {
+            ProtobufScrollSelectionKind::Character => Ok(ScrollSelectionKind::Character),
+            ProtobufScrollSelectionKind::Line => Ok(ScrollSelectionKind::Line),
+        }
+    }
+}
+
+impl From<ScrollSelectionKind> for ProtobufScrollSelectionKind {
+    fn from(kind: ScrollSelectionKind) -> Self {
+        match kind {
+            ScrollSelectionKind::Character => ProtobufScrollSelectionKind::Character,
+            ScrollSelectionKind::Line => ProtobufScrollSelectionKind::Line,
         }
     }
 }
@@ -4277,6 +4428,50 @@ mod tests {
             Action::SelectCommandAtScrollPosition,
             Action::CopyLastCommandOutput,
         ] {
+            let protobuf: ProtobufAction = original.clone().try_into().expect("encode");
+            let decoded: Action = protobuf.try_into().expect("decode");
+            assert_eq!(original, decoded);
+        }
+    }
+
+    #[test]
+    fn scroll_cursor_actions_round_trip_over_protobuf() {
+        let motions = [
+            "Left",
+            "Down",
+            "Up",
+            "Right",
+            "NextWordStart",
+            "PreviousWordStart",
+            "NextWordEnd",
+            "NextLongWordStart",
+            "PreviousLongWordStart",
+            "NextLongWordEnd",
+            "LineStart",
+            "FirstNonBlank",
+            "LineEnd",
+            "ScrollbackTop",
+            "ScrollbackTopOnDoublePress",
+            "ScrollbackBottom",
+            "ViewportTop",
+            "ViewportMiddle",
+            "ViewportBottom",
+        ]
+        .iter()
+        .map(|name| Action::MoveScrollCursor {
+            motion: name.parse().expect("motion"),
+        });
+        let selections = [
+            Action::ToggleScrollSelection {
+                kind: ScrollSelectionKind::Character,
+            },
+            Action::ToggleScrollSelection {
+                kind: ScrollSelectionKind::Line,
+            },
+            Action::YankScrollSelection,
+            Action::CancelScrollSelection,
+        ];
+        for original in motions.chain(selections) {
             let protobuf: ProtobufAction = original.clone().try_into().expect("encode");
             let decoded: Action = protobuf.try_into().expect("decode");
             assert_eq!(original, decoded);

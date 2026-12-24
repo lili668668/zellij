@@ -1,4 +1,5 @@
 use crate::compact_bar::action_types::ActionType;
+use crate::scroll_hints::{pressed_twice_label, selection_hints, shown_selection, yank_key};
 use std::collections::HashSet;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
@@ -108,6 +109,14 @@ impl KeybindProcessor {
                             }
                         }
 
+                        match action_type {
+                            ActionType::ToggleScrollSelection => {
+                                Self::sort_character_before_line(&mut matching_keys)
+                            },
+                            ActionType::CopyLine => matching_keys = Self::pressed_twice(&keybinds),
+                            _ => {},
+                        }
+
                         if !matching_keys.is_empty() {
                             let description = action_type.description();
                             let should_add_brackets_to_keys = mode != InputMode::Normal;
@@ -138,6 +147,50 @@ impl KeybindProcessor {
         }
 
         result
+    }
+
+    fn sort_character_before_line(keys: &mut [(String, Vec<Action>)]) {
+        keys.sort_by_key(|(key, actions)| {
+            let is_line = matches!(
+                actions.first(),
+                Some(Action::ToggleScrollSelection {
+                    kind: ScrollSelectionKind::Line
+                })
+            );
+            (is_line, key.clone())
+        });
+    }
+
+    fn pressed_twice(keybinds: &[(KeyWithModifier, Vec<Action>)]) -> Vec<(String, Vec<Action>)> {
+        yank_key(keybinds)
+            .map(|key| {
+                (
+                    pressed_twice_label(&key, PRESSED_KEY_SEPARATOR),
+                    vec![Action::YankScrollSelection; 2],
+                )
+            })
+            .into_iter()
+            .collect()
+    }
+
+    fn selection_entries(mode_info: &ModeInfo, mode: InputMode) -> Vec<TooltipEntry> {
+        let keybinds = mode_info.get_keybinds_for_mode(mode);
+        selection_hints(&keybinds)
+            .into_iter()
+            .filter_map(|(description, _, keys)| {
+                let key = keys.first()?;
+                let (_, actions) = keybinds.iter().find(|(bound_key, _)| bound_key == key)?;
+                let chunks = Self::group_key_chunks(
+                    &[(key.pressed_label(PRESSED_KEY_SEPARATOR), actions.clone())],
+                    true,
+                    false,
+                );
+                Some(TooltipEntry {
+                    chunks,
+                    description,
+                })
+            })
+            .collect()
     }
 
     pub fn group_key_chunks(
@@ -286,6 +339,9 @@ impl KeybindProcessor {
     }
 
     pub fn get_tooltip_entries(mode_info: &ModeInfo, mode: InputMode) -> Vec<TooltipEntry> {
+        if shown_selection(mode_info).is_some() && mode == mode_info.mode {
+            return Self::selection_entries(mode_info, mode);
+        }
         match mode {
             InputMode::Locked => {
                 let ordered_predicates = vec![|action: &Action| {
@@ -624,12 +680,11 @@ impl KeybindProcessor {
             },
             InputMode::Scroll => {
                 let ordered_predicates = vec![
-                    |action: &Action| matches!(action, Action::ScrollDown),
-                    |action: &Action| matches!(action, Action::ScrollUp),
-                    |action: &Action| matches!(action, Action::HalfPageScrollDown),
-                    |action: &Action| matches!(action, Action::HalfPageScrollUp),
-                    |action: &Action| matches!(action, Action::PageScrollDown),
-                    |action: &Action| matches!(action, Action::PageScrollUp),
+                    |action: &Action| {
+                        ActionType::from_action(action) == ActionType::MoveScrollCursor
+                    },
+                    |action: &Action| matches!(action, Action::ToggleScrollSelection { .. }),
+                    |action: &Action| matches!(action, Action::YankScrollSelection),
                     |action: &Action| {
                         matches!(
                             action,
@@ -638,12 +693,23 @@ impl KeybindProcessor {
                             }
                         )
                     },
+                    |action: &Action| matches!(action, Action::ScrollDown),
+                    |action: &Action| matches!(action, Action::ScrollUp),
+                    |action: &Action| matches!(action, Action::HalfPageScrollDown),
+                    |action: &Action| matches!(action, Action::HalfPageScrollUp),
+                    |action: &Action| matches!(action, Action::PageScrollDown),
+                    |action: &Action| matches!(action, Action::PageScrollUp),
                     |action: &Action| matches!(action, Action::EditScrollback { .. }),
                 ];
                 Self::find_predetermined_actions(mode_info, mode, ordered_predicates)
             },
             InputMode::Search => {
                 let ordered_predicates = vec![
+                    |action: &Action| {
+                        ActionType::from_action(action) == ActionType::MoveScrollCursor
+                    },
+                    |action: &Action| matches!(action, Action::ToggleScrollSelection { .. }),
+                    |action: &Action| matches!(action, Action::YankScrollSelection),
                     |action: &Action| {
                         matches!(
                             action,

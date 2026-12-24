@@ -282,7 +282,7 @@ pub struct OverrideLayoutPayload {
 pub struct Action {
     #[prost(enumeration = "ActionName", tag = "1")]
     pub name: i32,
-    #[prost(oneof = "action::OptionalPayload", tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71")]
+    #[prost(oneof = "action::OptionalPayload", tags = "2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73")]
     pub optional_payload: ::core::option::Option<action::OptionalPayload>,
 }
 /// Nested message and enum types in `Action`.
@@ -423,6 +423,129 @@ pub mod action {
         SessionNameInputPayload(::prost::alloc::vec::Vec<u8>),
         #[prost(message, tag = "71")]
         BarNamesPayload(super::BarNamesPayload),
+        #[prost(message, tag = "72")]
+        MoveScrollCursorPayload(super::MoveScrollCursorPayload),
+        #[prost(message, tag = "73")]
+        ToggleScrollSelectionPayload(super::ToggleScrollSelectionPayload),
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct MoveScrollCursorPayload {
+    #[prost(enumeration = "move_scroll_cursor_payload::Motion", tag = "1")]
+    pub motion: i32,
+}
+/// Nested message and enum types in `MoveScrollCursorPayload`.
+pub mod move_scroll_cursor_payload {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+    #[repr(i32)]
+    pub enum Motion {
+        Left = 0,
+        Down = 1,
+        Up = 2,
+        Right = 3,
+        NextWordStart = 4,
+        PreviousWordStart = 5,
+        NextWordEnd = 6,
+        NextLongWordStart = 7,
+        PreviousLongWordStart = 8,
+        NextLongWordEnd = 9,
+        LineStart = 10,
+        FirstNonBlank = 11,
+        LineEnd = 12,
+        ScrollbackTop = 13,
+        ScrollbackTopOnDoublePress = 14,
+        ScrollbackBottom = 15,
+        ViewportTop = 16,
+        ViewportMiddle = 17,
+        ViewportBottom = 18,
+    }
+    impl Motion {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Left => "Left",
+                Self::Down => "Down",
+                Self::Up => "Up",
+                Self::Right => "Right",
+                Self::NextWordStart => "NextWordStart",
+                Self::PreviousWordStart => "PreviousWordStart",
+                Self::NextWordEnd => "NextWordEnd",
+                Self::NextLongWordStart => "NextLongWordStart",
+                Self::PreviousLongWordStart => "PreviousLongWordStart",
+                Self::NextLongWordEnd => "NextLongWordEnd",
+                Self::LineStart => "LineStart",
+                Self::FirstNonBlank => "FirstNonBlank",
+                Self::LineEnd => "LineEnd",
+                Self::ScrollbackTop => "ScrollbackTop",
+                Self::ScrollbackTopOnDoublePress => "ScrollbackTopOnDoublePress",
+                Self::ScrollbackBottom => "ScrollbackBottom",
+                Self::ViewportTop => "ViewportTop",
+                Self::ViewportMiddle => "ViewportMiddle",
+                Self::ViewportBottom => "ViewportBottom",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "Left" => Some(Self::Left),
+                "Down" => Some(Self::Down),
+                "Up" => Some(Self::Up),
+                "Right" => Some(Self::Right),
+                "NextWordStart" => Some(Self::NextWordStart),
+                "PreviousWordStart" => Some(Self::PreviousWordStart),
+                "NextWordEnd" => Some(Self::NextWordEnd),
+                "NextLongWordStart" => Some(Self::NextLongWordStart),
+                "PreviousLongWordStart" => Some(Self::PreviousLongWordStart),
+                "NextLongWordEnd" => Some(Self::NextLongWordEnd),
+                "LineStart" => Some(Self::LineStart),
+                "FirstNonBlank" => Some(Self::FirstNonBlank),
+                "LineEnd" => Some(Self::LineEnd),
+                "ScrollbackTop" => Some(Self::ScrollbackTop),
+                "ScrollbackTopOnDoublePress" => Some(Self::ScrollbackTopOnDoublePress),
+                "ScrollbackBottom" => Some(Self::ScrollbackBottom),
+                "ViewportTop" => Some(Self::ViewportTop),
+                "ViewportMiddle" => Some(Self::ViewportMiddle),
+                "ViewportBottom" => Some(Self::ViewportBottom),
+                _ => None,
+            }
+        }
+    }
+}
+#[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
+pub struct ToggleScrollSelectionPayload {
+    #[prost(enumeration = "toggle_scroll_selection_payload::Kind", tag = "1")]
+    pub kind: i32,
+}
+/// Nested message and enum types in `ToggleScrollSelectionPayload`.
+pub mod toggle_scroll_selection_payload {
+    #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, PartialOrd, Ord, ::prost::Enumeration)]
+    #[repr(i32)]
+    pub enum Kind {
+        Character = 0,
+        Line = 1,
+    }
+    impl Kind {
+        /// String value of the enum field names used in the ProtoBuf definition.
+        ///
+        /// The values are not transformed in any way and thus are considered stable
+        /// (if the ProtoBuf definition does not change) and safe for programmatic use.
+        pub fn as_str_name(&self) -> &'static str {
+            match self {
+                Self::Character => "Character",
+                Self::Line => "Line",
+            }
+        }
+        /// Creates an enum from field names used in the ProtoBuf definition.
+        pub fn from_str_name(value: &str) -> ::core::option::Option<Self> {
+            match value {
+                "Character" => Some(Self::Character),
+                "Line" => Some(Self::Line),
+                _ => None,
+            }
+        }
     }
 }
 #[derive(Clone, PartialEq, Eq, Hash, ::prost::Message)]
@@ -1201,6 +1324,10 @@ pub enum ActionName {
     PasteFromClipboardByPaneId = 154,
     ToggleStackListOrientation = 155,
     ToggleStackListOrientationByPaneId = 156,
+    MoveScrollCursor = 157,
+    ToggleScrollSelection = 158,
+    YankScrollSelection = 159,
+    CancelScrollSelection = 160,
 }
 impl ActionName {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1363,6 +1490,10 @@ impl ActionName {
             Self::PasteFromClipboardByPaneId => "PasteFromClipboardByPaneId",
             Self::ToggleStackListOrientation => "ToggleStackListOrientation",
             Self::ToggleStackListOrientationByPaneId => "ToggleStackListOrientationByPaneId",
+            Self::MoveScrollCursor => "MoveScrollCursor",
+            Self::ToggleScrollSelection => "ToggleScrollSelection",
+            Self::YankScrollSelection => "YankScrollSelection",
+            Self::CancelScrollSelection => "CancelScrollSelection",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1522,6 +1653,10 @@ impl ActionName {
             "PasteFromClipboardByPaneId" => Some(Self::PasteFromClipboardByPaneId),
             "ToggleStackListOrientation" => Some(Self::ToggleStackListOrientation),
             "ToggleStackListOrientationByPaneId" => Some(Self::ToggleStackListOrientationByPaneId),
+            "MoveScrollCursor" => Some(Self::MoveScrollCursor),
+            "ToggleScrollSelection" => Some(Self::ToggleScrollSelection),
+            "YankScrollSelection" => Some(Self::YankScrollSelection),
+            "CancelScrollSelection" => Some(Self::CancelScrollSelection),
             _ => None,
         }
     }

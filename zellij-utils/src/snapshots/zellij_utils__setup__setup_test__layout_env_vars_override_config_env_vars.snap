@@ -2326,7 +2326,9 @@ Config {
                 bare_key: Left,
                 key_modifiers: {},
             }: [
-                PageScrollUp,
+                MoveScrollCursor {
+                    motion: Left,
+                },
             ],
             KeyWithModifier {
                 bare_key: Left,
@@ -2342,7 +2344,9 @@ Config {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
-                ScrollDown,
+                MoveScrollCursor {
+                    motion: Down,
+                },
             ],
             KeyWithModifier {
                 bare_key: Down,
@@ -2358,7 +2362,9 @@ Config {
                 bare_key: Up,
                 key_modifiers: {},
             }: [
-                ScrollUp,
+                MoveScrollCursor {
+                    motion: Up,
+                },
             ],
             KeyWithModifier {
                 bare_key: Up,
@@ -2374,7 +2380,9 @@ Config {
                 bare_key: Right,
                 key_modifiers: {},
             }: [
-                PageScrollDown,
+                MoveScrollCursor {
+                    motion: Right,
+                },
             ],
             KeyWithModifier {
                 bare_key: Right,
@@ -2384,6 +2392,16 @@ Config {
             }: [
                 MoveFocusOrTab {
                     direction: Right,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '$',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: LineEnd,
                 },
             ],
             KeyWithModifier {
@@ -2414,6 +2432,31 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    '/',
+                ),
+                key_modifiers: {},
+            }: [
+                SwitchToMode {
+                    input_mode: EnterSearch,
+                },
+                SearchInput {
+                    input: [
+                        0,
+                    ],
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '0',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: LineStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     '=',
                 ),
                 key_modifiers: {
@@ -2423,6 +2466,86 @@ Config {
                 Resize {
                     resize: Increase,
                     direction: None,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'B',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: PreviousLongWordStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'E',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: NextLongWordEnd,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'G',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ScrollbackBottom,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'H',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportTop,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'L',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportBottom,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'M',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportMiddle,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'V',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleScrollSelection {
+                    kind: Line,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'W',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: NextLongWordStart,
                 },
             ],
             KeyWithModifier {
@@ -2460,6 +2583,39 @@ Config {
                 },
             }: [
                 NextSwapLayout,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '^',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: FirstNonBlank,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'a',
+                ),
+                key_modifiers: {},
+            }: [
+                EditScrollback {
+                    ansi: false,
+                },
+                SwitchToMode {
+                    input_mode: Normal,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: PreviousWordStart,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2509,11 +2665,8 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                EditScrollback {
-                    ansi: false,
-                },
-                SwitchToMode {
-                    input_mode: Normal,
+                MoveScrollCursor {
+                    motion: NextWordEnd,
                 },
             ],
             KeyWithModifier {
@@ -2540,6 +2693,16 @@ Config {
                 bare_key: Char(
                     'g',
                 ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ScrollbackTopOnDoublePress,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'g',
+                ),
                 key_modifiers: {
                     Ctrl,
                 },
@@ -2554,7 +2717,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                PageScrollUp,
+                MoveScrollCursor {
+                    motion: Left,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2633,7 +2798,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                ScrollDown,
+                MoveScrollCursor {
+                    motion: Down,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2653,7 +2820,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                ScrollUp,
+                MoveScrollCursor {
+                    motion: Up,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2673,7 +2842,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                PageScrollDown,
+                MoveScrollCursor {
+                    motion: Right,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2836,17 +3007,44 @@ Config {
                 HalfPageScrollUp,
             ],
             KeyWithModifier {
+                bare_key: Char(
+                    'v',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleScrollSelection {
+                    kind: Character,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'w',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: NextWordStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'y',
+                ),
+                key_modifiers: {},
+            }: [
+                YankScrollSelection,
+            ],
+            KeyWithModifier {
                 bare_key: Esc,
                 key_modifiers: {},
             }: [
-                SwitchToMode {
-                    input_mode: Normal,
-                },
+                CancelScrollSelection,
             ],
             KeyWithModifier {
                 bare_key: Enter,
                 key_modifiers: {},
             }: [
+                Copy,
                 SwitchToMode {
                     input_mode: Normal,
                 },
@@ -3256,7 +3454,9 @@ Config {
                 bare_key: Left,
                 key_modifiers: {},
             }: [
-                PageScrollUp,
+                MoveScrollCursor {
+                    motion: Left,
+                },
             ],
             KeyWithModifier {
                 bare_key: Left,
@@ -3272,7 +3472,9 @@ Config {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
-                ScrollDown,
+                MoveScrollCursor {
+                    motion: Down,
+                },
             ],
             KeyWithModifier {
                 bare_key: Down,
@@ -3288,7 +3490,9 @@ Config {
                 bare_key: Up,
                 key_modifiers: {},
             }: [
-                ScrollUp,
+                MoveScrollCursor {
+                    motion: Up,
+                },
             ],
             KeyWithModifier {
                 bare_key: Up,
@@ -3304,7 +3508,9 @@ Config {
                 bare_key: Right,
                 key_modifiers: {},
             }: [
-                PageScrollDown,
+                MoveScrollCursor {
+                    motion: Right,
+                },
             ],
             KeyWithModifier {
                 bare_key: Right,
@@ -3314,6 +3520,16 @@ Config {
             }: [
                 MoveFocusOrTab {
                     direction: Right,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '$',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: LineEnd,
                 },
             ],
             KeyWithModifier {
@@ -3344,6 +3560,16 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    '0',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: LineStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     '=',
                 ),
                 key_modifiers: {
@@ -3353,6 +3579,56 @@ Config {
                 Resize {
                     resize: Increase,
                     direction: None,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'G',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ScrollbackBottom,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'H',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportTop,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'L',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportBottom,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'M',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ViewportMiddle,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'V',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleScrollSelection {
+                    kind: Line,
                 },
             ],
             KeyWithModifier {
@@ -3390,6 +3666,16 @@ Config {
                 },
             }: [
                 NextSwapLayout,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '^',
+                ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: FirstNonBlank,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3456,6 +3742,16 @@ Config {
                 bare_key: Char(
                     'g',
                 ),
+                key_modifiers: {},
+            }: [
+                MoveScrollCursor {
+                    motion: ScrollbackTopOnDoublePress,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    'g',
+                ),
                 key_modifiers: {
                     Ctrl,
                 },
@@ -3470,7 +3766,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                PageScrollUp,
+                MoveScrollCursor {
+                    motion: Left,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3549,7 +3847,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                ScrollDown,
+                MoveScrollCursor {
+                    motion: Down,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3569,7 +3869,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                ScrollUp,
+                MoveScrollCursor {
+                    motion: Up,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3589,7 +3891,9 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                PageScrollDown,
+                MoveScrollCursor {
+                    motion: Right,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3768,6 +4072,16 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'v',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleScrollSelection {
+                    kind: Character,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'w',
                 ),
                 key_modifiers: {},
@@ -3777,17 +4091,24 @@ Config {
                 },
             ],
             KeyWithModifier {
+                bare_key: Char(
+                    'y',
+                ),
+                key_modifiers: {},
+            }: [
+                YankScrollSelection,
+            ],
+            KeyWithModifier {
                 bare_key: Esc,
                 key_modifiers: {},
             }: [
-                SwitchToMode {
-                    input_mode: Normal,
-                },
+                CancelScrollSelection,
             ],
             KeyWithModifier {
                 bare_key: Enter,
                 key_modifiers: {},
             }: [
+                Copy,
                 SwitchToMode {
                     input_mode: Normal,
                 },

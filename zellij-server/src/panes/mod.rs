@@ -6,6 +6,7 @@ pub mod hyperlink_tracker;
 pub mod kitty_graphics;
 pub mod link_handler;
 pub mod nested_session_modal;
+pub mod scroll_view;
 pub mod selection;
 pub mod sixel;
 pub mod terminal_character;

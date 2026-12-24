@@ -1356,7 +1356,7 @@ impl MouseHandler {
                 let mut leave_clipboard_message = false;
                 pane.set_selection_options(osc133_command_selection, &word_separators);
                 pane.start_selection(&relative_position, client_id);
-                if pane.get_selected_text(client_id).is_some() {
+                if pane.get_mouse_selected_text(client_id).is_some() {
                     leave_clipboard_message = true;
                 }
                 if pane.supports_mouse_selection() || matches!(pane_id, PaneId::Plugin(_)) {
@@ -1811,7 +1811,7 @@ impl MouseHandler {
             pane_with_selection.end_selection(&relative_position, client_id);
             if pane_with_selection.supports_mouse_selection() {
                 if copy_on_release {
-                    let selected_text = pane_with_selection.get_selected_text(client_id);
+                    let selected_text = pane_with_selection.get_mouse_selected_text(client_id);
                     if let Some(selected_text) = selected_text {
                         leave_clipboard_message = true;
                         tab.write_selection_to_clipboard(&selected_text)

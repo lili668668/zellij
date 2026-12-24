@@ -318,6 +318,10 @@ impl SixelGrid {
             }
         }
     }
+    pub fn forget_pending_reaps(&mut self) {
+        self.image_ids_to_reap.clear();
+        self.images_to_check_for_emptiness.clear();
+    }
     pub fn drain_image_ids_to_reap(&mut self) -> Option<Vec<usize>> {
         if !self.images_to_check_for_emptiness.is_empty() {
             let store = self.sixel_image_store.borrow();
