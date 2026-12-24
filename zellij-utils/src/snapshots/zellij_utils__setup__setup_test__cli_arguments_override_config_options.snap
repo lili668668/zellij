@@ -83,4 +83,5 @@ Options {
     bars_hidden_on_start: None,
     hidden_bars_notification: None,
     mode_hints_when_bars_hidden: None,
+    tab_name_follows_cwd: None,
 }

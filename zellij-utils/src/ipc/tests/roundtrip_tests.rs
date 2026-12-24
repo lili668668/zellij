@@ -582,6 +582,7 @@ fn test_client_messages() {
                 ])),
                 hidden_bars_notification: Some(false),
                 mode_hints_when_bars_hidden: Some(true),
+                tab_name_follows_cwd: Some(true),
             }),
             layout: None,
             terminal_window_size: Size { rows: 80, cols: 42 },

@@ -115,7 +115,10 @@ use crate::{
     },
     pty::{get_default_shell, ClientTabIndexOrPaneId, PtyInstruction, VteBytes},
     pty_writer::PtyWriteInstruction,
-    tab::{GuestChoiceIndicator, Pane, PaneLocation, PaneNotCreatedReason, SuppressedPanes, Tab},
+    tab::{
+        directory_tab_name, GuestChoiceIndicator, Pane, PaneDirectoryNames, PaneLocation,
+        PaneNotCreatedReason, SuppressedPanes, Tab,
+    },
     thread_bus::Bus,
     ui::loading_indication::LoadingIndication,
     ClientId, ServerInstruction,
@@ -834,6 +837,7 @@ pub enum ScreenInstruction {
     RenamePane(PaneId, Vec<u8>, Option<NotificationEnd>),
     RenameActivePane(Vec<u8>, ClientId, Option<NotificationEnd>),
     RenameTab(usize, Vec<u8>, Option<NotificationEnd>),
+    UpdatePaneDirectory(PaneId, Option<PathBuf>),
     RequestPluginPermissions(
         u32, // u32 - plugin_id
         PluginPermission,
@@ -907,6 +911,7 @@ pub enum ScreenInstruction {
         focus_follows_mouse: bool,
         mouse_click_through: bool,
         context_menu_enabled: bool,
+        tab_name_follows_cwd: bool,
         osc133_command_selection: bool,
         word_separators: String,
         host_notification_protocol: HostNotificationProtocol,
@@ -1534,6 +1539,7 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::RenamePane(..) => ScreenContext::RenamePane,
             ScreenInstruction::RenameActivePane(..) => ScreenContext::RenameActivePane,
             ScreenInstruction::RenameTab(..) => ScreenContext::RenameTab,
+            ScreenInstruction::UpdatePaneDirectory(..) => ScreenContext::UpdatePaneDirectory,
             ScreenInstruction::RequestPluginPermissions(..) => {
                 ScreenContext::RequestPluginPermissions
             },
@@ -2091,7 +2097,10 @@ pub(crate) struct Screen {
     max_panes: Option<usize>,
     /// A map between this [`Screen`]'s tabs and their ID/key.
     tabs: BTreeMap<usize, Tab>,
-    last_single_pane_tab_names: HashMap<usize, Option<String>>,
+    last_reported_tab_names: HashMap<usize, (String, Option<String>)>,
+    tab_name_follows_cwd: bool,
+    pane_directory_names: PaneDirectoryNames,
+    home_directories: Vec<PathBuf>,
     pixel_dimensions: PixelDimensions,
     character_cell_size: Rc<RefCell<Option<SizeInPixels>>>,
     stacked_resize: Rc<RefCell<bool>>,
@@ -2499,7 +2508,10 @@ impl Screen {
             client_sizes: HashMap::new(),
             global_last_active_tab_id: 0,
             tabs: BTreeMap::new(),
-            last_single_pane_tab_names: HashMap::new(),
+            last_reported_tab_names: HashMap::new(),
+            tab_name_follows_cwd: true,
+            pane_directory_names: PaneDirectoryNames::default(),
+            home_directories: home_directories(),
             terminal_emulator_colors: Rc::new(RefCell::new(Palette::default())),
             terminal_emulator_color_codes: Rc::new(RefCell::new(HashMap::new())),
             tab_history: BTreeMap::new(),
@@ -2996,7 +3008,7 @@ impl Screen {
     /// A helper function to switch to a new tab with specified name. Return true if tab [name] has
     /// been created, else false.
     fn switch_active_tab_name(&mut self, name: String, client_id: ClientId) -> Result<bool> {
-        match self.tabs.values().find(|t| t.name == name) {
+        match self.tabs.values().find(|t| t.effective_name() == name) {
             Some(new_tab) => {
                 self.switch_active_tab(new_tab.position, None, true, client_id)?;
                 Ok(true)
@@ -6167,8 +6179,8 @@ impl Screen {
                 }
             }
 
-            let single_pane_names_changed = self.update_single_pane_tab_names();
-            if bell_state_changed || single_pane_names_changed {
+            let tab_names_changed = self.update_reported_tab_names();
+            if bell_state_changed || tab_names_changed {
                 self.log_and_report_session_state()?;
             }
         } else {
@@ -6779,6 +6791,8 @@ impl Screen {
         tab.update_context_menu_enabled(self.context_menu_enabled);
         tab.update_grapheme_clusters(self.grapheme_clusters);
         tab.set_live_views(self.live_views.clone());
+        tab.set_pane_directory_names(self.pane_directory_names.clone());
+        tab.set_follows_cwd(self.tab_name_follows_cwd);
         self.tabs.insert(tab_id, tab);
         Ok(())
     }
@@ -7153,6 +7167,7 @@ impl Screen {
 
         for tab in self.tabs.values_mut() {
             tab.remove_client(client_id);
+            tab.forget_client_focus(client_id);
             if tab.has_no_connected_clients() {
                 tab.visible(false).with_context(err_context)?;
             }
@@ -7204,6 +7219,7 @@ impl Screen {
                 .with_context(err_context)?;
         }
         self.mode_info.remove(&client_id);
+        self.finish_abandoned_tab_name_edits();
         self.client_keybinds.remove(&client_id);
         self.held_keybinds_requests.remove(&client_id);
         self.pending_keybinds_requests.retain(|_, pending| {
@@ -7342,7 +7358,7 @@ impl Screen {
             let selectable_floating_panes_count = tab.get_selectable_floating_panes_count();
             let tab_info_for_screen = TabInfo {
                 position: tab.position,
-                name: tab.name.clone(),
+                name: tab.effective_name(),
                 active: self.active_tab_ids.values().any(|i| i == &tab.id),
                 panes_to_hide: tab.panes_to_hide_count(),
                 is_fullscreen_active: tab.is_fullscreen_active(),
@@ -7391,7 +7407,7 @@ impl Screen {
                     position: tab.position,
                     name: tab
                         .single_pane_tab_name()
-                        .unwrap_or_else(|| tab.name.clone()),
+                        .unwrap_or_else(|| tab.effective_name()),
                     active: *active_tab_index == tab.id,
                     panes_to_hide: tab.panes_to_hide_count(),
                     is_fullscreen_active: tab.is_fullscreen_active(),
@@ -7484,7 +7500,7 @@ impl Screen {
                 pane_info,
                 tab_id: tab.id,
                 tab_position: tab.position,
-                tab_name: tab.name.clone(),
+                tab_name: tab.effective_name(),
                 pane_command: None,
                 pane_cwd: None,
             }
@@ -7529,7 +7545,7 @@ impl Screen {
     fn tab_names_in_position_order(&self) -> Vec<String> {
         let mut tabs: Vec<&Tab> = self.tabs.values().collect();
         tabs.sort_by_key(|tab| tab.position);
-        tabs.into_iter().map(|tab| tab.name.clone()).collect()
+        tabs.into_iter().map(|tab| tab.effective_name()).collect()
     }
 
     fn get_current_tab_info(&self, client_id: ClientId) -> Result<Option<TabInfo>> {
@@ -7539,17 +7555,58 @@ impl Screen {
         }
     }
 
-    fn update_single_pane_tab_names(&mut self) -> bool {
-        let current: HashMap<usize, Option<String>> = self
+    fn update_reported_tab_names(&mut self) -> bool {
+        let current: HashMap<usize, (String, Option<String>)> = self
             .tabs
             .values()
-            .map(|tab| (tab.id, tab.single_pane_tab_name()))
+            .map(|tab| (tab.id, (tab.effective_name(), tab.single_pane_tab_name())))
             .collect();
-        if current != self.last_single_pane_tab_names {
-            self.last_single_pane_tab_names = current;
-            true
-        } else {
-            false
+        if current == self.last_reported_tab_names {
+            return false;
+        }
+        self.last_reported_tab_names = current;
+        if self.last_session_attention.is_some() {
+            self.report_session_attention();
+        }
+        true
+    }
+    pub fn set_tab_name_follows_cwd(&mut self, follows_cwd: bool) -> bool {
+        self.tab_name_follows_cwd = follows_cwd;
+        for tab in self.tabs.values_mut() {
+            tab.set_follows_cwd(follows_cwd);
+        }
+        self.update_reported_tab_names()
+    }
+    pub fn update_pane_directory(&mut self, pane_id: PaneId, directory: Option<PathBuf>) -> bool {
+        match directory {
+            Some(directory) => {
+                let directory_name = directory_tab_name(&directory, &self.home_directories);
+                self.pane_directory_names
+                    .borrow_mut()
+                    .insert(pane_id, directory_name);
+            },
+            None => {
+                self.pane_directory_names.borrow_mut().remove(&pane_id);
+            },
+        }
+        self.update_reported_tab_names()
+    }
+    fn finish_abandoned_tab_name_edits(&mut self) {
+        let tabs_being_renamed: HashSet<usize> = self
+            .mode_info
+            .iter()
+            .filter(|(client_id, mode_info)| {
+                mode_info.mode == InputMode::RenameTab
+                    && !self.rename_tab_targets.contains_key(client_id)
+            })
+            .filter_map(|(client_id, _)| self.active_tab_ids.get(client_id))
+            .chain(self.rename_tab_targets.values())
+            .copied()
+            .collect();
+        for tab in self.tabs.values_mut() {
+            if !tabs_being_renamed.contains(&tab.id) {
+                tab.finish_name_edit();
+            }
         }
     }
     fn assign_display_slot(&mut self, client_id: ClientId) {
@@ -7773,7 +7830,7 @@ impl Screen {
         for tab in self.tabs.values() {
             tabs.push(MobileTabPayload {
                 position: tab.position,
-                name: tab.name.clone(),
+                name: tab.effective_name(),
                 active: self.active_tab_ids.values().any(|i| i == &tab.id),
             });
             let activity = tab.pane_last_activity();
@@ -7987,8 +8044,8 @@ impl Screen {
     }
     pub fn start_rename_tab_with_tab_id(&mut self, tab_id: usize, client_id: ClientId) {
         if let Some(tab) = self.tabs.get_mut(&tab_id) {
-            tab.prev_name = tab.name.clone();
-            tab.name = String::new();
+            tab.begin_name_edit();
+            tab.edit_name("\0");
             self.rename_tab_targets.insert(client_id, tab_id);
             self.log_and_report_session_state().non_fatal();
         }
@@ -8034,18 +8091,7 @@ impl Screen {
                 .with_context(|| format!("failed to construct tab name from buf: {buf:?}"))
                 .with_context(err_context)?;
             if let Some(tab) = self.tabs.get_mut(&tab_id) {
-                match s {
-                    "\0" => {
-                        tab.name = String::new();
-                    },
-                    "\u{007F}" | "\u{0008}" => {
-                        zellij_utils::graphemes::pop_cluster(&mut tab.name);
-                    },
-                    c => {
-                        tab.name
-                            .push_str(&clean_string_from_control_and_linebreak(c));
-                    },
-                }
+                tab.edit_name(s);
             }
             return self
                 .log_and_report_session_state()
@@ -8063,22 +8109,13 @@ impl Screen {
                 let s = str::from_utf8(&buf)
                     .with_context(|| format!("failed to construct tab name from buf: {buf:?}"))
                     .with_context(err_context)?;
+                let is_renaming = self.current_mode_for_client(client_id).0 == InputMode::RenameTab;
                 match self.get_active_tab_mut(client_id) {
                     Ok(active_tab) => {
-                        match s {
-                            "\0" => {
-                                active_tab.name = String::new();
-                            },
-                            "\u{007F}" | "\u{0008}" => {
-                                // delete and backspace keys
-                                zellij_utils::graphemes::pop_cluster(&mut active_tab.name);
-                            },
-                            c => {
-                                active_tab
-                                    .name
-                                    .push_str(&clean_string_from_control_and_linebreak(c));
-                            },
+                        if is_renaming {
+                            active_tab.begin_name_edit_for_typing();
                         }
+                        active_tab.edit_name(s);
                         self.log_and_report_session_state()
                             .with_context(err_context)
                     },
@@ -8095,9 +8132,7 @@ impl Screen {
         let err_context = || format!("failed to undo active tab rename for client {}", client_id);
         if let Some(tab_id) = self.rename_tab_targets.get(&client_id).copied() {
             if let Some(tab) = self.tabs.get_mut(&tab_id) {
-                if tab.name != tab.prev_name {
-                    tab.name = tab.prev_name.clone();
-                }
+                tab.undo_name_edit();
             }
             return self
                 .log_and_report_session_state()
@@ -8113,8 +8148,7 @@ impl Screen {
             Some(client_id) => {
                 match self.get_active_tab_mut(client_id) {
                     Ok(active_tab) => {
-                        if active_tab.name != active_tab.prev_name {
-                            active_tab.name = active_tab.prev_name.clone();
+                        if active_tab.undo_name_edit() {
                             self.log_and_report_session_state()
                                 .context("failed to undo renaming of active tab")?;
                         }
@@ -8369,7 +8403,7 @@ impl Screen {
             && !self.rename_tab_targets.contains_key(&client_id)
         {
             if let Ok(active_tab) = self.get_active_tab_mut(client_id) {
-                active_tab.prev_name = active_tab.name.clone();
+                active_tab.begin_name_edit();
             }
         }
 
@@ -8387,6 +8421,7 @@ impl Screen {
 
         self.style = mode_info.style;
         self.propagate_mode_info(mode_info, client_id)?;
+        self.finish_abandoned_tab_name_edits();
         if let Some(error_text) = session_rename_error {
             log::error!("{}", error_text);
             self.show_session_rename_error(client_id, error_text);
@@ -9078,7 +9113,7 @@ impl Screen {
         }
         let tab = self.tabs.get_mut(&tab_index).with_context(err_context)?;
         if let Some(new_tab_name) = new_tab_name {
-            tab.name = new_tab_name.clone();
+            tab.rename(new_tab_name);
         }
         let tab_size = tab.size;
         for (_source_tab_id, _pane_location, mut pane) in extracted_panes {
@@ -10498,7 +10533,7 @@ impl Screen {
                 })
                 .collect();
             session_layout_metadata.add_tab(
-                tab.name.clone(),
+                tab.serialized_name(),
                 tab_is_focused,
                 hide_floating_panes,
                 tiled_panes,
@@ -10619,7 +10654,7 @@ impl Screen {
 
             TabInfo {
                 position: tab.position,
-                name: tab.name.clone(),
+                name: tab.effective_name(),
                 active: self.active_tab_ids.values().any(|i| i == &tab.id),
                 panes_to_hide: tab.panes_to_hide_count(),
                 is_fullscreen_active: tab.is_fullscreen_active(),
@@ -11041,6 +11076,18 @@ fn ui_update_needed(result: Result<bool>) -> bool {
     }
 }
 
+fn home_directories() -> Vec<PathBuf> {
+    let Some(home) = std::env::var_os("HOME")
+        .or_else(|| std::env::var_os("USERPROFILE"))
+        .filter(|home| !home.is_empty())
+        .map(PathBuf::from)
+    else {
+        return vec![];
+    };
+    let resolved_home = std::fs::canonicalize(&home).ok();
+    std::iter::once(home).chain(resolved_home).collect()
+}
+
 pub(crate) fn screen_thread_main(
     bus: Bus<ScreenInstruction>,
     max_panes: Option<usize>,
@@ -11211,6 +11258,7 @@ pub(crate) fn screen_thread_main(
     screen.default_mousebinds = config.mousebinds.clone();
     screen.configured_default_shell = configured_default_shell;
     screen.update_context_menu_enabled(config_options.context_menu_enabled.unwrap_or(true));
+    screen.set_tab_name_follows_cwd(config_options.tab_name_follows_cwd.unwrap_or(true));
     screen.host_theme_dark_styling = host_theme_dark_styling;
     screen.host_theme_light_styling = host_theme_light_styling;
     screen.paste_buffer_read_enabled = dangerously_enable_paste_buffer_read;
@@ -13109,6 +13157,11 @@ pub(crate) fn screen_thread_main(
                     tab_name.clone(),
                     client_id_for_new_tab,
                 )?;
+                if layout.is_some() {
+                    if let Some(tab) = screen.tabs.get_mut(&tab_index) {
+                        tab.treat_default_name_as_unnamed();
+                    }
+                }
                 screen
                     .bus
                     .senders
@@ -13291,16 +13344,19 @@ pub(crate) fn screen_thread_main(
                         .get(&client_id)
                         .copied()
                         .unwrap_or(false);
+                    let existing_tab_id = screen
+                        .tabs
+                        .values()
+                        .find(|t| t.effective_name() == tab_name)
+                        .map(|t| t.id);
                     if let Ok(tab_exists) = screen.go_to_tab_name(tab_name.clone(), client_id) {
                         screen.render(None)?;
                         if tab_exists {
                             // Tab already exists - find its ID and set in completion
-                            if let Some(existing_tab) =
-                                screen.tabs.values().find(|t| t.name == tab_name)
-                            {
+                            if let Some(existing_tab_id) = existing_tab_id {
                                 completion_tx
                                     .as_mut()
-                                    .map(|c| c.set_affected_tab_id(existing_tab.id));
+                                    .map(|c| c.set_affected_tab_id(existing_tab_id));
                             }
                         }
                         if create && !tab_exists {
@@ -13908,7 +13964,7 @@ pub(crate) fn screen_thread_main(
                             tab_layout_info.tab_index = active_tab.id;
                             // Set the tab name if provided
                             if let Some(name) = tab_layout_info.tab_name.take() {
-                                active_tab.name = name;
+                                active_tab.apply_layout_name(name);
                             }
 
                             // Find already-running panes for this tab
@@ -13954,7 +14010,7 @@ pub(crate) fn screen_thread_main(
 
                         // Set the tab name if provided
                         if let Some(name) = tab_layout_info.tab_name.take() {
-                            tab.name = name;
+                            tab.apply_layout_name(name);
                         }
 
                         // Find already-running panes for this tab
@@ -14054,6 +14110,7 @@ pub(crate) fn screen_thread_main(
 
                         // Now override the newly created tab's layout
                         if let Some(tab) = screen.tabs.get_mut(&tab_result.tab_index) {
+                            tab.treat_default_name_as_unnamed();
                             if let Err(e) = tab.override_layout(
                                 tab_result.tiled_layout,
                                 tab_result.floating_layouts,
@@ -14780,9 +14837,9 @@ pub(crate) fn screen_thread_main(
 
                 match screen.get_tab_by_position_mut(tab_position) {
                     Some(tab) => {
-                        tab.name = clean_string_from_control_and_linebreak(
+                        tab.rename(clean_string_from_control_and_linebreak(
                             &String::from_utf8_lossy(&new_name),
-                        );
+                        ));
                     },
                     None => {
                         log::error!("Failed to find tab at position: {}", tab_position);
@@ -14818,11 +14875,16 @@ pub(crate) fn screen_thread_main(
                     }
                 }
             },
+            ScreenInstruction::UpdatePaneDirectory(pane_id, directory) => {
+                if screen.update_pane_directory(pane_id, directory) {
+                    screen.log_and_report_session_state()?;
+                }
+            },
             ScreenInstruction::RenameTabWithId(tab_id, new_name, _completion_tx) => {
                 // Use get_tab_by_id_mut() helper method
                 if let Some(tab) = screen.get_tab_by_id_mut(tab_id) {
-                    tab.name = clean_string_from_control_and_linebreak(&String::from_utf8_lossy(
-                        &new_name,
+                    tab.rename(clean_string_from_control_and_linebreak(
+                        &String::from_utf8_lossy(&new_name),
                     ));
                     screen.log_and_report_session_state()?;
                 } else {
@@ -15072,8 +15134,10 @@ pub(crate) fn screen_thread_main(
                 host_notification_protocol,
                 nested_session_handling,
                 dangerously_enable_paste_buffer_read,
+                tab_name_follows_cwd,
             } => {
                 screen.update_context_menu_enabled(context_menu_enabled);
+                let tab_names_changed = screen.set_tab_name_follows_cwd(tab_name_follows_cwd);
                 screen.host_theme_dark_styling = host_theme_dark;
                 screen.host_theme_light_styling = host_theme_light;
                 screen
@@ -15119,6 +15183,9 @@ pub(crate) fn screen_thread_main(
                     screen.reapply_effective_theme_mode().non_fatal();
                 }
                 screen.resolve_default_theme_mode().non_fatal();
+                if tab_names_changed {
+                    screen.log_and_report_session_state()?;
+                }
             },
             ScreenInstruction::RerunCommandPane(terminal_pane_id, completion_tx) => {
                 if screen.rerun_command_pane_with_id(terminal_pane_id, completion_tx) {
@@ -16701,8 +16768,7 @@ pub(crate) fn screen_thread_main(
             // Tab-targeting CLI handlers
             ScreenInstruction::UndoRenameTabWithTabId(tab_id, mut _completion_tx) => {
                 if let Some(tab) = screen.tabs.get_mut(&tab_id) {
-                    if tab.name != tab.prev_name {
-                        tab.name = tab.prev_name.clone();
+                    if tab.undo_name_edit() {
                         screen.log_and_report_session_state()?;
                     }
                 } else {

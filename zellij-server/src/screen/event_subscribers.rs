@@ -256,7 +256,7 @@ impl Screen {
             .map(|tab| CliTabState {
                 tab_id: tab.id,
                 position: tab.position,
-                name: tab.name.clone(),
+                name: tab.effective_name(),
                 is_fullscreen_active: tab.is_fullscreen_active(),
                 is_sync_panes_active: tab.is_sync_panes_active(),
                 are_floating_panes_visible: tab.are_floating_panes_visible(),

@@ -3658,6 +3658,9 @@ impl Options {
         let hidden_bars_notification =
             kdl_property_first_arg_as_bool_or_error!(kdl_options, "hidden_bars_notification")
                 .map(|(v, _)| v);
+        let tab_name_follows_cwd =
+            kdl_property_first_arg_as_bool_or_error!(kdl_options, "tab_name_follows_cwd")
+                .map(|(v, _)| v);
         let mode_hints_when_bars_hidden =
             kdl_property_first_arg_as_bool_or_error!(kdl_options, "mode_hints_when_bars_hidden")
                 .map(|(v, _)| v);
@@ -3741,6 +3744,7 @@ impl Options {
             bars_hidden_on_start,
             hidden_bars_notification,
             mode_hints_when_bars_hidden,
+            tab_name_follows_cwd,
         })
     }
     pub fn from_string(stringified_keybindings: &String) -> Result<Self, ConfigError> {
@@ -5915,6 +5919,18 @@ impl Options {
             add_comments,
         )
     }
+    fn tab_name_follows_cwd_to_kdl(&self, add_comments: bool) -> Option<KdlNode> {
+        Self::bool_option_to_kdl(
+            "tab_name_follows_cwd",
+            self.tab_name_follows_cwd,
+            &[
+                "// Whether a tab that has not been named takes the name of its focused pane's directory",
+                "// default is true",
+            ],
+            false,
+            add_comments,
+        )
+    }
     pub fn to_kdl(&self, add_comments: bool) -> Vec<KdlNode> {
         let mut nodes = vec![];
         if let Some(simplified_ui_node) = self.simplified_ui_to_kdl(add_comments) {
@@ -6162,6 +6178,9 @@ impl Options {
             nodes.push(node);
         }
         if let Some(node) = self.mode_hints_when_bars_hidden_to_kdl(add_comments) {
+            nodes.push(node);
+        }
+        if let Some(node) = self.tab_name_follows_cwd_to_kdl(add_comments) {
             nodes.push(node);
         }
         nodes
@@ -11932,4 +11951,18 @@ fn the_default_config_offers_to_hide_and_show_bars_in_the_right_click_menu() {
         &config.context_menu.common,
         &ContextMenuAction::Action(Action::ShowBars)
     ));
+}
+
+#[test]
+fn tab_name_follows_cwd_round_trips_through_kdl() {
+    let document: KdlDocument = "tab_name_follows_cwd false".parse().unwrap();
+    let options = Options::from_kdl(&document).unwrap();
+    assert_eq!(options.tab_name_follows_cwd, Some(false));
+    let mut serialized = Options::to_kdl(&options, false);
+    let mut written = KdlDocument::new();
+    written.nodes_mut().append(&mut serialized);
+    let reparsed = Options::from_kdl(&written.to_string().parse::<KdlDocument>().unwrap()).unwrap();
+    assert_eq!(reparsed.tab_name_follows_cwd, Some(false));
+    let unset = Options::from_kdl(&"".parse::<KdlDocument>().unwrap()).unwrap();
+    assert_eq!(unset.tab_name_follows_cwd, None);
 }

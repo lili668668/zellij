@@ -426,6 +426,7 @@ pub enum ScreenContext {
     GoToTabWithId,
     CloseTabWithId,
     RenameTabWithId,
+    UpdatePaneDirectory,
     BreakPanesToTabWithId,
     RecomputeTabSize,
     TerminalPixelDimensions,

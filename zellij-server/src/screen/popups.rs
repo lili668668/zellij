@@ -882,7 +882,7 @@ impl Screen {
                 .values()
                 .find(|tab| tab.get_pane_with_id(pane_id).is_some())
                 .filter(|caller_tab| caller_tab.id != tab_id)
-                .map(|caller_tab| caller_tab.name.clone())
+                .map(|caller_tab| caller_tab.effective_name())
         });
         let pane_area = pane_in_tab
             .and_then(|pane_id| tab.get_pane_with_id(pane_id))
@@ -1387,7 +1387,7 @@ impl Screen {
         let mut tabs: Vec<(usize, String)> = self
             .tabs
             .values()
-            .map(|tab| (tab.position, tab.name.clone()))
+            .map(|tab| (tab.position, tab.effective_name()))
             .collect();
         tabs.sort_by_key(|(position, _)| *position);
         let tab_names = tabs.into_iter().map(|(_, name)| name).collect();
@@ -1416,7 +1416,7 @@ impl Screen {
             .map(|tab| {
                 let focused_pane = tab.get_active_pane_id_or_first_selectable(pane_client);
                 zellij_utils::data::SessionPreviewTab {
-                    name: tab.name.clone(),
+                    name: tab.effective_name(),
                     active: Some(tab.position) == active_tab_index,
                     panes: tab
                         .preview_panes()

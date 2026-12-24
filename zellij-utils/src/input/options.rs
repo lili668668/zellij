@@ -660,6 +660,14 @@ pub struct Options {
     )]
     #[serde(default)]
     pub mode_hints_when_bars_hidden: Option<bool>,
+
+    #[clap(
+        long,
+        value_parser,
+        help = "Whether a tab that has not been named takes the name of its focused pane's directory (true or false), default is true"
+    )]
+    #[serde(default)]
+    pub tab_name_follows_cwd: Option<bool>,
 }
 
 #[derive(ValueEnum, Deserialize, Serialize, Debug, Clone, Copy, PartialEq)]
@@ -879,6 +887,7 @@ impl Options {
         let mode_hints_when_bars_hidden = other
             .mode_hints_when_bars_hidden
             .or(self.mode_hints_when_bars_hidden);
+        let tab_name_follows_cwd = other.tab_name_follows_cwd.or(self.tab_name_follows_cwd);
 
         Options {
             stacked_pane_list_orientation,
@@ -959,6 +968,7 @@ impl Options {
             bars_hidden_on_start,
             hidden_bars_notification,
             mode_hints_when_bars_hidden,
+            tab_name_follows_cwd,
         }
     }
 }

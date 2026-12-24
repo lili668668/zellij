@@ -309,7 +309,7 @@ impl Screen {
                         (pane_id, title)
                     })
                     .collect();
-                (tab.id, tab.name.clone(), panes)
+                (tab.id, tab.effective_name(), panes)
             })
             .collect();
         self.attention.session_attention(&tabs)

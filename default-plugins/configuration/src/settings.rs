@@ -844,6 +844,13 @@ fn describe_entry(key: SettingKey) -> SettingInfo {
             "attention",
             Everyone,
         ),
+        SettingKey::TabNameFollowsCwd => info(
+            "Tab names follow folder",
+            "Name a tab after the folder of its focused pane, unless you renamed it",
+            Toggle,
+            "true",
+            Everyone,
+        ),
         SettingKey::SessionIndicator => info(
             "Session indicator",
             "Show other sessions in the tab bar",
@@ -1927,9 +1934,11 @@ pub fn placement(key: SettingKey) -> (Category, &'static str) {
         PaneFrames | PaneFrameStyle | FrameRoundedCorners | FrameHideSessionName => {
             (C::Appearance, "Pane frames")
         },
-        BarsHiddenOnStart | HiddenBarsNotification | ModeHintsWhenBarsHidden | SessionIndicator => {
-            (C::Appearance, "Bars")
-        },
+        BarsHiddenOnStart
+        | HiddenBarsNotification
+        | ModeHintsWhenBarsHidden
+        | SessionIndicator
+        | TabNameFollowsCwd => (C::Appearance, "Bars"),
         StyledUnderlines | Osc8Hyperlinks | GraphemeClusters => (C::Appearance, "Text"),
         FrameBorderStyle
         | FrameBorderTop

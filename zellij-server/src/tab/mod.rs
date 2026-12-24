@@ -5,12 +5,14 @@ mod clipboard;
 mod copy_command;
 mod layout_applier;
 mod mouse_handler;
+mod naming;
 mod popup;
 mod swap_layouts;
 
 use crate::plugins::PluginId;
 use copy_command::CopyCommand;
 pub use mouse_handler::{ContextMenuRequest, MouseEffect, MouseHandler, PaneEdge, PaneResizeState};
+pub use naming::{directory_tab_name, PaneDirectoryNames};
 pub use popup::{place_popup, PopupBehavior, PopupMouseOutcome, PopupPlacement, POPUP_Z_INDEX};
 use std::env::temp_dir;
 use std::net::IpAddr;
@@ -436,6 +438,7 @@ pub(crate) struct Tab {
     pub name: String,
     pub prev_name: String,
     default_name: String,
+    naming: naming::TabNaming,
     pub size: Size,
     tiled_panes: TiledPanes,
     floating_panes: FloatingPanes,
@@ -1273,6 +1276,7 @@ impl Tab {
         web_server_ip: IpAddr,
         web_server_port: u16,
     ) -> Self {
+        let naming = naming::TabNaming::new(!name.is_empty());
         let default_name = if name.is_empty() {
             format!("Tab #{}", id + 1)
         } else {
@@ -1357,6 +1361,7 @@ impl Tab {
             name: name.clone(),
             prev_name: name,
             default_name,
+            naming,
             size: initial_size,
             max_panes,
             viewport,
@@ -2940,27 +2945,6 @@ impl Tab {
     pub fn single_pane_titles(&self) -> bool {
         self.pane_frame_style.draws_titles()
             && self.get_selectable_tiled_content_panes().count() == 1
-    }
-    fn tab_name_is_default(&self) -> bool {
-        !self.name.is_empty() && self.name == self.default_name
-    }
-    pub fn single_pane_tab_name(&self) -> Option<String> {
-        if !self.single_pane_titles() {
-            return None;
-        }
-        let (_, pane) = self.get_selectable_tiled_content_panes().next()?;
-        let mut base = if self.tab_name_is_default() && pane.has_explicit_title() {
-            pane.current_title()
-        } else {
-            self.name.clone()
-        };
-        if pane.is_held() && pane.exited() {
-            match pane.exit_status() {
-                Some(exit_code) => base.push_str(&format!(" [ EXIT CODE: {} ] ", exit_code)),
-                None => base.push_str(" [ EXITED ] "),
-            }
-        }
-        Some(base)
     }
     fn resolve_active_pane_scroll(&self, _client_id: ClientId) -> Option<(usize, usize)> {
         if !self.single_pane_titles() {

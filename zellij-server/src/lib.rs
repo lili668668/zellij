@@ -1443,6 +1443,7 @@ impl SessionMetaData {
                     focus_follows_mouse: new_config.options.focus_follows_mouse.unwrap_or(false),
                     mouse_click_through: new_config.options.mouse_click_through.unwrap_or(false),
                     context_menu_enabled: new_config.options.context_menu_enabled.unwrap_or(true),
+                    tab_name_follows_cwd: new_config.options.tab_name_follows_cwd.unwrap_or(true),
                     osc133_command_selection: new_config
                         .options
                         .osc133_command_selection
@@ -3165,6 +3166,29 @@ theme \"first\"
             session_data,
             client_id,
         );
+    }
+
+    #[test]
+    fn changing_tab_name_follows_cwd_reaches_the_screen() {
+        let mut session_configuration = session_configuration_with_one_client("mouse_mode false");
+        session_configuration
+            .set_client_runtime_configuration(2, session_configuration.saved_config.clone());
+        let (session_data, screen_receiver, _plugin_receiver) =
+            test_session(session_configuration, None);
+
+        reconfigure_session(&session_data, 1, "tab_name_follows_cwd false", false);
+
+        let reconfigured_values: Vec<bool> = screen_receiver
+            .try_iter()
+            .filter_map(|(instruction, _)| match instruction {
+                ScreenInstruction::Reconfigure {
+                    tab_name_follows_cwd,
+                    ..
+                } => Some(tab_name_follows_cwd),
+                _ => None,
+            })
+            .collect();
+        assert_eq!(reconfigured_values, vec![false]);
     }
 
     #[test]

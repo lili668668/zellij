@@ -2067,7 +2067,9 @@ impl Pty {
                         .non_fatal();
                 }
                 self.pane_activity_flags.remove(&id);
-                self.terminal_cwds.remove(&id);
+                if self.terminal_cwds.remove(&id).is_some() {
+                    self.send_pane_directory(id, None);
+                }
                 self.terminal_cmds.remove(&id);
                 self.terminal_foreground_cmds.remove(&id);
                 self.terminals_with_shell_cwd.remove(&id);
@@ -2380,9 +2382,26 @@ impl Pty {
     fn capture_initial_cwd(&mut self, terminal_id: u32, child_pid: u32) {
         if let Some(os_input) = self.bus.os_input.as_ref() {
             if let Some(cwd) = os_input.get_cwd(child_pid) {
-                self.terminal_cwds.insert(terminal_id, cwd);
+                self.set_terminal_cwd(terminal_id, cwd);
             }
         }
+    }
+
+    fn set_terminal_cwd(&mut self, terminal_id: u32, cwd: PathBuf) {
+        if self.terminal_cwds.get(&terminal_id) != Some(&cwd) {
+            self.send_pane_directory(terminal_id, Some(cwd.clone()));
+        }
+        self.terminal_cwds.insert(terminal_id, cwd);
+    }
+
+    fn send_pane_directory(&self, terminal_id: u32, directory: Option<PathBuf>) {
+        let _ = self
+            .bus
+            .senders
+            .send_to_screen(ScreenInstruction::UpdatePaneDirectory(
+                PaneId::Terminal(terminal_id),
+                directory,
+            ));
     }
 
     pub fn update_and_report_cwds(&mut self) {
@@ -2418,8 +2437,8 @@ impl Pty {
             .unwrap_or_default();
 
         for terminal_id in &active_terminal_ids {
-            let process_id = self.id_to_child_pid.get(terminal_id);
-            let cwd = process_id.and_then(|pid| pids_to_cwds.get(pid));
+            let process_id = self.id_to_child_pid.get(terminal_id).copied();
+            let cwd = process_id.and_then(|pid| pids_to_cwds.get(&pid));
 
             let cwd = cwd.filter(|_| !self.terminals_with_shell_cwd.contains(terminal_id));
             if let Some(cwd) = cwd {
@@ -2440,15 +2459,14 @@ impl Pty {
                             Event::CwdChanged(pane_id.into(), cwd.clone(), focused_client_ids),
                         )]));
                     self.notify_event_subscribers_of_cwd(pane_id, cwd);
-                    self.terminal_cwds.insert(*terminal_id, cwd.clone());
+                    self.set_terminal_cwd(*terminal_id, cwd.clone());
                     if self.session_context_pane == Some(pane_id) {
                         self.report_session_context(ContextTrigger::FolderChanged);
                     }
                 }
-                self.terminal_cwds.insert(*terminal_id, cwd.clone());
             }
 
-            let cmd = process_id.and_then(|pid| pids_to_cmds.get(pid));
+            let cmd = process_id.and_then(|pid| pids_to_cmds.get(&pid));
             if let Some(cmd) = cmd {
                 self.terminal_cmds.insert(*terminal_id, cmd.clone());
             }
@@ -2597,7 +2615,7 @@ impl Pty {
                     Event::CwdChanged(pane_id.into(), path.clone(), focused_client_ids),
                 )]));
             self.notify_event_subscribers_of_cwd(pane_id, &path);
-            self.terminal_cwds.insert(terminal_id, path);
+            self.set_terminal_cwd(terminal_id, path);
             if self.session_context_pane == Some(pane_id) {
                 self.report_session_context(ContextTrigger::FolderChanged);
             }

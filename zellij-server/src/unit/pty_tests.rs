@@ -766,3 +766,74 @@ fn a_scrollback_dump_is_deleted_when_its_editor_cannot_start() {
     assert!(!dump.exists());
     assert!(pty.scrollback_dumps.is_empty());
 }
+
+fn make_pty_with_screen_receiver(
+    mock: MockOsApi,
+) -> (Pty, channels::Receiver<(ScreenInstruction, ErrorContext)>) {
+    let (screen_tx, screen_rx) = channels::unbounded();
+    let mut bus: Bus<PtyInstruction> = Bus::empty().should_silently_fail();
+    bus.os_input = Some(Box::new(mock));
+    bus.senders.to_screen = Some(SenderWithContext::new(screen_tx));
+    let pty = Pty::new(bus, false, None, None, Default::default());
+    (pty, screen_rx)
+}
+
+fn collect_pane_directories(
+    rx: &channels::Receiver<(ScreenInstruction, ErrorContext)>,
+) -> Vec<(PaneId, Option<PathBuf>)> {
+    rx.try_iter()
+        .filter_map(|(instruction, _)| match instruction {
+            ScreenInstruction::UpdatePaneDirectory(pane_id, directory) => {
+                Some((pane_id, directory))
+            },
+            _ => None,
+        })
+        .collect()
+}
+
+#[test]
+fn the_screen_is_told_each_new_pane_directory_once() {
+    let mock = MockOsApi::new();
+    let child_pid = 100;
+    mock.set_cwd(child_pid, PathBuf::from("/initial"));
+    let (mut pty, rx) = make_pty_with_screen_receiver(mock.clone());
+    set_active_terminal(&mut pty, 1, child_pid);
+
+    pty.capture_initial_cwd(1, child_pid);
+    assert_eq!(
+        collect_pane_directories(&rx),
+        vec![(PaneId::Terminal(1), Some(PathBuf::from("/initial")))]
+    );
+
+    pty.update_and_report_cwds();
+    assert_eq!(collect_pane_directories(&rx), vec![]);
+
+    mock.set_cwd(child_pid, PathBuf::from("/changed"));
+    set_active_terminal(&mut pty, 1, child_pid);
+    pty.update_and_report_cwds();
+    assert_eq!(
+        collect_pane_directories(&rx),
+        vec![(PaneId::Terminal(1), Some(PathBuf::from("/changed")))]
+    );
+
+    pty.notify_cwd_from_osc7(1, PathBuf::from("/reported"));
+    assert_eq!(
+        collect_pane_directories(&rx),
+        vec![(PaneId::Terminal(1), Some(PathBuf::from("/reported")))]
+    );
+}
+
+#[test]
+fn the_screen_is_told_to_forget_the_directory_of_a_closed_pane() {
+    let mock = MockOsApi::new();
+    let (mut pty, rx) = make_pty_with_screen_receiver(mock);
+    pty.id_to_child_pid.insert(1, 100);
+    pty.notify_cwd_from_osc7(1, PathBuf::from("/somewhere"));
+    let _ = collect_pane_directories(&rx);
+
+    pty.close_pane(PaneId::Terminal(1)).unwrap();
+    assert_eq!(
+        collect_pane_directories(&rx),
+        vec![(PaneId::Terminal(1), None)]
+    );
+}

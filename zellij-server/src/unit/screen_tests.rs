@@ -22186,3 +22186,6 @@ fn a_pending_prefix_is_dropped_when_key_passthrough_starts_or_the_client_leaves(
     session_metadata.forget_window_client(1);
     assert!(!is_pending(&session_metadata));
 }
+
+#[path = "tab_naming_tests.rs"]
+mod tab_naming;

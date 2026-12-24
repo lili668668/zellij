@@ -2159,6 +2159,8 @@ pub struct Options {
     pub redact_diagnostics: ::core::option::Option<bool>,
     #[prost(bool, optional, tag = "91")]
     pub nested_session_host_check: ::core::option::Option<bool>,
+    #[prost(bool, optional, tag = "92")]
+    pub tab_name_follows_cwd: ::core::option::Option<bool>,
 }
 /// Pane-targeting action messages
 #[derive(Clone, Copy, PartialEq, Eq, Hash, ::prost::Message)]
