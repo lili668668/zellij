@@ -581,6 +581,7 @@ pub enum ScreenContext {
     TerminalInputSubmitted,
     TerminalEscapePressed,
     ToggleSessionCard,
+    ToggleModeHints,
     WaitForPaneExit,
     SetPopupFocused,
     PopupToFloatingPane,

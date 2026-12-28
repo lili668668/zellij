@@ -164,6 +164,38 @@ fn unlock_first_lists_the_modes_in_normal_and_not_in_pane() {
     assert!(pane.contains(&"<p> - Normal mode".to_owned()), "{:?}", pane);
 }
 
+#[test]
+fn both_presets_list_the_hints_toggle_right_before_the_way_back() {
+    for preset in [Preset::Default, Preset::UnlockFirst] {
+        for mode in ALL_MODES {
+            let toggles = match mode {
+                InputMode::Pane
+                | InputMode::Tab
+                | InputMode::Resize
+                | InputMode::Move
+                | InputMode::Scroll
+                | InputMode::Search
+                | InputMode::Session => true,
+                InputMode::Normal => preset == Preset::UnlockFirst,
+                InputMode::Tmux => preset == Preset::Default,
+                _ => false,
+            };
+            let entries = preset_entries(preset, mode);
+            let listed_at = entries
+                .iter()
+                .position(|entry| entry == "<?> - Show/hide hints");
+            assert_eq!(
+                listed_at,
+                toggles.then(|| entries.len() - 2),
+                "{:?} {:?}: {:?}",
+                preset,
+                mode,
+                entries
+            );
+        }
+    }
+}
+
 fn preset_entries(preset: Preset, mode: InputMode) -> Vec<String> {
     let scene = Scene::default().with(|s| {
         s.preset = preset;

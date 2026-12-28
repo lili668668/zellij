@@ -365,6 +365,7 @@ message Action {
     YankScrollSelectionAction yank_scroll_selection = 199;
     CancelScrollSelectionAction cancel_scroll_selection = 200;
     StartScrollJumpAction start_scroll_jump = 201;
+    ToggleModeHintsAction toggle_mode_hints = 202;
   }
 }
 
@@ -1516,6 +1517,7 @@ message StartRenameTabByTabIdAction { uint64 id = 1; }
 message DismissInfoPopupsAction {}
 message OpenContextMenuAction {}
 message ToggleSessionCardAction {}
+message ToggleModeHintsAction {}
 message MutePaneAction {}
 message MutePaneByPaneIdAction { PaneId pane_id = 1; }
 message IgnorePaneOutputAction {}

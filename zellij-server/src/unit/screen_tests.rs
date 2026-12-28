@@ -22263,6 +22263,9 @@ mod tab_naming;
 #[path = "scroll_jump_screen_tests.rs"]
 mod scroll_jump;
 
+#[path = "toggle_mode_hints_screen_tests.rs"]
+mod toggle_mode_hints;
+
 fn screen_with_two_panes_and_scrollback() -> (Screen, ServerReceiver) {
     let size = Size { cols: 80, rows: 10 };
     let (mut screen, _tty_stdin_bytes, server_receiver) =

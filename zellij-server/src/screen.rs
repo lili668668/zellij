@@ -1027,6 +1027,7 @@ pub enum ScreenInstruction {
     TerminalInputSubmitted(ClientId),
     TerminalEscapePressed(ClientId),
     ToggleSessionCard(ClientId, Option<NotificationEnd>),
+    ToggleModeHints(ClientId, Option<NotificationEnd>),
     WaitForPaneExit(PaneId, NotificationEnd),
     SetPopupFocused {
         plugin_id: u32,
@@ -1666,6 +1667,7 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::TerminalInputSubmitted(..) => ScreenContext::TerminalInputSubmitted,
             ScreenInstruction::TerminalEscapePressed(..) => ScreenContext::TerminalEscapePressed,
             ScreenInstruction::ToggleSessionCard(..) => ScreenContext::ToggleSessionCard,
+            ScreenInstruction::ToggleModeHints(..) => ScreenContext::ToggleModeHints,
             ScreenInstruction::WaitForPaneExit(..) => ScreenContext::WaitForPaneExit,
             ScreenInstruction::SetPopupFocused { .. } => ScreenContext::SetPopupFocused,
             ScreenInstruction::PopupToFloatingPane { .. } => ScreenContext::PopupToFloatingPane,
@@ -2232,6 +2234,7 @@ pub(crate) struct Screen {
     pub(crate) hidden_bars_notification: bool,
     pub(crate) mode_hints_when_bars_hidden: bool,
     pub(crate) mode_hints_requested: HashSet<ClientId>,
+    pub(crate) mode_hints_overrides: HashMap<ClientId, bool>,
     grapheme_clusters: bool,
     pub(crate) on_quit: zellij_utils::input::options::OnQuit,
     last_reported_client_visible_plugins: HashMap<ClientId, HashSet<PluginId>>,
@@ -2620,6 +2623,7 @@ impl Screen {
             hidden_bars_notification: true,
             mode_hints_when_bars_hidden: true,
             mode_hints_requested: HashSet::new(),
+            mode_hints_overrides: HashMap::new(),
             grapheme_clusters: false,
             on_quit: Default::default(),
             last_reported_client_visible_plugins: HashMap::new(),
@@ -7148,6 +7152,7 @@ impl Screen {
 
         self.set_client_dimmed(client_id, false, None);
         self.close_popup_for_client(client_id);
+        self.mode_hints_overrides.remove(&client_id);
         self.rename_pane_targets.remove(&client_id);
         self.rename_tab_targets.remove(&client_id);
         self.session_rename_drafts.remove(&client_id);
@@ -16018,6 +16023,10 @@ pub(crate) fn screen_thread_main(
             },
             ScreenInstruction::ToggleSessionCard(client_id, _completion_tx) => {
                 screen.toggle_session_card(client_id);
+            },
+            ScreenInstruction::ToggleModeHints(client_id, _completion_tx) => {
+                screen.toggle_mode_hints(client_id);
+                screen.render(None)?;
             },
             ScreenInstruction::WaitForPaneExit(pane_id, waiter) => {
                 screen.wait_for_pane_exit(pane_id, waiter);

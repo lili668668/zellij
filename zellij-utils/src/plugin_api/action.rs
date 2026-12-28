@@ -904,6 +904,10 @@ impl TryFrom<ProtobufAction> for Action {
                 Some(_) => Err("ToggleSessionCard should not have a payload"),
                 None => Ok(Action::ToggleSessionCard),
             },
+            Some(ProtobufActionName::ToggleModeHints) => match protobuf_action.optional_payload {
+                Some(_) => Err("ToggleModeHints should not have a payload"),
+                None => Ok(Action::ToggleModeHints),
+            },
             Some(ProtobufActionName::LeftClick) => match protobuf_action.optional_payload {
                 Some(OptionalPayload::LeftClickPayload(payload)) => {
                     let position = payload.try_into()?;
@@ -2319,6 +2323,10 @@ impl TryFrom<Action> for ProtobufAction {
             }),
             Action::ToggleSessionCard => Ok(ProtobufAction {
                 name: ProtobufActionName::ToggleSessionCard as i32,
+                optional_payload: None,
+            }),
+            Action::ToggleModeHints => Ok(ProtobufAction {
+                name: ProtobufActionName::ToggleModeHints as i32,
                 optional_payload: None,
             }),
             Action::OpenContextMenu => Ok(ProtobufAction {
@@ -4426,6 +4434,12 @@ mod tests {
             Action::try_from(protobuf).unwrap(),
             Action::ToggleSessionCard
         );
+    }
+
+    #[test]
+    fn toggle_mode_hints_action_protobuf_round_trip() {
+        let protobuf: ProtobufAction = Action::ToggleModeHints.try_into().unwrap();
+        assert_eq!(Action::try_from(protobuf).unwrap(), Action::ToggleModeHints);
     }
 
     #[test]

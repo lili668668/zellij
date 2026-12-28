@@ -16,10 +16,10 @@ expression: report.finish()
    │fffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
  5 │<HJKL>                     - Decrease size in dir…│
    │ffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │fffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │ffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeee│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -45,10 +45,10 @@ f: fg=table_cell_unselected.e3 bold
    │fffffffffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
  5 │<HJKL>                     - Decrease size in dir…│
    │ffffffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │fffeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │ffffffffffffffffffffffffffeeeeeeeeeeeeeeeeeeeeeeee│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -74,10 +74,10 @@ f: fg=table_cell_unselected.e3 bold
    │deddddddeddddffffffffffffffccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -103,10 +103,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │ddeddddddedddffffffffffffffccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -132,10 +132,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │dddeddddddeddffffffffffffffccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -161,10 +161,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │ddddeddddddedffffffffffffffccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -190,10 +190,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │deddddfffffffffffffffffffffccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -219,10 +219,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │ddedddfffffffffffffffffffffccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -248,10 +248,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │dddeddfffffffffffffffffffffccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -277,10 +277,10 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │ddddedfffffffffffffffffffffccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
- 7 │                                                  │
-   │..................................................│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -306,10 +306,38 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
    │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
  5 │<HJKL>                     - Decrease size in dir…│
    │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
- 6 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
-   │dddddddedddddeddddddddddddffffffffffffffffffffffff│
- 7 │                                                  │
+ 6 │<?>                        - Show/hide hints      │
+   │dddeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccc│
+ 8 │                                                  │
    │..................................................│
+ 9 │                                                  │
+   │..................................................│
+
+a: fg=table_title.base bold
+b: fg=table_cell_unselected.e3 bold
+c: fg=table_cell_unselected.base bold
+d: fg=table_cell_selected.e0 bg=table_cell_selected.bg bold
+e: fg=table_cell_selected.base bg=table_cell_selected.bg bold
+
+== hovering line 7 column 0
+ 0 │                                                  │
+   │..................................................│
+ 1 │                                                  │
+   │..................................................│
+ 2 │                                                  │
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 3 │<+->                       - Increase or decrease…│
+   │bbbbcccccccccccccccccccccccccccccccccccccccccccccc│
+ 4 │<hjkl>/<←↓↑→>              - Increase size in dir…│
+   │bbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccc│
+ 5 │<HJKL>                     - Decrease size in dir…│
+   │bbbbbbcccccccccccccccccccccccccccccccccccccccccccc│
+ 6 │<?>                        - Show/hide hints      │
+   │bbbccccccccccccccccccccccccccccccccccccccccccccccc│
+ 7 │<ENTER>/<ESC>/<Ctrl a> <n> - Back                 │
+   │dddddddedddddeddddddddddddffffffffffffffffffffffff│
  8 │                                                  │
    │..................................................│
  9 │                                                  │
@@ -327,7 +355,7 @@ f: fg=table_cell_selected.base bg=table_cell_selected.bg bold
 == hovering line 1 column 77
  0 │                                                                                                                                                                                                        │
    │.............................................................................aaaaaaaaaa..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............................................................................│
- 1 │                                                                             <p> - Pane  … +5 more                                                                                                      │
+ 1 │                                                                             <p> - Pane  … +6 more                                                                                                      │
    │.............................................................................bbbccccccc..dddddddddeeeeeeeeeeeeeeeeeeeeeeee..............................................................................│
  2 │                                                                             <t> - Tab   <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                              │
    │.............................................................................fffeeeeeee..ffffffffffffffffffffffffffeeeeeee..............................................................................│

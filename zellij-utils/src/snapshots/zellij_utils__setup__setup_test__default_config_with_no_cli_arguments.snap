@@ -536,6 +536,14 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'H',
                 ),
                 key_modifiers: {},
@@ -1052,6 +1060,14 @@ Config {
                     resize: Increase,
                     direction: None,
                 },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -1876,6 +1892,14 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     '[',
                 ),
                 key_modifiers: {},
@@ -2467,6 +2491,14 @@ Config {
                     resize: Increase,
                     direction: None,
                 },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3573,6 +3605,14 @@ Config {
                     resize: Increase,
                     direction: None,
                 },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4991,6 +5031,14 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     '[',
                 ),
                 key_modifiers: {},
@@ -5719,6 +5767,14 @@ Config {
                     resize: Increase,
                     direction: None,
                 },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -6639,6 +6695,14 @@ Config {
                     resize: Increase,
                     direction: None,
                 },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    '?',
+                ),
+                key_modifiers: {},
+            }: [
+                ToggleModeHints,
             ],
             KeyWithModifier {
                 bare_key: Char(

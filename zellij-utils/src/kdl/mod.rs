@@ -132,6 +132,7 @@ pub fn action_without_arguments(
         "DismissInfoPopups" => Ok(Action::DismissInfoPopups),
         "OpenContextMenu" => Ok(Action::OpenContextMenu),
         "ToggleSessionCard" => Ok(Action::ToggleSessionCard),
+        "ToggleModeHints" => Ok(Action::ToggleModeHints),
         "MutePane" => Ok(Action::MutePane),
         "IgnorePaneOutput" => Ok(Action::IgnorePaneOutput),
         "WatchPane" => Ok(Action::WatchPane),
@@ -1594,6 +1595,7 @@ impl Action {
             Action::DismissInfoPopups => Some(KdlNode::new("DismissInfoPopups")),
             Action::OpenContextMenu => Some(KdlNode::new("OpenContextMenu")),
             Action::ToggleSessionCard => Some(KdlNode::new("ToggleSessionCard")),
+            Action::ToggleModeHints => Some(KdlNode::new("ToggleModeHints")),
             Action::MutePane => Some(KdlNode::new("MutePane")),
             Action::IgnorePaneOutput => Some(KdlNode::new("IgnorePaneOutput")),
             Action::WatchPane => Some(KdlNode::new("WatchPane")),
@@ -2112,6 +2114,7 @@ impl TryFrom<(&KdlNode, &Options)> for Action {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
             },
             "ToggleSessionCard"
+            | "ToggleModeHints"
             | "MutePane"
             | "IgnorePaneOutput"
             | "WatchPane"
@@ -9510,6 +9513,34 @@ fn can_bind_toggle_session_card_and_write_it_back() {
             .to_kdl()
             .map(|node| node.name().value().to_owned()),
         Some("ToggleSessionCard".to_owned())
+    );
+}
+
+#[test]
+fn can_bind_toggle_mode_hints_and_write_it_back() {
+    let fake_config = r#"
+        keybinds {
+            pane {
+                bind "?" { ToggleModeHints; }
+            }
+        }"#;
+    let document: KdlDocument = fake_config.parse().unwrap();
+    let deserialized = Keybinds::from_kdl(
+        document.get("keybinds").unwrap(),
+        Default::default(),
+        &Default::default(),
+    )
+    .unwrap();
+    let question_mark = KeyWithModifier::new(BareKey::Char('?'));
+    assert_eq!(
+        deserialized.get_actions_for_key_in_mode(&InputMode::Pane, &question_mark),
+        Some(&vec![Action::ToggleModeHints])
+    );
+    assert_eq!(
+        Action::ToggleModeHints
+            .to_kdl()
+            .map(|node| node.name().value().to_owned()),
+        Some("ToggleModeHints".to_owned())
     );
 }
 

@@ -40,9 +40,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccccccccccdddddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <HJKL>                     - Decrease size in direction ││
    │a.ccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <ENTER>/<ESC>/<Ctrl a> <n> - Back                       ││
+ 4 ││ <?>                        - Hide hints                 ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <ENTER>/<ESC>/<Ctrl a> <n> - Back                       ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddddddddd.a│
- 5 │╰─────────────────────────────────────────────────────────╯│
+ 6 │╰─────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -93,9 +95,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 20 ││ <z>                        - Toggle pane frames                ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-21 ││ <ENTER>/<ESC>/<Ctrl a> <p> - Back                              ││
+21 ││ <?>                        - Hide hints                        ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+22 ││ <ENTER>/<ESC>/<Ctrl a> <p> - Back                              ││
    │a.ccccccccccccccccccccccccccdddddddddddddddddddddddddddddddddddd.a│
-22 │╰────────────────────────────────────────────────────────────────╯│
+23 │╰────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -128,9 +132,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccdddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 11 ││ <u>                        - Mute tab                   ││
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-12 ││ <ENTER>/<ESC>/<Ctrl a> <t> - Back                       ││
+12 ││ <?>                        - Hide hints                 ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+13 ││ <ENTER>/<ESC>/<Ctrl a> <t> - Back                       ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddddddddd.a│
-13 │╰─────────────────────────────────────────────────────────╯│
+14 │╰─────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -179,9 +185,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 19 ││ <ENTER>                               - Copy                           ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-20 ││ <Ctrl a> <s>                          - Back                           ││
+20 ││ <?>                                   - Hide hints                     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+21 ││ <Ctrl a> <s>                          - Back                           ││
    │a.ccccccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-21 │╰────────────────────────────────────────────────────────────────────────╯│
+22 │╰────────────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -243,9 +251,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 18 ││ <ENTER>                               - Copy                     ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-19 ││ <Ctrl a> <s>                          - Back                     ││
+19 ││ <?>                                   - Hide hints               ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+20 ││ <Ctrl a> <s>                          - Back                     ││
    │a.ccccccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-20 │╰──────────────────────────────────────────────────────────────────╯│
+21 │╰──────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -320,9 +330,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddd.a│
 17 ││ <TAB>                      - Last session         ││
    │a.cccccdddddddddddddddddddddddddddddddddddddddddddd.a│
-18 ││ <ENTER>/<ESC>/<Ctrl a> <o> - Back                 ││
+18 ││ <?>                        - Hide hints           ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddd.a│
+19 ││ <ENTER>/<ESC>/<Ctrl a> <o> - Back                 ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddd.a│
-19 │╰───────────────────────────────────────────────────╯│
+20 │╰───────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -339,9 +351,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccccccddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <p>                        - Move pane backwards ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <ENTER>/<ESC>/<Ctrl a> <h> - Back                ││
+ 4 ││ <?>                        - Hide hints          ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <ENTER>/<ESC>/<Ctrl a> <h> - Back                ││
    │a.ccccccccccccccccccccccccccdddddddddddddddddddddd.a│
- 5 │╰──────────────────────────────────────────────────╯│
+ 6 │╰──────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -388,9 +402,11 @@ c: fg=table_cell_unselected.e0 bold
    │a.cccdddddddddddddddddddddddddddddd.a│
 12 ││ <z>           - Toggle fullscreen ││
    │a.cccdddddddddddddddddddddddddddddd.a│
-13 ││ <ENTER>/<ESC> - Back              ││
+13 ││ <?>           - Hide hints        ││
+   │a.cccdddddddddddddddddddddddddddddd.a│
+14 ││ <ENTER>/<ESC> - Back              ││
    │a.cccccccccccccdddddddddddddddddddd.a│
-14 │╰───────────────────────────────────╯│
+15 │╰───────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -414,26 +430,28 @@ c: fg=table_cell_unselected.e3 bold
 d: fg=table_cell_unselected.base bold
 
 == EightBit, UnlockFirst, Normal
- 0 │╭─ NORMAL ─────────────────────────────╮│
-   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ <p>                        - Pane    ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 2 ││ <t>                        - Tab     ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 3 ││ <r>                        - Resize  ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 4 ││ <m>                        - Move    ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 5 ││ <s>                        - Scroll  ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 6 ││ <o>                        - Session ││
-   │a.cccddddddddddddddddddddddddddddddddd.a│
- 7 ││ <Ctrl a> <q>               - Quit    ││
-   │a.ccccccccccccdddddddddddddddddddddddd.a│
- 8 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back    ││
-   │a.ccccccccccccccccccccccccccdddddddddd.a│
- 9 │╰──────────────────────────────────────╯│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │╭─ NORMAL ────────────────────────────────╮│
+   │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 1 ││ <p>                        - Pane       ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 2 ││ <t>                        - Tab        ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 3 ││ <r>                        - Resize     ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 4 ││ <m>                        - Move       ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <s>                        - Scroll     ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <o>                        - Session    ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <Ctrl a> <q>               - Quit       ││
+   │a.ccccccccccccddddddddddddddddddddddddddd.a│
+ 8 ││ <?>                        - Hide hints ││
+   │a.cccdddddddddddddddddddddddddddddddddddd.a│
+ 9 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back       ││
+   │a.ccccccccccccccccccccccccccddddddddddddd.a│
+10 │╰─────────────────────────────────────────╯│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
 b: fg=text_unselected.e2 bold
@@ -464,9 +482,11 @@ d: fg=table_cell_unselected.base bold
    │a.ccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
  4 ││ <r>                        - Normal mode                ││
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                       ││
+ 5 ││ <?>                        - Hide hints                 ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                       ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddddddddd.a│
- 6 │╰─────────────────────────────────────────────────────────╯│
+ 7 │╰─────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -519,9 +539,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 21 ││ <TAB>                      - Switch focus                      ││
    │a.cccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-22 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                              ││
+22 ││ <?>                        - Hide hints                        ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+23 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                              ││
    │a.ccccccccccccccccccccccccccdddddddddddddddddddddddddddddddddddd.a│
-23 │╰────────────────────────────────────────────────────────────────╯│
+24 │╰────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -556,9 +578,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 12 ││ <u>                        - Mute tab                   ││
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-13 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                       ││
+13 ││ <?>                        - Hide hints                 ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+14 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                       ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddddddddd.a│
-14 │╰─────────────────────────────────────────────────────────╯│
+15 │╰─────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -613,9 +637,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 22 ││ <ENTER>                               - Copy                           ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-23 ││ <Ctrl a> <g>                          - Back                           ││
+23 ││ <?>                                   - Hide hints                     ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+24 ││ <Ctrl a> <g>                          - Back                           ││
    │a.ccccccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-24 │╰────────────────────────────────────────────────────────────────────────╯│
+25 │╰────────────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -679,9 +705,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
 18 ││ <ENTER>                               - Copy                     ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-19 ││ <Ctrl a> <g>                          - Back                     ││
+19 ││ <?>                                   - Hide hints               ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+20 ││ <Ctrl a> <g>                          - Back                     ││
    │a.ccccccccccccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-20 │╰──────────────────────────────────────────────────────────────────╯│
+21 │╰──────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -758,9 +786,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccdddddddddddddddddddddddddddddddddddddddddddddd.a│
 18 ││ <TAB>                      - Last session         ││
    │a.cccccdddddddddddddddddddddddddddddddddddddddddddd.a│
-19 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                 ││
+19 ││ <?>                        - Hide hints           ││
+   │a.cccdddddddddddddddddddddddddddddddddddddddddddddd.a│
+20 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                 ││
    │a.ccccccccccccccccccccccccccddddddddddddddddddddddd.a│
-20 │╰───────────────────────────────────────────────────╯│
+21 │╰───────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -779,9 +809,11 @@ d: fg=table_cell_unselected.base bold
    │a.cccccccccddddddddddddddddddddddddddddddddddddddd.a│
  4 ││ <p>                        - Move pane backwards ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                ││
+ 5 ││ <?>                        - Hide hints          ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <ENTER>/<ESC>/<Ctrl a> <g> - Back                ││
    │a.ccccccccccccccccccccccccccdddddddddddddddddddddd.a│
- 6 │╰──────────────────────────────────────────────────╯│
+ 7 │╰──────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -842,10 +874,10 @@ d: fg=table_cell_unselected.base bold
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..cccccdddddddddddddddddddddddddddddddddd.a│
  5 ││ </>                                   - Search                          <ENTER>      - Copy                     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..cccccccdddddddddddddddddddddddddddddddd.a│
- 6 ││ <d>/<u>                               - Scroll half Page                <Ctrl a> <s> - Back                     ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..ccccccccccccddddddddddddddddddddddddddd.a│
- 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                                                             ││
-   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd..........................................a│
+ 6 ││ <d>/<u>                               - Scroll half Page                <?>          - Hide hints               ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..cccdddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                     <Ctrl a> <s> - Back                     ││
+   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd..ccccccccccccddddddddddddddddddddddddddd.a│
  8 ││ <a>                                   - Open pane scrollback in editor                                          ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..........................................a│
  9 ││ <0>/<^>/<$>                           - Line start/end                                                          ││
@@ -883,7 +915,7 @@ d: fg=table_cell_unselected.base bold
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..ccccddddddddddddddddddddddddddddddddddd.a│
  6 ││ <d>/<u>                               - Scroll half Page                <w>/<b>/<e>  - Move by word             ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..cccccccccccdddddddddddddddddddddddddddd.a│
- 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                     … +5 more                               ││
+ 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                     … +6 more                               ││
    │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd..eeeeeeeeedddddddddddddddddddddddddddddd.a│
  8 ││ <a>                                   - Open pane scrollback in editor  <Ctrl a> <s> - Back                     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..ccccccccccccddddddddddddddddddddddddddd.a│
@@ -919,8 +951,8 @@ e: fg=text_unselected.e0 bold
    │a.cccccccccccddddddddddddddddddddddddddddddddddddddddddddd.a│
 10 ││ <W>/<B>/<E>                           - Move by long wo… ││
    │a.cccccccccccddddddddddddddddddddddddddddddddddddddddddddd.a│
-11 ││ … +9 more                                                ││
-   │a.eeeeeeeeeddddddddddddddddddddddddddddddddddddddddddddddd.a│
+11 ││ … +10 more                                               ││
+   │a.eeeeeeeeeedddddddddddddddddddddddddddddddddddddddddddddd.a│
 12 ││ <Ctrl a> <s>                          - Back             ││
    │a.ccccccccccccdddddddddddddddddddddddddddddddddddddddddddd.a│
 13 │╰──────────────────────────────────────────────────────────╯│
@@ -935,7 +967,7 @@ e: fg=text_unselected.e0 bold
 == room for one entry
  0 │╭─ SCROLL ────────────────────────╮│
    │aaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaa│
- 1 ││ … +19 more  <Ctrl a> <s> - Back ││
+ 1 ││ … +20 more  <Ctrl a> <s> - Back ││
    │a.cccccccccc..ddddddddddddeeeeeee.a│
  2 │╰─────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
@@ -961,7 +993,7 @@ a: fg=text_unselected.base bold
    │a.cddddd.a│
  2 ││ <… - … ││
    │a.ccdddd.a│
- 3 ││ … +18… ││
+ 3 ││ … +19… ││
    │a.eeeeee.a│
  4 ││ …  - … ││
    │a.cddddd.a│

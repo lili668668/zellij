@@ -33,7 +33,9 @@ fn content_size(mode_info: &ModeInfo, viewport: ViewportSize) -> (usize, usize) 
         entry_rows: viewport.rows.saturating_sub(2),
         cols: viewport.cols.saturating_sub(4),
     };
-    let (rows, cols) = TooltipRenderer::new(mode_info).calculate_dimensions(mode_info.mode, space);
+    let (rows, cols) = TooltipRenderer::new(mode_info)
+        .for_mode_hints_panel()
+        .calculate_dimensions(mode_info.mode, space);
     let rows = if is_ribbon_mode(mode_info, mode_info.mode) {
         rows
     } else {
@@ -205,6 +207,7 @@ impl ModeHints {
                 (rows - 1, 0)
             };
             TooltipRenderer::new(mode_info)
+                .for_mode_hints_panel()
                 .at(2, content_y)
                 .render(content_rows, cols - 4, None);
         }

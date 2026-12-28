@@ -972,6 +972,14 @@ mod tests {
     }
 
     #[test]
+    fn the_mode_hints_toggle_is_listed_with_the_bars_toggle() {
+        assert_eq!(
+            category_of(&["ToggleModeHints".to_owned()]),
+            category_of(&["ToggleBars".to_owned()])
+        );
+    }
+
+    #[test]
     fn a_key_bound_in_the_same_mode_is_a_conflict() {
         let entries = vec![
             entry(InputMode::Normal, "Alt n", KeybindingSource::Preset),

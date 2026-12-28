@@ -21,10 +21,10 @@ expression: report.finish()
    │..bbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccc...│
  8 │  <HJKL>                     - Decrease size in direction   │
    │..bbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc...│
- 9 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
+ 9 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+10 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-10 │                                                            │
-   │............................................................│
 11 │                                                            │
    │............................................................│
 12 │                                                            │
@@ -54,10 +54,12 @@ row 8 3..4 [Resize { resize: Decrease, direction: Some(Left) }]
 row 8 4..5 [Resize { resize: Decrease, direction: Some(Down) }]
 row 8 5..6 [Resize { resize: Decrease, direction: Some(Up) }]
 row 8 6..7 [Resize { resize: Decrease, direction: Some(Right) }]
-row 9 2..9 [SwitchToMode { input_mode: Normal }]
-row 9 10..15 [SwitchToMode { input_mode: Normal }]
-row 9 16..28 [SwitchToMode { input_mode: Normal }]
-row 9 29..35 [SwitchToMode { input_mode: Normal }]
+row 9 2..5 [ToggleModeHints]
+row 9 29..46 [ToggleModeHints]
+row 10 2..9 [SwitchToMode { input_mode: Normal }]
+row 10 10..15 [SwitchToMode { input_mode: Normal }]
+row 10 16..28 [SwitchToMode { input_mode: Normal }]
+row 10 29..35 [SwitchToMode { input_mode: Normal }]
 
 == Pane
  0 │                                                            │
@@ -88,7 +90,7 @@ row 9 29..35 [SwitchToMode { input_mode: Normal }]
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 13 │<a>                        - New floating pane              │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │… +7 more                                                   │
+14 │… +8 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<ENTER>/<ESC>/<Ctrl a> <p> - Back                           │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccc│
@@ -139,25 +141,25 @@ row 15 27..33 [SwitchToMode { input_mode: Normal }]
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
  1 │                                                                                                                                                                                                        │
-   │..................................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................................................................................│
- 2 │                                                                                  <p>                        - Pane                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 3 │                                                                                  <t>                        - Tab                                                                                      │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 4 │                                                                                  <r>                        - Resize                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 5 │                                                                                  <m>                        - Move                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 6 │                                                                                  <s>                        - Scroll                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 7 │                                                                                  <o>                        - Session                                                                                  │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 8 │                                                                                  <Ctrl a> <q>               - Quit                                                                                     │
-   │..................................................................................bbbbbbbbbbbbcccccccccccccccccccccccc..................................................................................│
- 9 │                                                                                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                     │
-   │..................................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..................................................................................│
-10 │                                                                                                                                                                                                        │
-   │........................................................................................................................................................................................................│
+   │..............................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............................................................................│
+ 2 │                                                                              <p>                        - Pane                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 3 │                                                                              <t>                        - Tab                                                                                          │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 4 │                                                                              <r>                        - Resize                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 5 │                                                                              <m>                        - Move                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 6 │                                                                              <s>                        - Scroll                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 7 │                                                                              <o>                        - Session                                                                                      │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 8 │                                                                              <Ctrl a> <q>               - Quit                                                                                         │
+   │..............................................................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..............................................................................│
+ 9 │                                                                              <?>                        - Show/hide hints                                                                              │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+10 │                                                                              <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                         │
+   │..............................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..............................................................................│
 11 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -165,21 +167,23 @@ a: fg=table_title.base bold
 b: fg=table_cell_unselected.e3 bold
 c: fg=table_cell_unselected.base bold
 tooltip regions
-row 2 82..85 [SwitchToMode { input_mode: Pane }]
-row 2 109..115 [SwitchToMode { input_mode: Pane }]
-row 3 82..85 [SwitchToMode { input_mode: Tab }]
-row 3 109..114 [SwitchToMode { input_mode: Tab }]
-row 4 82..85 [SwitchToMode { input_mode: Resize }]
-row 4 109..117 [SwitchToMode { input_mode: Resize }]
-row 5 82..85 [SwitchToMode { input_mode: Move }]
-row 5 109..115 [SwitchToMode { input_mode: Move }]
-row 6 82..85 [SwitchToMode { input_mode: Scroll }]
-row 6 109..117 [SwitchToMode { input_mode: Scroll }]
-row 7 82..85 [SwitchToMode { input_mode: Session }]
-row 7 109..118 [SwitchToMode { input_mode: Session }]
-row 8 82..94 [Quit]
-row 8 109..115 [Quit]
-row 9 82..89 [SwitchToMode { input_mode: Locked }]
-row 9 90..95 [SwitchToMode { input_mode: Locked }]
-row 9 96..108 [SwitchToMode { input_mode: Locked }]
-row 9 109..115 [SwitchToMode { input_mode: Locked }]
+row 2 78..81 [SwitchToMode { input_mode: Pane }]
+row 2 105..111 [SwitchToMode { input_mode: Pane }]
+row 3 78..81 [SwitchToMode { input_mode: Tab }]
+row 3 105..110 [SwitchToMode { input_mode: Tab }]
+row 4 78..81 [SwitchToMode { input_mode: Resize }]
+row 4 105..113 [SwitchToMode { input_mode: Resize }]
+row 5 78..81 [SwitchToMode { input_mode: Move }]
+row 5 105..111 [SwitchToMode { input_mode: Move }]
+row 6 78..81 [SwitchToMode { input_mode: Scroll }]
+row 6 105..113 [SwitchToMode { input_mode: Scroll }]
+row 7 78..81 [SwitchToMode { input_mode: Session }]
+row 7 105..114 [SwitchToMode { input_mode: Session }]
+row 8 78..90 [Quit]
+row 8 105..111 [Quit]
+row 9 78..81 [ToggleModeHints]
+row 9 105..122 [ToggleModeHints]
+row 10 78..85 [SwitchToMode { input_mode: Locked }]
+row 10 86..91 [SwitchToMode { input_mode: Locked }]
+row 10 92..104 [SwitchToMode { input_mode: Locked }]
+row 10 105..111 [SwitchToMode { input_mode: Locked }]

@@ -1661,6 +1661,7 @@ impl From<crate::input::actions::Action>
             ToggleGroupMarkingAction,
             ToggleHostFullscreenAction,
             ToggleMirrorResizeAction,
+            ToggleModeHintsAction,
             ToggleMouseModeAction,
             ToggleNoUiFullscreenByPaneIdAction,
             TogglePaneBorderlessAction,
@@ -2238,6 +2239,9 @@ impl From<crate::input::actions::Action>
             },
             crate::input::actions::Action::ToggleSessionCard => {
                 ActionType::ToggleSessionCard(ToggleSessionCardAction {})
+            },
+            crate::input::actions::Action::ToggleModeHints => {
+                ActionType::ToggleModeHints(ToggleModeHintsAction {})
             },
             crate::input::actions::Action::OpenContextMenu => {
                 ActionType::OpenContextMenu(OpenContextMenuAction {})
@@ -3371,6 +3375,7 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Action>
             ActionType::ToggleSessionCard(_) => {
                 Ok(crate::input::actions::Action::ToggleSessionCard)
             },
+            ActionType::ToggleModeHints(_) => Ok(crate::input::actions::Action::ToggleModeHints),
             ActionType::SwitchSession(switch_session_action) => {
                 Ok(crate::input::actions::Action::SwitchSession {
                     name: switch_session_action.name.clone(),

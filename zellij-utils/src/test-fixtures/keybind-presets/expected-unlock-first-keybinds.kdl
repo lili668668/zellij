@@ -288,4 +288,7 @@ keybinds clear-defaults=true {
     shared_except "move" "locked" "renametab" "renamepane" "renamesession" "entersearch" {
         bind "m" { SwitchToMode "Move"; }
     }
+    shared_among "normal" "pane" "tab" "resize" "move" "scroll" "search" "session" {
+        bind "?" { ToggleModeHints; }
+    }
 }

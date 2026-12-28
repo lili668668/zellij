@@ -850,6 +850,7 @@ pub enum Action {
     HideBarByPaneId {
         pane_id: PaneId,
     },
+    ToggleModeHints,
 }
 
 impl Default for Action {

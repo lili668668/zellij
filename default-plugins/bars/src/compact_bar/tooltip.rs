@@ -12,6 +12,7 @@ use zellij_tile::prelude::*;
 
 const COLUMN_GAP: usize = 2;
 const NARROWEST_DESCRIPTION: usize = 3;
+const HIDE_HINTS_DESCRIPTION: &str = "Hide hints";
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct TableSpace {
@@ -269,6 +270,7 @@ fn styled_key_text(
 pub struct TooltipRenderer<'a> {
     mode_info: &'a ModeInfo,
     origin: (usize, usize),
+    is_mode_hints_panel: bool,
 }
 
 impl<'a> TooltipRenderer<'a> {
@@ -276,7 +278,13 @@ impl<'a> TooltipRenderer<'a> {
         Self {
             mode_info,
             origin: (0, 0),
+            is_mode_hints_panel: false,
         }
+    }
+
+    pub fn for_mode_hints_panel(mut self) -> Self {
+        self.is_mode_hints_panel = true;
+        self
     }
 
     pub fn at(mut self, x: usize, y: usize) -> Self {
@@ -285,7 +293,16 @@ impl<'a> TooltipRenderer<'a> {
     }
 
     fn entries(&self, mode: InputMode) -> Vec<TooltipEntry> {
-        KeybindProcessor::get_tooltip_entries(self.mode_info, mode)
+        let mut entries = KeybindProcessor::get_tooltip_entries(self.mode_info, mode);
+        if self.is_mode_hints_panel {
+            for entry in entries
+                .iter_mut()
+                .filter(|entry| entry.toggles_mode_hints())
+            {
+                entry.description = HIDE_HINTS_DESCRIPTION.to_owned();
+            }
+        }
+        entries
     }
 
     fn normal_components(&self, mode: InputMode) -> (Option<String>, Vec<NormalComponent>, usize) {
@@ -666,6 +683,36 @@ mod tests {
         let mode_info = function_keys_mode_info(key_count);
         let entries = KeybindProcessor::get_tooltip_entries(&mode_info, InputMode::Session);
         screen_lines(&TableLayout::fit(entries, TableSpace { entry_rows, cols }))
+    }
+
+    #[test]
+    fn the_hints_toggle_reads_as_hiding_only_in_the_mode_hints_panel() {
+        let mode_info = ModeInfo {
+            mode: InputMode::Pane,
+            keybinds: vec![(
+                InputMode::Pane,
+                vec![(
+                    KeyWithModifier::new(BareKey::Char('?')),
+                    vec![Action::ToggleModeHints],
+                )],
+            )],
+            ..Default::default()
+        };
+        let descriptions = |renderer: TooltipRenderer| -> Vec<String> {
+            renderer
+                .entries(InputMode::Pane)
+                .into_iter()
+                .map(|entry| entry.description)
+                .collect()
+        };
+        assert_eq!(
+            descriptions(TooltipRenderer::new(&mode_info)),
+            ["Show/hide hints"]
+        );
+        assert_eq!(
+            descriptions(TooltipRenderer::new(&mode_info).for_mode_hints_panel()),
+            ["Hide hints"]
+        );
     }
 
     #[test]

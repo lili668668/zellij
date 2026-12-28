@@ -35,7 +35,7 @@ expression: report.finish()
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<g>                        - Ignore pane output             │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +5 more                                                   │
+16 │… +6 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<ENTER>/<ESC>/<Ctrl a> <p> - Back                           │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccc│
@@ -74,10 +74,10 @@ d: fg=text_unselected.e0 bold
    │..bbbbbcccccccccccccccccccccccccccccccccccccccccccccccccc...│
 13 │  <u>                        - Mute tab                     │
    │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
-14 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
+14 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+15 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-15 │                                                            │
-   │............................................................│
 16 │                                                            │
    │............................................................│
 17 │                                                            │
@@ -108,10 +108,10 @@ c: fg=table_cell_unselected.base bold
    │..bbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccc...│
  9 │  <HJKL>                     - Decrease size in direction   │
    │..bbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc...│
-10 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
+10 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+11 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -150,10 +150,10 @@ c: fg=table_cell_unselected.base bold
    │......bbbbbbbbbccccccccccccccccccccccccccccccccccccccc......│
  9 │      <p>                        - Move pane backwards      │
    │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
-10 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
+10 │      <?>                        - Show/hide hints          │
+   │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
+11 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
    │......bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccc......│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -204,7 +204,7 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -247,7 +247,7 @@ d: fg=text_unselected.e0 bold
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<Ctrl a> <c>                          - Scroll to bottom    │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +3 more                                                   │
+16 │… +4 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -290,7 +290,7 @@ d: fg=text_unselected.e0 bold
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
 15 │     <t>                        - Open devtools             │
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
-16 │     … +2 more                                              │
+16 │     … +3 more                                              │
    │.....dddddddddcccccccccccccccccccccccccccccccccccccccc......│
 17 │     <ENTER>/<ESC>/<Ctrl a> <o> - Back                      │
    │.....bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc......│
@@ -305,25 +305,25 @@ d: fg=text_unselected.e0 bold
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
  1 │                                                                                                                                                                                                        │
-   │..................................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................................................................................│
- 2 │                                                                                  <p>                        - Pane                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 3 │                                                                                  <t>                        - Tab                                                                                      │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 4 │                                                                                  <r>                        - Resize                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 5 │                                                                                  <m>                        - Move                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 6 │                                                                                  <s>                        - Scroll                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 7 │                                                                                  <o>                        - Session                                                                                  │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 8 │                                                                                  <Ctrl a> <q>               - Quit                                                                                     │
-   │..................................................................................bbbbbbbbbbbbcccccccccccccccccccccccc..................................................................................│
- 9 │                                                                                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                     │
-   │..................................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..................................................................................│
-10 │                                                                                                                                                                                                        │
-   │........................................................................................................................................................................................................│
+   │..............................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............................................................................│
+ 2 │                                                                              <p>                        - Pane                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 3 │                                                                              <t>                        - Tab                                                                                          │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 4 │                                                                              <r>                        - Resize                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 5 │                                                                              <m>                        - Move                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 6 │                                                                              <s>                        - Scroll                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 7 │                                                                              <o>                        - Session                                                                                      │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 8 │                                                                              <Ctrl a> <q>               - Quit                                                                                         │
+   │..............................................................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..............................................................................│
+ 9 │                                                                              <?>                        - Show/hide hints                                                                              │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+10 │                                                                              <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                         │
+   │..............................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..............................................................................│
 11 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -335,25 +335,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                                                        │
    │........................................................................................................................│
  1 │                                                                                                                        │
-   │..........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........................................│
- 2 │                                          <p>                        - Pane                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 3 │                                          <t>                        - Tab                                              │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 4 │                                          <r>                        - Resize                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 5 │                                          <m>                        - Move                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 6 │                                          <s>                        - Scroll                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 7 │                                          <o>                        - Session                                          │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 8 │                                          <Ctrl a> <q>               - Quit                                             │
-   │..........................................bbbbbbbbbbbbcccccccccccccccccccccccc..........................................│
- 9 │                                          <ENTER>/<ESC>/<Ctrl a> <g> - Back                                             │
-   │..........................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..........................................│
-10 │                                                                                                                        │
-   │........................................................................................................................│
+   │......................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................................│
+ 2 │                                      <p>                        - Pane                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 3 │                                      <t>                        - Tab                                                  │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 4 │                                      <r>                        - Resize                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 5 │                                      <m>                        - Move                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 6 │                                      <s>                        - Scroll                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 7 │                                      <o>                        - Session                                              │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 8 │                                      <Ctrl a> <q>               - Quit                                                 │
+   │......................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc......................................│
+ 9 │                                      <?>                        - Show/hide hints                                      │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+10 │                                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                 │
+   │......................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc......................................│
 11 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -365,25 +365,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                │
    │................................................................................│
  1 │                                                                                │
-   │......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................│
- 2 │                      <p>                        - Pane                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 3 │                      <t>                        - Tab                          │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 4 │                      <r>                        - Resize                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 5 │                      <m>                        - Move                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 6 │                      <s>                        - Scroll                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 7 │                      <o>                        - Session                      │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 8 │                      <Ctrl a> <q>               - Quit                         │
-   │......................bbbbbbbbbbbbcccccccccccccccccccccccc......................│
- 9 │                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                         │
-   │......................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc......................│
-10 │                                                                                │
-   │................................................................................│
+   │..................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................│
+ 2 │                  <p>                        - Pane                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 3 │                  <t>                        - Tab                              │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 4 │                  <r>                        - Resize                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 5 │                  <m>                        - Move                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 6 │                  <s>                        - Scroll                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 7 │                  <o>                        - Session                          │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 8 │                  <Ctrl a> <q>               - Quit                             │
+   │..................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..................│
+ 9 │                  <?>                        - Show/hide hints                  │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+10 │                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                             │
+   │..................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..................│
 11 │                                                                                │
    │................................................................................│
 
@@ -395,25 +395,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                        │
    │........................................│
  1 │                                        │
-   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
- 2 │  <p>                        - Pane     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 3 │  <t>                        - Tab      │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 4 │  <r>                        - Resize   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 5 │  <m>                        - Move     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 6 │  <s>                        - Scroll   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 7 │  <o>                        - Session  │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 8 │  <Ctrl a> <q>               - Quit     │
-   │..bbbbbbbbbbbbcccccccccccccccccccccccc..│
- 9 │  <ENTER>/<ESC>/<Ctrl a> <g> - Back     │
-   │..bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..│
-10 │                                        │
-   │........................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 2 │<p>                        - Pane       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 3 │<t>                        - Tab        │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 4 │<r>                        - Resize     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 5 │<m>                        - Move       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 6 │<s>                        - Scroll     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 7 │<o>                        - Session    │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 8 │<Ctrl a> <q>               - Quit       │
+   │bbbbbbbbbbbbcccccccccccccccccccccccccccc│
+ 9 │<?>                        - Show/hide …│
+   │bbbccccccccccccccccccccccccccccccccccccc│
+10 │<ENTER>/<ESC>/<Ctrl a> <g> - Back       │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccc│
 11 │                                        │
    │........................................│
 
@@ -455,7 +455,7 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<g>                        - Ignore pane output             │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +5 more                                                   │
+16 │… +6 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<ENTER>/<ESC>/<Ctrl a> <p> - Back                           │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccc│
@@ -494,10 +494,10 @@ d: fg=text_unselected.e0 bold
    │..bbbbbcccccccccccccccccccccccccccccccccccccccccccccccccc...│
 13 │  <u>                        - Mute tab                     │
    │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
-14 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
+14 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+15 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-15 │                                                            │
-   │............................................................│
 16 │                                                            │
    │............................................................│
 17 │                                                            │
@@ -528,10 +528,10 @@ c: fg=table_cell_unselected.base bold
    │..bbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccc...│
  9 │  <HJKL>                     - Decrease size in direction   │
    │..bbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc...│
-10 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
+10 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+11 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -570,10 +570,10 @@ c: fg=table_cell_unselected.base bold
    │......bbbbbbbbbccccccccccccccccccccccccccccccccccccccc......│
  9 │      <p>                        - Move pane backwards      │
    │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
-10 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
+10 │      <?>                        - Show/hide hints          │
+   │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
+11 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
    │......bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccc......│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -624,7 +624,7 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -667,7 +667,7 @@ d: fg=text_unselected.e0 bold
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<Ctrl a> <c>                          - Scroll to bottom    │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +3 more                                                   │
+16 │… +4 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -710,7 +710,7 @@ d: fg=text_unselected.e0 bold
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
 15 │     <t>                        - Open devtools             │
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
-16 │     … +2 more                                              │
+16 │     … +3 more                                              │
    │.....dddddddddcccccccccccccccccccccccccccccccccccccccc......│
 17 │     <ENTER>/<ESC>/<Ctrl a> <o> - Back                      │
    │.....bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc......│
@@ -725,25 +725,25 @@ d: fg=text_unselected.e0 bold
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
  1 │                                                                                                                                                                                                        │
-   │..................................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................................................................................│
- 2 │                                                                                  <p>                        - Pane                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 3 │                                                                                  <t>                        - Tab                                                                                      │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 4 │                                                                                  <r>                        - Resize                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 5 │                                                                                  <m>                        - Move                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 6 │                                                                                  <s>                        - Scroll                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 7 │                                                                                  <o>                        - Session                                                                                  │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 8 │                                                                                  <Ctrl a> <q>               - Quit                                                                                     │
-   │..................................................................................bbbbbbbbbbbbcccccccccccccccccccccccc..................................................................................│
- 9 │                                                                                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                     │
-   │..................................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..................................................................................│
-10 │                                                                                                                                                                                                        │
-   │........................................................................................................................................................................................................│
+   │..............................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............................................................................│
+ 2 │                                                                              <p>                        - Pane                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 3 │                                                                              <t>                        - Tab                                                                                          │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 4 │                                                                              <r>                        - Resize                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 5 │                                                                              <m>                        - Move                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 6 │                                                                              <s>                        - Scroll                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 7 │                                                                              <o>                        - Session                                                                                      │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 8 │                                                                              <Ctrl a> <q>               - Quit                                                                                         │
+   │..............................................................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..............................................................................│
+ 9 │                                                                              <?>                        - Show/hide hints                                                                              │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+10 │                                                                              <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                         │
+   │..............................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..............................................................................│
 11 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -755,25 +755,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                                                        │
    │........................................................................................................................│
  1 │                                                                                                                        │
-   │..........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........................................│
- 2 │                                          <p>                        - Pane                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 3 │                                          <t>                        - Tab                                              │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 4 │                                          <r>                        - Resize                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 5 │                                          <m>                        - Move                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 6 │                                          <s>                        - Scroll                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 7 │                                          <o>                        - Session                                          │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 8 │                                          <Ctrl a> <q>               - Quit                                             │
-   │..........................................bbbbbbbbbbbbcccccccccccccccccccccccc..........................................│
- 9 │                                          <ENTER>/<ESC>/<Ctrl a> <g> - Back                                             │
-   │..........................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..........................................│
-10 │                                                                                                                        │
-   │........................................................................................................................│
+   │......................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................................│
+ 2 │                                      <p>                        - Pane                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 3 │                                      <t>                        - Tab                                                  │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 4 │                                      <r>                        - Resize                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 5 │                                      <m>                        - Move                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 6 │                                      <s>                        - Scroll                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 7 │                                      <o>                        - Session                                              │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 8 │                                      <Ctrl a> <q>               - Quit                                                 │
+   │......................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc......................................│
+ 9 │                                      <?>                        - Show/hide hints                                      │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+10 │                                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                 │
+   │......................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc......................................│
 11 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -785,25 +785,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                │
    │................................................................................│
  1 │                                                                                │
-   │......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................│
- 2 │                      <p>                        - Pane                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 3 │                      <t>                        - Tab                          │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 4 │                      <r>                        - Resize                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 5 │                      <m>                        - Move                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 6 │                      <s>                        - Scroll                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 7 │                      <o>                        - Session                      │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 8 │                      <Ctrl a> <q>               - Quit                         │
-   │......................bbbbbbbbbbbbcccccccccccccccccccccccc......................│
- 9 │                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                         │
-   │......................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc......................│
-10 │                                                                                │
-   │................................................................................│
+   │..................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................│
+ 2 │                  <p>                        - Pane                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 3 │                  <t>                        - Tab                              │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 4 │                  <r>                        - Resize                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 5 │                  <m>                        - Move                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 6 │                  <s>                        - Scroll                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 7 │                  <o>                        - Session                          │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 8 │                  <Ctrl a> <q>               - Quit                             │
+   │..................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..................│
+ 9 │                  <?>                        - Show/hide hints                  │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+10 │                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                             │
+   │..................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..................│
 11 │                                                                                │
    │................................................................................│
 
@@ -815,25 +815,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                        │
    │........................................│
  1 │                                        │
-   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
- 2 │  <p>                        - Pane     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 3 │  <t>                        - Tab      │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 4 │  <r>                        - Resize   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 5 │  <m>                        - Move     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 6 │  <s>                        - Scroll   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 7 │  <o>                        - Session  │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 8 │  <Ctrl a> <q>               - Quit     │
-   │..bbbbbbbbbbbbcccccccccccccccccccccccc..│
- 9 │  <ENTER>/<ESC>/<Ctrl a> <g> - Back     │
-   │..bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..│
-10 │                                        │
-   │........................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 2 │<p>                        - Pane       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 3 │<t>                        - Tab        │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 4 │<r>                        - Resize     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 5 │<m>                        - Move       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 6 │<s>                        - Scroll     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 7 │<o>                        - Session    │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 8 │<Ctrl a> <q>               - Quit       │
+   │bbbbbbbbbbbbcccccccccccccccccccccccccccc│
+ 9 │<?>                        - Show/hide …│
+   │bbbccccccccccccccccccccccccccccccccccccc│
+10 │<ENTER>/<ESC>/<Ctrl a> <g> - Back       │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccc│
 11 │                                        │
    │........................................│
 
@@ -875,7 +875,7 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<g>                        - Ignore pane output             │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +5 more                                                   │
+16 │… +6 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<ENTER>/<ESC>/<Ctrl a> <p> - Back                           │
    │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccccccccccccccc│
@@ -914,10 +914,10 @@ d: fg=text_unselected.e0 bold
    │..bbbbbcccccccccccccccccccccccccccccccccccccccccccccccccc...│
 13 │  <u>                        - Mute tab                     │
    │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
-14 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
+14 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+15 │  <ENTER>/<ESC>/<Ctrl a> <t> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-15 │                                                            │
-   │............................................................│
 16 │                                                            │
    │............................................................│
 17 │                                                            │
@@ -948,10 +948,10 @@ c: fg=table_cell_unselected.base bold
    │..bbbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccc...│
  9 │  <HJKL>                     - Decrease size in direction   │
    │..bbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc...│
-10 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
+10 │  <?>                        - Show/hide hints              │
+   │..bbbcccccccccccccccccccccccccccccccccccccccccccccccccccc...│
+11 │  <ENTER>/<ESC>/<Ctrl a> <n> - Back                         │
    │..bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccc...│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -990,10 +990,10 @@ c: fg=table_cell_unselected.base bold
    │......bbbbbbbbbccccccccccccccccccccccccccccccccccccccc......│
  9 │      <p>                        - Move pane backwards      │
    │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
-10 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
+10 │      <?>                        - Show/hide hints          │
+   │......bbbccccccccccccccccccccccccccccccccccccccccccccc......│
+11 │      <ENTER>/<ESC>/<Ctrl a> <h> - Back                     │
    │......bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccccccc......│
-11 │                                                            │
-   │............................................................│
 12 │                                                            │
    │............................................................│
 13 │                                                            │
@@ -1044,7 +1044,7 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -1087,7 +1087,7 @@ d: fg=text_unselected.e0 bold
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<Ctrl a> <c>                          - Scroll to bottom    │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +3 more                                                   │
+16 │… +4 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -1130,7 +1130,7 @@ d: fg=text_unselected.e0 bold
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
 15 │     <t>                        - Open devtools             │
    │.....bbbcccccccccccccccccccccccccccccccccccccccccccccc......│
-16 │     … +2 more                                              │
+16 │     … +3 more                                              │
    │.....dddddddddcccccccccccccccccccccccccccccccccccccccc......│
 17 │     <ENTER>/<ESC>/<Ctrl a> <o> - Back                      │
    │.....bbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc......│
@@ -1145,25 +1145,25 @@ d: fg=text_unselected.e0 bold
  0 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
  1 │                                                                                                                                                                                                        │
-   │..................................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................................................................................│
- 2 │                                                                                  <p>                        - Pane                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 3 │                                                                                  <t>                        - Tab                                                                                      │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 4 │                                                                                  <r>                        - Resize                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 5 │                                                                                  <m>                        - Move                                                                                     │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 6 │                                                                                  <s>                        - Scroll                                                                                   │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 7 │                                                                                  <o>                        - Session                                                                                  │
-   │..................................................................................bbbccccccccccccccccccccccccccccccccc..................................................................................│
- 8 │                                                                                  <Ctrl a> <q>               - Quit                                                                                     │
-   │..................................................................................bbbbbbbbbbbbcccccccccccccccccccccccc..................................................................................│
- 9 │                                                                                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                     │
-   │..................................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..................................................................................│
-10 │                                                                                                                                                                                                        │
-   │........................................................................................................................................................................................................│
+   │..............................................................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..............................................................................│
+ 2 │                                                                              <p>                        - Pane                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 3 │                                                                              <t>                        - Tab                                                                                          │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 4 │                                                                              <r>                        - Resize                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 5 │                                                                              <m>                        - Move                                                                                         │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 6 │                                                                              <s>                        - Scroll                                                                                       │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 7 │                                                                              <o>                        - Session                                                                                      │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+ 8 │                                                                              <Ctrl a> <q>               - Quit                                                                                         │
+   │..............................................................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..............................................................................│
+ 9 │                                                                              <?>                        - Show/hide hints                                                                              │
+   │..............................................................................bbbccccccccccccccccccccccccccccccccccccccccc..............................................................................│
+10 │                                                                              <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                                                         │
+   │..............................................................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..............................................................................│
 11 │                                                                                                                                                                                                        │
    │........................................................................................................................................................................................................│
 
@@ -1175,25 +1175,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                                                        │
    │........................................................................................................................│
  1 │                                                                                                                        │
-   │..........................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..........................................│
- 2 │                                          <p>                        - Pane                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 3 │                                          <t>                        - Tab                                              │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 4 │                                          <r>                        - Resize                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 5 │                                          <m>                        - Move                                             │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 6 │                                          <s>                        - Scroll                                           │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 7 │                                          <o>                        - Session                                          │
-   │..........................................bbbccccccccccccccccccccccccccccccccc..........................................│
- 8 │                                          <Ctrl a> <q>               - Quit                                             │
-   │..........................................bbbbbbbbbbbbcccccccccccccccccccccccc..........................................│
- 9 │                                          <ENTER>/<ESC>/<Ctrl a> <g> - Back                                             │
-   │..........................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..........................................│
-10 │                                                                                                                        │
-   │........................................................................................................................│
+   │......................................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................................│
+ 2 │                                      <p>                        - Pane                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 3 │                                      <t>                        - Tab                                                  │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 4 │                                      <r>                        - Resize                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 5 │                                      <m>                        - Move                                                 │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 6 │                                      <s>                        - Scroll                                               │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 7 │                                      <o>                        - Session                                              │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+ 8 │                                      <Ctrl a> <q>               - Quit                                                 │
+   │......................................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc......................................│
+ 9 │                                      <?>                        - Show/hide hints                                      │
+   │......................................bbbccccccccccccccccccccccccccccccccccccccccc......................................│
+10 │                                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                                                 │
+   │......................................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc......................................│
 11 │                                                                                                                        │
    │........................................................................................................................│
 
@@ -1205,25 +1205,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                                                                │
    │................................................................................│
  1 │                                                                                │
-   │......................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa......................│
- 2 │                      <p>                        - Pane                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 3 │                      <t>                        - Tab                          │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 4 │                      <r>                        - Resize                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 5 │                      <m>                        - Move                         │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 6 │                      <s>                        - Scroll                       │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 7 │                      <o>                        - Session                      │
-   │......................bbbccccccccccccccccccccccccccccccccc......................│
- 8 │                      <Ctrl a> <q>               - Quit                         │
-   │......................bbbbbbbbbbbbcccccccccccccccccccccccc......................│
- 9 │                      <ENTER>/<ESC>/<Ctrl a> <g> - Back                         │
-   │......................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc......................│
-10 │                                                                                │
-   │................................................................................│
+   │..................aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..................│
+ 2 │                  <p>                        - Pane                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 3 │                  <t>                        - Tab                              │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 4 │                  <r>                        - Resize                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 5 │                  <m>                        - Move                             │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 6 │                  <s>                        - Scroll                           │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 7 │                  <o>                        - Session                          │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+ 8 │                  <Ctrl a> <q>               - Quit                             │
+   │..................bbbbbbbbbbbbcccccccccccccccccccccccccccccccc..................│
+ 9 │                  <?>                        - Show/hide hints                  │
+   │..................bbbccccccccccccccccccccccccccccccccccccccccc..................│
+10 │                  <ENTER>/<ESC>/<Ctrl a> <g> - Back                             │
+   │..................bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccccccc..................│
 11 │                                                                                │
    │................................................................................│
 
@@ -1235,25 +1235,25 @@ c: fg=table_cell_unselected.base bold
  0 │                                        │
    │........................................│
  1 │                                        │
-   │..aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa..│
- 2 │  <p>                        - Pane     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 3 │  <t>                        - Tab      │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 4 │  <r>                        - Resize   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 5 │  <m>                        - Move     │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 6 │  <s>                        - Scroll   │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 7 │  <o>                        - Session  │
-   │..bbbccccccccccccccccccccccccccccccccc..│
- 8 │  <Ctrl a> <q>               - Quit     │
-   │..bbbbbbbbbbbbcccccccccccccccccccccccc..│
- 9 │  <ENTER>/<ESC>/<Ctrl a> <g> - Back     │
-   │..bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccc..│
-10 │                                        │
-   │........................................│
+   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 2 │<p>                        - Pane       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 3 │<t>                        - Tab        │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 4 │<r>                        - Resize     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 5 │<m>                        - Move       │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 6 │<s>                        - Scroll     │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 7 │<o>                        - Session    │
+   │bbbccccccccccccccccccccccccccccccccccccc│
+ 8 │<Ctrl a> <q>               - Quit       │
+   │bbbbbbbbbbbbcccccccccccccccccccccccccccc│
+ 9 │<?>                        - Show/hide …│
+   │bbbccccccccccccccccccccccccccccccccccccc│
+10 │<ENTER>/<ESC>/<Ctrl a> <g> - Back       │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbcccccccccccccc│
 11 │                                        │
    │........................................│
 

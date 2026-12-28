@@ -55,6 +55,7 @@ pub enum ActionType {
     MoveCursorWithinLine,
     MoveCursorToScrollbackEnd,
     MoveCursorWithinViewport,
+    ToggleModeHints,
     Other(String),
 }
 
@@ -123,6 +124,7 @@ impl ActionType {
                 "Show stack titles in a row/column".to_string()
             },
             ActionType::ToggleBars => "Show/hide bars".to_string(),
+            ActionType::ToggleModeHints => "Show/hide hints".to_string(),
             ActionType::ShowBars => "Show bars".to_string(),
             ActionType::MoveScrollCursor => "Move cursor".to_string(),
             ActionType::ToggleScrollSelection => "Select".to_string(),
@@ -227,6 +229,7 @@ impl ActionType {
             Action::Quit => ActionType::Quit,
             Action::ToggleStackListOrientation => ActionType::ToggleStackListOrientation,
             Action::ToggleBars { .. } => ActionType::ToggleBars,
+            Action::ToggleModeHints => ActionType::ToggleModeHints,
             Action::ShowBars => ActionType::ShowBars,
             Action::MoveScrollCursor {
                 motion:

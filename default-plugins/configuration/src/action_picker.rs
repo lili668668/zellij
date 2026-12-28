@@ -439,6 +439,10 @@ pub const ACTION_SPECS: &[ActionSpec] = &[
         }],
     ),
     plain("ShowBars", "Show all hidden bars"),
+    plain(
+        "ToggleModeHints",
+        "Show or hide the keys of the current mode",
+    ),
     plain("ToggleMouseMode", "Turn mouse support on or off"),
     plain("SetDarkTheme", "Use the dark theme"),
     plain("SetLightTheme", "Use the light theme"),

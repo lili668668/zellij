@@ -640,6 +640,7 @@ enum ActionName {
     YankScrollSelection = 159;
     CancelScrollSelection = 160;
     StartScrollJump = 161;
+    ToggleModeHints = 162;
 }
 
 message Position {

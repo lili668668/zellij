@@ -31,6 +31,10 @@ fn is_back(mode_info: &ModeInfo, mode: InputMode, actions: &[Action]) -> bool {
     mode != base && matches!(actions, [Action::SwitchToMode { input_mode }] if *input_mode == base)
 }
 
+fn toggles_mode_hints(actions: &[Action]) -> bool {
+    matches!(actions.first(), Some(Action::ToggleModeHints))
+}
+
 fn bracketed(text: &str, should_add_brackets_to_keys: bool) -> String {
     if should_add_brackets_to_keys {
         format!(
@@ -87,6 +91,13 @@ pub struct TooltipEntry {
 }
 
 impl TooltipEntry {
+    pub fn toggles_mode_hints(&self) -> bool {
+        self.chunks
+            .iter()
+            .filter_map(|chunk| chunk.actions.as_deref())
+            .any(toggles_mode_hints)
+    }
+
     pub fn key_text(&self) -> String {
         self.chunks.iter().map(|c| c.text.as_str()).collect()
     }
@@ -253,7 +264,11 @@ impl KeybindProcessor {
             .collect();
         sorted_keybinds(mode_info, mode)
             .into_iter()
-            .filter(|binding| is_back(mode_info, mode, &binding.1) || !shared.contains(binding))
+            .filter(|binding| {
+                is_back(mode_info, mode, &binding.1)
+                    || toggles_mode_hints(&binding.1)
+                    || !shared.contains(binding)
+            })
             .collect()
     }
 
@@ -268,6 +283,9 @@ impl KeybindProcessor {
         let order = Self::action_type_order(mode);
         let mut groups = Self::group_by_action_type(others);
         groups.sort_by_key(|(action_type, _)| {
+            if *action_type == ActionType::ToggleModeHints {
+                return usize::MAX;
+            }
             order
                 .iter()
                 .position(|listed| listed == action_type)
@@ -795,12 +813,49 @@ mod tests {
     }
 
     #[test]
+    fn the_hints_toggle_is_listed_right_before_the_way_back_even_when_shared() {
+        let toggle = bound("?", &[Action::ToggleModeHints]);
+        let frames = bound("z", &[Action::TogglePaneFrames]);
+        let pane = mode_info(
+            InputMode::Pane,
+            vec![
+                (InputMode::Normal, vec![toggle.clone()]),
+                (
+                    InputMode::Pane,
+                    vec![
+                        toggle.clone(),
+                        frames.clone(),
+                        bound("Esc", &[switch(InputMode::Normal)]),
+                    ],
+                ),
+            ],
+        );
+        assert_eq!(
+            listing(&pane),
+            [
+                "<z> - Toggle pane frames",
+                "<?> - Show/hide hints",
+                "<ESC> - Back",
+            ]
+        );
+        let without_back = mode_info(
+            InputMode::Pane,
+            vec![(InputMode::Pane, vec![toggle, frames])],
+        );
+        assert_eq!(
+            listing(&without_back),
+            ["<z> - Toggle pane frames", "<?> - Show/hide hints"]
+        );
+    }
+
+    #[test]
     fn a_selection_lists_its_own_keys_first_and_no_key_twice() {
         let keys = vec![
             bound("y", &[Action::YankScrollSelection]),
             bound("Esc", &[Action::CancelScrollSelection]),
             bound("Enter", &[Action::Copy, switch(InputMode::Normal)]),
             bound("d", &[Action::HalfPageScrollDown]),
+            bound("?", &[Action::ToggleModeHints]),
             bound("Ctrl s", &[switch(InputMode::Normal)]),
         ];
         let mut scroll = mode_info(InputMode::Scroll, vec![(InputMode::Scroll, keys)]);
@@ -812,6 +867,7 @@ mod tests {
                 "<ENTER> - Copy and exit",
                 "<ESC> - Cancel selection",
                 "<d> - Scroll half Page",
+                "<?> - Show/hide hints",
                 "<Ctrl a> <s> - Back",
             ]
         );

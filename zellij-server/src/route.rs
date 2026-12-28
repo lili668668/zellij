@@ -1656,6 +1656,14 @@ fn route_action_with_origin(
                 ))
                 .with_context(err_context)?;
         },
+        Action::ToggleModeHints => {
+            senders
+                .send_to_screen(ScreenInstruction::ToggleModeHints(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
         Action::MutePane => {
             senders
                 .send_to_screen(ScreenInstruction::MutePane(

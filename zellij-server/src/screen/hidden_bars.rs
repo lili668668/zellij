@@ -125,17 +125,42 @@ impl Screen {
             self.update_mode_hints(client_id);
         }
     }
+    pub fn toggle_mode_hints(&mut self, client_id: ClientId) {
+        if !self.is_in_a_mode_with_hints(client_id) {
+            return;
+        }
+        let is_open_or_opening = self.mode_hints_requested.contains(&client_id)
+            || !self.mode_hints_popup_ids(client_id).is_empty();
+        self.mode_hints_overrides
+            .insert(client_id, !is_open_or_opening);
+        self.update_mode_hints(client_id);
+    }
+    fn is_in_base_mode(&self, client_id: ClientId) -> bool {
+        self.mode_info.get(&client_id).is_some_and(|mode_info| {
+            let base_mode = mode_info
+                .base_mode
+                .unwrap_or_else(|| self.base_input_mode());
+            mode_info.mode == base_mode
+        })
+    }
+    fn is_in_a_mode_with_hints(&self, client_id: ClientId) -> bool {
+        !self.is_in_base_mode(client_id)
+            && self
+                .mode_info
+                .get(&client_id)
+                .is_some_and(|mode_info| mode_info.mode != InputMode::Prompt)
+    }
     fn mode_hints_wanted(&self, client_id: ClientId) -> bool {
-        if !self.mode_hints_when_bars_hidden || self.hidden_bars.is_empty() {
+        if !self.is_in_a_mode_with_hints(client_id) {
             return false;
         }
-        let Some(mode_info) = self.mode_info.get(&client_id) else {
-            return false;
-        };
-        let base_mode = mode_info
-            .base_mode
-            .unwrap_or_else(|| self.base_input_mode());
-        if mode_info.mode == base_mode || mode_info.mode == InputMode::Prompt {
+        match self.mode_hints_overrides.get(&client_id) {
+            Some(wanted) => *wanted,
+            None => self.mode_hints_wanted_for_hidden_bars(client_id),
+        }
+    }
+    fn mode_hints_wanted_for_hidden_bars(&self, client_id: ClientId) -> bool {
+        if !self.mode_hints_when_bars_hidden || self.hidden_bars.is_empty() {
             return false;
         }
         let Ok(tab) = self.get_active_tab(client_id) else {
@@ -159,6 +184,9 @@ impl Screen {
             .collect()
     }
     pub fn update_mode_hints(&mut self, client_id: ClientId) {
+        if self.is_in_base_mode(client_id) {
+            self.mode_hints_overrides.remove(&client_id);
+        }
         let wanted = self.mode_hints_wanted(client_id);
         let open_popups = self.mode_hints_popup_ids(client_id);
         if wanted {

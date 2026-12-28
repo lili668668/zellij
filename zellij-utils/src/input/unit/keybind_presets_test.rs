@@ -120,6 +120,53 @@ fn the_builtin_unlock_first_preset_with_its_default_values_equals_todays_unlock_
 }
 
 #[test]
+fn both_builtin_presets_toggle_the_mode_hints_with_a_question_mark() {
+    let every_mode = [
+        InputMode::Normal,
+        InputMode::Locked,
+        InputMode::Resize,
+        InputMode::Pane,
+        InputMode::Tab,
+        InputMode::Scroll,
+        InputMode::EnterSearch,
+        InputMode::Search,
+        InputMode::RenameTab,
+        InputMode::RenamePane,
+        InputMode::RenameSession,
+        InputMode::Session,
+        InputMode::Move,
+        InputMode::Prompt,
+        InputMode::Tmux,
+    ];
+    let operating_modes = [
+        InputMode::Pane,
+        InputMode::Tab,
+        InputMode::Resize,
+        InputMode::Move,
+        InputMode::Scroll,
+        InputMode::Search,
+        InputMode::Session,
+    ];
+    for (config_text, further_mode) in [
+        ("", InputMode::Tmux),
+        ("keybinds preset=\"unlock-first\"", InputMode::Normal),
+    ] {
+        let config = user_config(config_text);
+        for mode in every_mode {
+            let is_bound = mode == further_mode || operating_modes.contains(&mode);
+            assert_eq!(
+                actions_for(&config, mode, "?"),
+                is_bound.then(|| vec![Action::ToggleModeHints]),
+                "{} {:?}",
+                config_text,
+                mode
+            );
+            assert_eq!(actions_for(&config, mode, "Shift ?"), None);
+        }
+    }
+}
+
+#[test]
 fn an_old_config_without_a_keybinds_block_gets_todays_keys() {
     let config = user_config("mouse_mode false");
     assert_eq!(*config.keybinds, today_default_keybinds());
