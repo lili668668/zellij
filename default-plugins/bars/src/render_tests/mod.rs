@@ -4,6 +4,7 @@ mod harness;
 mod logic;
 mod mode_hints;
 mod prefix_key;
+mod scroll_jump;
 mod scroll_selection;
 mod status_bar;
 mod system_stats;

@@ -1,6 +1,8 @@
 use crate::panes::grapheme_join;
 use crate::panes::grid::{Grid, Row};
+use crate::panes::labeled_jump::{JumpCharacter, JumpRow, LabeledJump, VisibleArea};
 use crate::panes::terminal_character::TerminalCharacter;
+use crate::ClientId;
 use zellij_utils::data::{ScrollCursorMotion, ScrollSelectionKind};
 use zellij_utils::position::Position;
 
@@ -33,8 +35,17 @@ enum DesiredColumn {
 struct Unit {
     column: usize,
     width: usize,
+    first_cell: usize,
+    end_cell: usize,
     character: char,
     is_blank: bool,
+}
+
+struct ActiveJump {
+    client_id: ClientId,
+    jump: LabeledJump,
+    top_line: usize,
+    cursor: ScrollPosition,
 }
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -65,6 +76,7 @@ pub struct ScrollView {
     mouse_press: Option<Position>,
     rows_below_terminal_cursor: usize,
     is_active: bool,
+    active_jump: Option<ActiveJump>,
 }
 
 impl ScrollView {
@@ -80,6 +92,7 @@ impl ScrollView {
             mouse_press: None,
             rows_below_terminal_cursor: 0,
             is_active: true,
+            active_jump: None,
         };
         let line_count = view.line_count();
         let terminal_cursor_line = if view.grid.lines_below.is_empty() {
@@ -121,6 +134,7 @@ impl ScrollView {
         self.is_active = true;
     }
     pub fn deactivate(&mut self) {
+        self.cancel_jump();
         self.end_selection();
         self.pending_key = None;
         self.is_active = false;
@@ -268,6 +282,151 @@ impl ScrollView {
         self.refresh_highlight();
     }
 
+    pub fn start_jump(&mut self, client_id: ClientId) {
+        self.pending_key = None;
+        self.active_jump = Some(ActiveJump {
+            client_id,
+            jump: LabeledJump::default(),
+            top_line: self.top_line(),
+            cursor: self.cursor,
+        });
+        self.refresh_jump();
+    }
+    pub fn jump_client(&self) -> Option<ClientId> {
+        self.active_jump
+            .as_ref()
+            .map(|active_jump| active_jump.client_id)
+    }
+    pub fn jump(&self) -> Option<&LabeledJump> {
+        self.active_jump
+            .as_ref()
+            .map(|active_jump| &active_jump.jump)
+    }
+    pub fn view_moved_under_jump(&self) -> bool {
+        self.active_jump.as_ref().is_some_and(|active_jump| {
+            active_jump.top_line != self.top_line() || active_jump.cursor != self.cursor
+        })
+    }
+    pub fn cancel_jump(&mut self) -> bool {
+        let was_jumping = self.active_jump.take().is_some();
+        if was_jumping {
+            self.grid.set_jump_targets(None);
+        }
+        was_jumping
+    }
+    pub fn enter_jump_text(&mut self, text: &str) {
+        let Some(active_jump) = self.active_jump.as_mut() else {
+            return;
+        };
+        let mut characters = text.chars();
+        let label = match (characters.next(), characters.next()) {
+            (Some(label), None) => active_jump.jump.target_for_label(label),
+            _ => None,
+        };
+        match label {
+            Some(target) => {
+                self.cancel_jump();
+                self.pending_key = None;
+                self.drop_highlight_outside_selection();
+                self.move_to(ScrollPosition {
+                    line: target.line,
+                    column: target.column,
+                });
+                self.refresh_highlight();
+            },
+            None => {
+                active_jump.jump.push_text(text);
+                self.refresh_jump();
+            },
+        }
+    }
+    pub fn erase_jump_query(&mut self) {
+        let Some(active_jump) = self.active_jump.as_mut() else {
+            return;
+        };
+        if active_jump.jump.pop_character() {
+            self.refresh_jump();
+        } else {
+            self.cancel_jump();
+        }
+    }
+    fn refresh_jump(&mut self) {
+        let Some(mut active_jump) = self.active_jump.take() else {
+            return;
+        };
+        let top = self.top_line();
+        let area = VisibleArea {
+            lines: top..top + self.grid.height,
+            columns: self.grid.width,
+        };
+        let rows = self.jump_rows(&area, active_jump.jump.query_length());
+        active_jump
+            .jump
+            .refresh(&rows, &area, (self.cursor.line, self.cursor.column));
+        active_jump.top_line = top;
+        active_jump.cursor = self.cursor;
+        self.grid
+            .set_jump_targets(Some(active_jump.jump.targets().to_vec()));
+        self.active_jump = Some(active_jump);
+    }
+    fn jump_rows(&self, area: &VisibleArea, query_length: usize) -> Vec<JumpRow> {
+        let mut rows = vec![];
+        let mut characters_past_visible_area = 0;
+        for line in area.lines.start..self.line_count() {
+            let Some(row) = self.row(line) else {
+                break;
+            };
+            let is_past_visible_area = !area.lines.contains(&line);
+            if is_past_visible_area
+                && (row.is_canonical || characters_past_visible_area >= query_length)
+            {
+                break;
+            }
+            let jump_row = self.jump_row(line, row);
+            if is_past_visible_area {
+                characters_past_visible_area += jump_row.characters.len();
+            }
+            rows.push(jump_row);
+        }
+        rows
+    }
+    fn jump_row(&self, line: usize, row: &Row) -> JumpRow {
+        let mut units = row_units(row);
+        if !self.is_continued(line) {
+            let content_length = units
+                .iter()
+                .rposition(|unit| !unit.is_blank)
+                .map_or(0, |index| index + 1);
+            units.truncate(content_length);
+        }
+        let mut characters = vec![];
+        let mut text = String::new();
+        for unit in units {
+            text.clear();
+            for cell in &row.columns[unit.first_cell..unit.end_cell] {
+                cell.push_text_to(&mut text);
+            }
+            if text.is_empty() {
+                text.push(unit.character);
+            }
+            characters.extend(
+                text.chars()
+                    .enumerate()
+                    .map(|(index, character)| JumpCharacter {
+                        character,
+                        column: unit.column,
+                        width: unit.width,
+                        starts_unit: index == 0,
+                    }),
+            );
+        }
+        JumpRow {
+            line,
+            continues_previous_row: !row.is_canonical,
+            characters,
+        }
+    }
+
     pub fn has_highlight(&self) -> bool {
         self.selection.is_some() || !self.grid.selection.is_empty()
     }
@@ -384,6 +543,10 @@ impl ScrollView {
             line,
             column: self.unit_start(line, column),
         });
+        if let Some(active_jump) = self.active_jump.as_mut() {
+            active_jump.jump.forget_labels();
+            self.refresh_jump();
+        }
     }
 
     fn top_line(&self) -> usize {
@@ -788,6 +951,8 @@ fn row_units(row: &Row) -> Vec<Unit> {
             units.push(Unit {
                 column,
                 width,
+                first_cell: index,
+                end_cell: end,
                 character: cells[index].character,
                 is_blank: is_blank(&cells[index]),
             });
@@ -798,6 +963,8 @@ fn row_units(row: &Row) -> Vec<Unit> {
     units.extend((column..row.width()).map(|column| Unit {
         column,
         width: 1,
+        first_cell: cells.len(),
+        end_cell: cells.len(),
         character: ' ',
         is_blank: true,
     }));

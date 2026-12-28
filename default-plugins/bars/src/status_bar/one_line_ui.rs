@@ -5,8 +5,8 @@ use zellij_tile::prelude::*;
 
 use crate::click_actions::{actions_for_key, ClickRegion};
 use crate::scroll_hints::{
-    cursor_hints, line_yank_key, pressed_twice_label, selection_hints, selection_label,
-    shown_selection,
+    cursor_hints, jump_is_shown, line_yank_key, pressed_twice_label, scroll_state_hints,
+    scroll_state_label,
 };
 use crate::status_bar::first_line::{to_char, KeyAction, KeyMode, KeyShortcut};
 use crate::status_bar::hover::is_hovered;
@@ -1213,7 +1213,11 @@ fn add_hint(help: &ModeInfo, text: &str, keys: &Vec<KeyWithModifier>) -> LinePar
     } else {
         1
     };
-    add_shortcut_pressed(help, text, keys, false, Some(2), presses)
+    let mut hint = add_shortcut_pressed(help, text, keys, false, Some(2), presses);
+    if jump_is_shown(help) {
+        hint.clicks.clear();
+    }
+    hint
 }
 
 fn add_shortcut(
@@ -1373,7 +1377,7 @@ fn add_shortcut_with_key_only(
 }
 
 fn add_keygroup_separator(help: &ModeInfo, max_len: usize) -> Option<LinePart> {
-    let mode_help_text = selection_label(help).or(match help.mode {
+    let mode_help_text = scroll_state_label(help).or(match help.mode {
         InputMode::RenamePane => Some("RENAMING PANE"),
         InputMode::RenameTab => Some("RENAMING TAB"),
         InputMode::RenameSession => Some("RENAMING SESSION"),
@@ -1450,8 +1454,8 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         }
     }
 
-    if shown_selection(mi).is_some() {
-        selection_hints(&mi.get_mode_keybinds())
+    if let Some(hints) = scroll_state_hints(mi) {
+        hints
     } else if mi.mode == IM::Pane { vec![
         (s("New"), s("New"), single_action_key(&km, &[A::NewPane{direction: None, pane_name: None, start_suppressed: false}, TO_NORMAL])),
         (s("Change Focus"), s("Move"),

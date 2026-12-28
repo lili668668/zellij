@@ -631,7 +631,9 @@ impl Pane for TerminalPane {
         frame_params.omit_title = frame_params.omit_title
             && !(input_mode == InputMode::RenamePane && frame_params.is_main_client);
         // TODO: remove the cursor stuff from here
-        let normal_title = if self.pane_name.is_empty()
+        let normal_title = if let Some(jump_title) = self.scroll_jump_title() {
+            jump_title
+        } else if self.pane_name.is_empty()
             && input_mode == InputMode::RenamePane
             && frame_params.is_main_client
         {
@@ -1836,6 +1838,15 @@ impl Pane for TerminalPane {
 }
 
 impl TerminalPane {
+    fn scroll_jump_title(&self) -> Option<String> {
+        let jump = self.scroll_view.as_ref()?.jump()?;
+        let no_matches = if jump.has_no_matches() {
+            " (no matches)"
+        } else {
+            ""
+        };
+        Some(format!("JUMP: {}{}", jump.query(), no_matches))
+    }
     fn title_with_bell_indicator(&self, title: String) -> String {
         if self.has_bell_notification && !self.attention_markers_enabled {
             format!("{} [!]", title)

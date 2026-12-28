@@ -10,7 +10,7 @@ use crate::{
     panes::PaneId,
     plugins::PluginInstruction,
     pty::{ClientTabIndexOrPaneId, PtyInstruction},
-    screen::ScreenInstruction,
+    screen::{ScreenInstruction, ScrollJumpInput},
     ServerInstruction, SessionMetaData, SessionState,
 };
 use std::thread;
@@ -39,11 +39,13 @@ use crate::ClientId;
 
 mod popup_keys;
 pub(crate) mod prefix_keys;
+mod scroll_jump_keys;
 #[cfg(test)]
 pub(crate) use popup_keys::key_dispatch;
 pub(crate) use popup_keys::PopupKeyAction;
 pub use popup_keys::PopupScroll;
 use prefix_keys::{KeyDelivery, PressedKey};
+use scroll_jump_keys::{classify_scroll_jump_key, ScrollJumpKey};
 
 const ACTION_COMPLETION_TIMEOUT: Duration = Duration::from_secs(1);
 
@@ -362,6 +364,25 @@ pub(crate) fn action_submits_input(action: &Action) -> bool {
         Action::WriteChars { chars } => chars.contains('\r') || chars.contains('\n'),
         _ => false,
     }
+}
+
+fn send_scroll_jump_input(senders: &ThreadSenders, client_id: ClientId, input: ScrollJumpInput) {
+    let (completion_tx, completion_rx) = oneshot::channel();
+    let _ = senders.send_to_screen(ScreenInstruction::ScrollJumpInput(
+        input,
+        client_id,
+        Some(NotificationEnd::new(completion_tx)),
+    ));
+    let _ = wait_for_action_completion(completion_rx, "ScrollJumpInput", false);
+}
+
+fn type_into_scroll_jump(senders: &ThreadSenders, client_id: ClientId, input: ScrollJumpInput) {
+    let _ = senders.send_to_plugin(PluginInstruction::Update(vec![(
+        None,
+        Some(client_id),
+        Event::InputReceived,
+    )]));
+    send_scroll_jump_input(senders, client_id, input);
 }
 
 fn pending_scroll_key(key_actions: &[PopupKeyAction]) -> Option<ScrollPendingKey> {
@@ -798,6 +819,15 @@ fn route_action_with_origin(
         Action::YankScrollSelection => {
             senders
                 .send_to_screen(ScreenInstruction::YankScrollSelection(
+                    client_id,
+                    Some(NotificationEnd::new(completion_tx)),
+                ))
+                .with_context(err_context)?;
+        },
+        Action::StartScrollJump => {
+            wait_forever = true;
+            senders
+                .send_to_screen(ScreenInstruction::StartScrollJump(
                     client_id,
                     Some(NotificationEnd::new(completion_tx)),
                 ))
@@ -3195,6 +3225,10 @@ pub(crate) fn route_thread_main(
                                         && s.modal_popup_clients.contains(&client_id);
                                     let (kb, im, dim) =
                                         s.get_client_keybinds_and_mode(&client_id)?;
+                                    let scroll_jump_takes_keys =
+                                        s.scroll_jump_takes_keys(client_id);
+                                    let keys_pass_through =
+                                        in_key_passthrough && !scroll_jump_takes_keys;
                                     let mut pending_prefixes = s.pending_prefixes.lock().ok()?;
                                     let (keystroke, prefix_pending) = prefix_keys::advance_prefix(
                                         &mut pending_prefixes,
@@ -3204,16 +3238,28 @@ pub(crate) fn route_thread_main(
                                             raw_bytes,
                                             is_kitty_keyboard_protocol,
                                         },
-                                        in_key_passthrough && !has_focused_popup,
+                                        keys_pass_through && !has_focused_popup,
                                     );
+                                    let scroll_jump_key = keystroke
+                                        .as_ref()
+                                        .filter(|_| scroll_jump_takes_keys)
+                                        .map(|keystroke| {
+                                            classify_scroll_jump_key(kb, im, keystroke)
+                                        });
                                     let key_actions = keystroke
+                                        .filter(|_| {
+                                            matches!(
+                                                scroll_jump_key,
+                                                None | Some(ScrollJumpKey::Shortcut)
+                                            )
+                                        })
                                         .map(|keystroke| {
                                             popup_keys::key_dispatch(
                                                 kb,
                                                 im,
                                                 dim,
                                                 &keystroke,
-                                                in_key_passthrough,
+                                                keys_pass_through,
                                                 has_focused_popup,
                                                 popup_takes_all_keys,
                                             )
@@ -3232,6 +3278,7 @@ pub(crate) fn route_thread_main(
                                                 | InputMode::EnterSearch
                                                 | InputMode::Search
                                         ),
+                                        scroll_jump_key,
                                     ))
                                 });
                             if let Some((
@@ -3241,9 +3288,14 @@ pub(crate) fn route_thread_main(
                                 key_actions,
                                 prefix_pending,
                                 in_scroll_mode,
+                                scroll_jump_key,
                             )) = dispatch_inputs
                             {
-                                if in_scroll_mode {
+                                let key_stays_in_scroll_jump = matches!(
+                                    scroll_jump_key,
+                                    Some(ScrollJumpKey::Input(_) | ScrollJumpKey::Ignore)
+                                );
+                                if in_scroll_mode && !key_stays_in_scroll_jump {
                                     let _ = senders.send_to_screen(
                                         ScreenInstruction::ScrollModeKeyPressed(
                                             client_id,
@@ -3257,6 +3309,17 @@ pub(crate) fn route_thread_main(
                                             client_id,
                                             prefix_pending,
                                         ));
+                                }
+                                match scroll_jump_key {
+                                    Some(ScrollJumpKey::Input(input)) => {
+                                        type_into_scroll_jump(&senders, client_id, input)
+                                    },
+                                    Some(ScrollJumpKey::Shortcut) => send_scroll_jump_input(
+                                        &senders,
+                                        client_id,
+                                        ScrollJumpInput::Cancel,
+                                    ),
+                                    Some(ScrollJumpKey::Ignore) | None => {},
                                 }
                                 for key_action in key_actions {
                                     let action = match key_action {
@@ -3403,7 +3466,33 @@ pub(crate) fn route_thread_main(
                                     .as_ref()
                                     .map(|s| s.popup_clients.contains(&client_id))
                                     .unwrap_or(false);
+                            let scroll_jump_takes_keys = !is_cli_client
+                                && session_data
+                                    .read()
+                                    .unwrap()
+                                    .as_ref()
+                                    .map(|s| s.scroll_jump_takes_keys(client_id))
+                                    .unwrap_or(false);
                             let action = match action {
+                                Action::WriteChars { chars } if scroll_jump_takes_keys => {
+                                    if let Some(senders) = senders.as_ref() {
+                                        let text: String = chars
+                                            .chars()
+                                            .filter(|character| !character.is_control())
+                                            .collect();
+                                        if !text.is_empty() {
+                                            type_into_scroll_jump(
+                                                senders,
+                                                client_id,
+                                                ScrollJumpInput::Text(text),
+                                            );
+                                        }
+                                    }
+                                    return Ok(should_break);
+                                },
+                                Action::Paste { pane_id: None, .. } if scroll_jump_takes_keys => {
+                                    return Ok(should_break);
+                                },
                                 Action::WriteChars { chars } if popup_has_focus => {
                                     if let Some(senders) = senders.as_ref() {
                                         type_into_popup(senders, client_id, &chars);

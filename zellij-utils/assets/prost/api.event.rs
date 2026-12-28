@@ -1180,6 +1180,8 @@ pub struct ModeUpdatePayload {
     pub prefix_pending: ::core::option::Option<bool>,
     #[prost(enumeration = "mode_update_payload::ScrollSelection", optional, tag = "26")]
     pub scroll_selection: ::core::option::Option<i32>,
+    #[prost(bool, tag = "27")]
+    pub scroll_jump_active: bool,
 }
 /// Nested message and enum types in `ModeUpdatePayload`.
 pub mod mode_update_payload {

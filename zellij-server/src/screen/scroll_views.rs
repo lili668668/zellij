@@ -92,7 +92,8 @@ impl Screen {
         self.scroll_views
             .panes
             .retain(|pane_id| tabs.values().any(|tab| tab.has_scroll_view(*pane_id)));
-        self.report_scroll_selections()
+        self.report_scroll_selections()?;
+        self.sync_scroll_jumps()
     }
 
     pub(super) fn report_scroll_selections(&mut self) -> Result<()> {
@@ -192,6 +193,9 @@ impl Screen {
         completion: Option<NotificationEnd>,
     ) -> Result<()> {
         self.reconcile_scroll_views()?;
+        if self.cancel_scroll_jump(client_id)? {
+            return Ok(());
+        }
         let cancelled = self
             .get_active_tab_mut(client_id)
             .is_ok_and(|tab| tab.cancel_scroll_selection(client_id));

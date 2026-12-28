@@ -909,6 +909,7 @@ message ModeUpdatePayload {
     Line = 1;
   }
   optional ScrollSelection scroll_selection = 26;
+  bool scroll_jump_active = 27;
 }
 
 enum WebSharing {

@@ -1080,6 +1080,10 @@ impl TryFrom<ProtobufAction> for Action {
                     None => Ok(Action::CancelScrollSelection),
                 }
             },
+            Some(ProtobufActionName::StartScrollJump) => match protobuf_action.optional_payload {
+                Some(_) => Err("StartScrollJump should not have a payload"),
+                None => Ok(Action::StartScrollJump),
+            },
             Some(ProtobufActionName::SearchToggleOption) => {
                 match protobuf_action.optional_payload {
                     Some(OptionalPayload::SearchToggleOptionPayload(search_option)) => {
@@ -2422,6 +2426,10 @@ impl TryFrom<Action> for ProtobufAction {
             }),
             Action::CancelScrollSelection => Ok(ProtobufAction {
                 name: ProtobufActionName::CancelScrollSelection as i32,
+                optional_payload: None,
+            }),
+            Action::StartScrollJump => Ok(ProtobufAction {
+                name: ProtobufActionName::StartScrollJump as i32,
                 optional_payload: None,
             }),
             Action::ToggleMouseMode => Ok(ProtobufAction {
@@ -4470,6 +4478,7 @@ mod tests {
             },
             Action::YankScrollSelection,
             Action::CancelScrollSelection,
+            Action::StartScrollJump,
         ];
         for original in motions.chain(selections) {
             let protobuf: ProtobufAction = original.clone().try_into().expect("encode");

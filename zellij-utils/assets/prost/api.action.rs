@@ -1328,6 +1328,7 @@ pub enum ActionName {
     ToggleScrollSelection = 158,
     YankScrollSelection = 159,
     CancelScrollSelection = 160,
+    StartScrollJump = 161,
 }
 impl ActionName {
     /// String value of the enum field names used in the ProtoBuf definition.
@@ -1494,6 +1495,7 @@ impl ActionName {
             Self::ToggleScrollSelection => "ToggleScrollSelection",
             Self::YankScrollSelection => "YankScrollSelection",
             Self::CancelScrollSelection => "CancelScrollSelection",
+            Self::StartScrollJump => "StartScrollJump",
         }
     }
     /// Creates an enum from field names used in the ProtoBuf definition.
@@ -1657,6 +1659,7 @@ impl ActionName {
             "ToggleScrollSelection" => Some(Self::ToggleScrollSelection),
             "YankScrollSelection" => Some(Self::YankScrollSelection),
             "CancelScrollSelection" => Some(Self::CancelScrollSelection),
+            "StartScrollJump" => Some(Self::StartScrollJump),
             _ => None,
         }
     }

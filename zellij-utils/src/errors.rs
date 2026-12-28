@@ -393,6 +393,8 @@ pub enum ScreenContext {
     ToggleScrollSelection,
     YankScrollSelection,
     CancelScrollSelection,
+    StartScrollJump,
+    ScrollJumpInput,
     ScrollModeKeyPressed,
     ClearCommandOutputFlash,
     PageScrollUp,

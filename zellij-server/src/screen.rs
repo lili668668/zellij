@@ -50,7 +50,11 @@ mod key_delivery;
 mod live_view;
 mod mirror;
 mod popups;
+mod scroll_jumps;
 mod scroll_views;
+pub(crate) use scroll_jumps::mode_allows_scroll_jump;
+use scroll_jumps::ScrollJumps;
+pub use scroll_jumps::{ScrollJumpInput, SharedScrollJumpCaptures};
 use scroll_views::{is_scroll_related_mode, ScrollViews};
 
 use log::{debug, warn};
@@ -503,6 +507,8 @@ pub enum ScreenInstruction {
     ToggleScrollSelection(ScrollSelectionKind, ClientId, Option<NotificationEnd>),
     YankScrollSelection(ClientId, Option<NotificationEnd>),
     CancelScrollSelection(ClientId, Option<NotificationEnd>),
+    StartScrollJump(ClientId, Option<NotificationEnd>),
+    ScrollJumpInput(ScrollJumpInput, ClientId, Option<NotificationEnd>),
     ScrollModeKeyPressed(ClientId, Option<ScrollPendingKey>),
     ClearCommandOutputFlash(PaneId),
     PageScrollUp(ClientId, Option<NotificationEnd>),
@@ -1386,6 +1392,8 @@ impl From<&ScreenInstruction> for ScreenContext {
             ScreenInstruction::ToggleScrollSelection(..) => ScreenContext::ToggleScrollSelection,
             ScreenInstruction::YankScrollSelection(..) => ScreenContext::YankScrollSelection,
             ScreenInstruction::CancelScrollSelection(..) => ScreenContext::CancelScrollSelection,
+            ScreenInstruction::StartScrollJump(..) => ScreenContext::StartScrollJump,
+            ScreenInstruction::ScrollJumpInput(..) => ScreenContext::ScrollJumpInput,
             ScreenInstruction::ScrollModeKeyPressed(..) => ScreenContext::ScrollModeKeyPressed,
             ScreenInstruction::ClearCommandOutputFlash(..) => {
                 ScreenContext::ClearCommandOutputFlash
@@ -2195,6 +2203,7 @@ pub(crate) struct Screen {
     mouse_scroll_resize: bool,
     scroll_mode_sync: bool,
     scroll_views: ScrollViews,
+    scroll_jumps: ScrollJumps,
     mouse_hover_effects: bool,
     mouse_hover_tips: bool,
     visual_bell: bool,
@@ -2582,6 +2591,7 @@ impl Screen {
             mouse_scroll_resize,
             scroll_mode_sync,
             scroll_views: ScrollViews::default(),
+            scroll_jumps: ScrollJumps::default(),
             mouse_hover_effects,
             mouse_hover_tips,
             visual_bell,
@@ -7146,6 +7156,7 @@ impl Screen {
         self.last_client_input.remove(&client_id);
         self.last_mouse_positions.remove(&client_id);
         self.scroll_views.forget_client(client_id);
+        self.forget_scroll_jump_client(client_id);
         let passthrough_panes: Vec<PaneId> = self
             .nested_guest_choices
             .iter()
@@ -8398,6 +8409,9 @@ impl Screen {
             .take_pending_mode_sync(client_id, new_mode);
         if !is_scroll_related_mode(new_mode) {
             mode_info.scroll_selection = None;
+        }
+        if !mode_allows_scroll_jump(new_mode) {
+            mode_info.scroll_jump_active = false;
         }
         let returns_to_base_mode =
             new_mode == base_mode.unwrap_or_else(|| self.default_input_mode());
@@ -10234,12 +10248,19 @@ impl Screen {
         false
     }
     pub fn handle_mouse_event(&mut self, event: MouseEvent, client_id: ClientId) {
+        let is_press = event.event_type == MouseEventType::Press;
+        let consumed_by_scroll_jump = self.dispatch_mouse_event(event, client_id);
+        if is_press && !consumed_by_scroll_jump {
+            self.cancel_scroll_jump(client_id).non_fatal();
+        }
+    }
+    fn dispatch_mouse_event(&mut self, event: MouseEvent, client_id: ClientId) -> bool {
         self.record_mouse_position(client_id, event.position);
         if event.event_type == MouseEventType::Press {
             self.record_client_input(client_id);
         }
         if self.handle_live_view_mouse_event(&event, client_id) {
-            return;
+            return false;
         }
         if self.handle_popup_mouse_event(&event, client_id) {
             let ends_a_held_gesture = event.event_type == MouseEventType::Release
@@ -10248,8 +10269,11 @@ impl Screen {
                     .map(|tab| tab.mouse_gesture_is_held())
                     .unwrap_or(false);
             if !ends_a_held_gesture {
-                return;
+                return false;
             }
+        }
+        if self.scroll_jump_consumes_mouse_event(&event, client_id) {
+            return true;
         }
         let is_bare_motion = event.event_type == MouseEventType::Motion
             && !event.left
@@ -10359,6 +10383,7 @@ impl Screen {
                 log::error!("Failed to process MouseEvent: {}", e);
             },
         }
+        false
     }
     fn run_mouse_bound_actions(&self, actions: Vec<Action>, client_id: ClientId) {
         let senders = self.bus.senders.clone();
@@ -11144,6 +11169,7 @@ pub(crate) fn screen_thread_main(
     default_keybinds: SharedKeybinds,
     session_id: String,
     live_view_captures: crate::pane_mirror::SharedLiveViewCaptures,
+    scroll_jump_captures: SharedScrollJumpCaptures,
 ) -> Result<()> {
     // Resolve `theme_dark` / `theme_light` to concrete `Styling` from the
     // bundled themes BEFORE `config.options` is moved out below. These
@@ -11300,6 +11326,7 @@ pub(crate) fn screen_thread_main(
     );
     screen.default_keybinds = default_keybinds;
     screen.live_views.borrow_mut().captures = live_view_captures;
+    screen.scroll_jumps.captures = scroll_jump_captures;
     screen.default_context_menu_config = config.context_menu.clone();
     screen.default_mousebinds = config.mousebinds.clone();
     screen.configured_default_shell = configured_default_shell;
@@ -12643,6 +12670,13 @@ pub(crate) fn screen_thread_main(
             },
             ScreenInstruction::CancelScrollSelection(client_id, completion_tx) => {
                 screen.cancel_scroll_selection(client_id, completion_tx)?;
+            },
+            ScreenInstruction::StartScrollJump(client_id, _completion_tx) => {
+                screen.start_scroll_jump(client_id)?;
+            },
+            ScreenInstruction::ScrollJumpInput(input, client_id, _completion_tx) => {
+                screen.record_client_input(client_id);
+                screen.handle_scroll_jump_input(client_id, input)?;
             },
             ScreenInstruction::ScrollModeKeyPressed(client_id, kept_key) => {
                 active_tab_and_connected_client_id!(

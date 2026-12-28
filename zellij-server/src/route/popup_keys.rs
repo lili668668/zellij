@@ -75,6 +75,7 @@ pub(crate) fn popup_action_rule(action: &Action) -> PopupActionRule {
         | Action::MoveScrollCursor { .. }
         | Action::ToggleScrollSelection { .. }
         | Action::YankScrollSelection
+        | Action::StartScrollJump
         | Action::ClearScreen
         | Action::Copy
         | Action::Paste { pane_id: None, .. }

@@ -1509,3 +1509,64 @@ pub fn a_key_without_its_bytes_reaches_a_pane_using_the_kitty_keyboard_protocol(
         pane.adjust_input_to_terminal(&Some(shift_enter), b"\x1b[13;2u".to_vec(), true, Some(1));
     assert_eq!(bytes_written(input), b"\x1b[13;2u".to_vec());
 }
+
+#[test]
+fn bold_and_dim_survive_each_other_being_switched_off() {
+    use crate::panes::terminal_character::{AnsiCode, RESET_STYLES};
+
+    let bold_and_dim = RESET_STYLES
+        .bold(Some(AnsiCode::On))
+        .dim(Some(AnsiCode::On));
+    for (next, expected) in [
+        (RESET_STYLES.dim(Some(AnsiCode::On)), "\u{1b}[22m\u{1b}[2m"),
+        (
+            RESET_STYLES.bold(Some(AnsiCode::On)),
+            "\u{1b}[1m\u{1b}[22m\u{1b}[1m",
+        ),
+    ] {
+        let mut current = bold_and_dim;
+        let diff = current.update_and_return_diff(&next).unwrap();
+        assert_eq!(diff.to_string(), expected);
+    }
+}
+
+#[test]
+fn the_pane_title_shows_the_jump_query_and_whether_it_matches() {
+    let mut size = PaneGeom::default();
+    size.cols.set_inner(40);
+    size.rows.set_inner(5);
+    let mut pane = TerminalPane::new(
+        1,
+        size,
+        Style::default(),
+        0,
+        String::new(),
+        Rc::new(RefCell::new(LinkHandler::new())),
+        Rc::new(RefCell::new(None)),
+        Rc::new(RefCell::new(SixelImageStore::default())),
+        Rc::new(RefCell::new(KittyImageStore::default())),
+        Rc::new(RefCell::new(Palette::default())),
+        Rc::new(RefCell::new(HashMap::new())),
+        None,
+        None,
+        false,
+        true,
+        true,
+        true,
+        false,
+        None,
+    );
+    pane.handle_pty_bytes(b"alpha".to_vec());
+    pane.create_scroll_view();
+    assert_eq!(pane.scroll_jump_title(), None);
+
+    pane.scroll_view_mut().unwrap().start_jump(1);
+    assert_eq!(pane.scroll_jump_title(), Some("JUMP: ".to_owned()));
+    pane.scroll_view_mut().unwrap().enter_jump_text("al");
+    assert_eq!(pane.scroll_jump_title(), Some("JUMP: al".to_owned()));
+    pane.scroll_view_mut().unwrap().enter_jump_text("!");
+    assert_eq!(
+        pane.scroll_jump_title(),
+        Some("JUMP: al! (no matches)".to_owned())
+    );
+}

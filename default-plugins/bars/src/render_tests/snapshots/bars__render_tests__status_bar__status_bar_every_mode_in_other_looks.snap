@@ -85,8 +85,8 @@ m: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 n: bg=text_unselected.bg
 
 == EightBit, simplified_ui false, Scroll
- 0 │ Ctrl a + <s> SEARCH   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                    │
-   │aaaaaaaaabcddedddddddddfghijjjjjjklllllllllllllmjjjjjkllllllllmjjjjklllllllllllmjjjklllllllllllllllllllmjjjjjjjjjjjjjjjkllllllllmjjjklllllllllllllllllllllllllllllllllllmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn│
+ 0 │ Ctrl a + <s> SEARCH   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                         │
+   │aaaaaaaaabcddedddddddddfghijjjjjjklllllllllllllmjjjjjkllllllllmjjjjklllllllllllmjjjkllllllmjjjklllllllllllllllllllmjjjjjjjjjjjjjjjkllllllllmjjjklllllllllllllllllllllllllllllllllllmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -117,8 +117,8 @@ g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
 == EightBit, simplified_ui false, Search
- 0 │ SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                   │
-   │aaaaaaaaaaabcaddddddefffffffffffffgdddddeffffffffgddddefffffffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghhhhhhhhhhhhhhhhhh│
+ 0 │ SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words        │
+   │aaaaaaaaaaabcaddddddefffffffffffffgdddddeffffffffgddddefffffffffffgdddeffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghhhhhhh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -312,8 +312,8 @@ m: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 n: bg=text_unselected.bg
 
 == RgbWithHover, simplified_ui false, Scroll
- 0 │ Ctrl a + <s> SEARCH   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                    │
-   │aaaaaaaaabcddedddddddddfghijjjjjjklllllllllllllmjjjjjkllllllllmjjjjklllllllllllmjjjklllllllllllllllllllmjjjjjjjjjjjjjjjkllllllllmjjjklllllllllllllllllllllllllllllllllllmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn│
+ 0 │ Ctrl a + <s> SEARCH   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                         │
+   │aaaaaaaaabcddedddddddddfghijjjjjjklllllllllllllmjjjjjkllllllllmjjjjklllllllllllmjjjkllllllmjjjklllllllllllllllllllmjjjjjjjjjjjjjjjkllllllllmjjjklllllllllllllllllllllllllllllllllllmnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -344,8 +344,8 @@ g: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 h: bg=text_unselected.bg
 
 == RgbWithHover, simplified_ui false, Search
- 0 │ SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                   │
-   │aaaaaaaaaaabcaddddddefffffffffffffgdddddeffffffffgddddefffffffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghhhhhhhhhhhhhhhhhh│
+ 0 │ SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words        │
+   │aaaaaaaaaaabcaddddddefffffffffffffgdddddeffffffffgddddefffffffffffgdddeffffffgdddddddddddefffffffffffffgdddddeffffffffffffffffffgdddefffffffffffffgdddefffffffffffgdddeffffffffffffffffgdddeffffffgdddefffffffffffffghhhhhhh│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -518,8 +518,8 @@ h: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 i: bg=text_unselected.bg
 
 == Rgb, simplified_ui true, Scroll
- 0 │ Ctrl a +  <s> SEARCH     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                                  │
-   │aaaaaaaaaabbcbbbbbbbbbdefgggggghhhhhhhhhhhhhggggghhhhhhhhgggghhhhhhhhhhhggghhhhhhhhhhhhhhhhhhhggggggggggggggghhhhhhhhggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
+ 0 │ Ctrl a +  <s> SEARCH     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                         │
+   │aaaaaaaaaabbcbbbbbbbbbdefgggggghhhhhhhhhhhhhggggghhhhhhhhgggghhhhhhhhhhhggghhhhhhggghhhhhhhhhhhhhhhhhhhggggggggggggggghhhhhhhhggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=ribbon_selected.base bg=ribbon_selected.bg bold
@@ -543,8 +543,8 @@ e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 f: bg=text_unselected.bg
 
 == Rgb, simplified_ui true, Search
- 0 │ SEARCHING     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                                       │
-   │aaaaaaaaaaabcaddddddeeeeeeeeeeeeedddddeeeeeeeeddddeeeeeeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffff│
+ 0 │ SEARCHING     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                              │
+   │aaaaaaaaaaabcaddddddeeeeeeeeeeeeedddddeeeeeeeeddddeeeeeeeeeeedddeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeefffffffffffffffffffffffffffff│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold
@@ -697,8 +697,8 @@ h: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 i: bg=text_unselected.bg
 
 == EightBit, simplified_ui true, Scroll
- 0 │ Ctrl a +  <s> SEARCH     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                                  │
-   │aaaaaaaaaabbcbbbbbbbbbdefgggggghhhhhhhhhhhhhggggghhhhhhhhgggghhhhhhhhhhhggghhhhhhhhhhhhhhhhhhhggggggggggggggghhhhhhhhggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
+ 0 │ Ctrl a +  <s> SEARCH     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  /  Enter search term  PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor                                                         │
+   │aaaaaaaaaabbcbbbbbbbbbdefgggggghhhhhhhhhhhhhggggghhhhhhhhgggghhhhhhhhhhhggghhhhhhggghhhhhhhhhhhhhhhhhhhggggggggggggggghhhhhhhhggghhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiiii│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=ribbon_selected.base bg=ribbon_selected.bg bold
@@ -722,8 +722,8 @@ e: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 f: bg=text_unselected.bg
 
 == EightBit, simplified_ui true, Search
- 0 │ SEARCHING     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                                       │
-   │aaaaaaaaaaabcaddddddeeeeeeeeeeeeedddddeeeeeeeeddddeeeeeeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeeffffffffffffffffffffffffffffffffffffff│
+ 0 │ SEARCHING     ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page  d|u  Scroll half page  n  Search down  p  Search up  c  Case sensitive  w  Wrap  o  Whole words                              │
+   │aaaaaaaaaaabcaddddddeeeeeeeeeeeeedddddeeeeeeeeddddeeeeeeeeeeedddeeeeeedddddddddddeeeeeeeeeeeeedddddeeeeeeeeeeeeeeeeeedddeeeeeeeeeeeeedddeeeeeeeeeeedddeeeeeeeeeeeeeeeedddeeeeeedddeeeeeeeeeeeeefffffffffffffffffffffffffffff│
 
 a: fg=text_unselected.e0 bg=ribbon_selected.base bold
 b: fg=ribbon_selected.base bg=text_unselected.e0 bold

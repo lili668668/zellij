@@ -81,7 +81,7 @@ fn enter_search_mode() {
     claim_first_terminal_and_wait_for_prompt(&zellij);
 
     zellij.send_stdin(&keys::prefixed_ctrl('s'));
-    zellij.send_stdin(&keys::key('s'));
+    zellij.send_stdin(&keys::key('/'));
 
     let grid_snapshot = zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM") && !grid_snapshot.contains("LOCK")

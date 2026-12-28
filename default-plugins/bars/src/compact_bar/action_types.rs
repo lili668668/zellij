@@ -42,6 +42,7 @@ pub enum ActionType {
     MoveScrollCursor,
     ToggleScrollSelection,
     CopyLine,
+    JumpToText,
     Other(String),
 }
 
@@ -107,6 +108,7 @@ impl ActionType {
             ActionType::MoveScrollCursor => "Move cursor".to_string(),
             ActionType::ToggleScrollSelection => "Select".to_string(),
             ActionType::CopyLine => "Copy line".to_string(),
+            ActionType::JumpToText => "Jump".to_string(),
             ActionType::Other(_) => "Other action".to_string(),
         }
     }
@@ -166,6 +168,7 @@ impl ActionType {
             } => ActionType::MoveScrollCursor,
             Action::ToggleScrollSelection { .. } => ActionType::ToggleScrollSelection,
             Action::YankScrollSelection => ActionType::CopyLine,
+            Action::StartScrollJump => ActionType::JumpToText,
             action if action.launches_plugin("session-manager") => ActionType::SessionManager,
             action if action.launches_plugin("configuration") => ActionType::Configuration,
             action if action.launches_plugin("plugin-manager") => ActionType::PluginManager,

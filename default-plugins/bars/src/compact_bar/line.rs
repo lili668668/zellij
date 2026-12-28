@@ -1,7 +1,7 @@
 use crate::compact_bar::keybind_utils::PRESSED_KEY_SEPARATOR;
 use crate::compact_bar::{LinePart, TabRenderData, ARROW_SEPARATOR};
 use crate::painting::{highlight_pending_prefix, opaque_spacer, Ink, PaintStyle, PaintedLine};
-use crate::scroll_hints::selection_label;
+use crate::scroll_hints::scroll_state_label;
 use crate::session_indicator::{IndicatorText, SessionIndicator};
 use crate::status_bar::is_prefix_pending;
 use std::str::FromStr;
@@ -50,7 +50,7 @@ pub fn tab_line(
         nested_hint,
         hover,
         prefix_pending: is_prefix_pending(mode_info),
-        selection_label: selection_label(mode_info),
+        scroll_state_label: scroll_state_label(mode_info),
     };
 
     let builder = TabLineBuilder::new(config, mode_info.capabilities, cols);
@@ -93,7 +93,7 @@ pub struct TabLineConfig {
     pub nested_hint: NestedSessionHint,
     pub hover: CompactHover,
     pub prefix_pending: bool,
-    pub selection_label: Option<&'static str>,
+    pub scroll_state_label: Option<&'static str>,
 }
 
 fn calculate_total_length(parts: &[LinePart]) -> usize {
@@ -319,7 +319,7 @@ struct TabLinePrefixBuilder<'a> {
     prefix_pending: bool,
     breadcrumb_ancestry: &'a [String],
     hover: CompactHover,
-    selection_label: Option<&'static str>,
+    scroll_state_label: Option<&'static str>,
 }
 
 struct TabLinePrefix {
@@ -335,7 +335,7 @@ impl<'a> TabLinePrefixBuilder<'a> {
         breadcrumb_ancestry: &'a [String],
         hover: CompactHover,
         prefix_pending: bool,
-        selection_label: Option<&'static str>,
+        scroll_state_label: Option<&'static str>,
     ) -> Self {
         Self {
             cols,
@@ -343,7 +343,7 @@ impl<'a> TabLinePrefixBuilder<'a> {
             prefix_pending,
             breadcrumb_ancestry,
             hover,
-            selection_label,
+            scroll_state_label,
         }
     }
 
@@ -493,8 +493,8 @@ impl<'a> TabLinePrefixBuilder<'a> {
     }
 
     fn create_mode_part(&self, mode: InputMode, used_len: usize) -> Option<LinePart> {
-        let mode_name = match self.selection_label {
-            Some(selection_label) => selection_label.to_owned(),
+        let mode_name = match self.scroll_state_label {
+            Some(scroll_state_label) => scroll_state_label.to_owned(),
             None => format!("{:?}", mode).to_uppercase(),
         };
         let mode_text = format!(" {} ", mode_name);
@@ -704,7 +704,7 @@ impl TabLineBuilder {
             breadcrumb_ancestry,
             self.config.hover,
             self.config.prefix_pending,
-            self.config.selection_label,
+            self.config.scroll_state_label,
         );
 
         let mut prefix_result = prefix_builder.build(session_name, self.config.mode);

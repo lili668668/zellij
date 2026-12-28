@@ -48,11 +48,16 @@ fn tooltip(scene: Scene) -> Vec<String> {
 fn the_one_line_status_bar_offers_cursor_keys_while_scrolling() {
     for preset in [Preset::Default, Preset::UnlockFirst] {
         let row = one_line(scene(preset, InputMode::Scroll, None), 220);
+        let jump_key = match preset {
+            Preset::UnlockFirst => "f",
+            _ => "s",
+        };
         assert!(
-            row.contains(
-                " ←↓↑→  Move cursor  v|V  Select  yy  Copy line  /  Enter search term  \
-                 PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor "
-            ),
+            row.contains(&format!(
+                " ←↓↑→  Move cursor  v|V  Select  yy  Copy line  {}  Jump  /  Enter search term  \
+                 PgDn|PgUp|d|u  Scroll  a  Edit scrollback in default editor ",
+                jump_key
+            )),
             "{:?}: {}",
             preset,
             row
@@ -70,7 +75,7 @@ fn the_one_line_status_bar_adds_cursor_keys_to_the_search_hints() {
     let row = one_line(scene(Preset::Default, InputMode::Search, None), 220);
     assert!(
         row.starts_with(
-            " SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  PgDn|PgUp  Scroll page "
+            " SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page "
         ),
         "{}",
         row
@@ -165,12 +170,13 @@ fn the_classic_status_bar_offers_the_editor_with_both_presets() {
 fn the_tooltip_follows_the_selection() {
     let scrolling = tooltip(scene(Preset::Default, InputMode::Scroll, None));
     assert_eq!(
-        scrolling[..4],
+        scrolling[..5],
         [
             "<hjkl>/<←↓↑→> - Move cursor",
             "<v>/<V> - Select",
             "<yy> - Copy line",
-            "</>/<s> - Search",
+            "<s> - Jump",
+            "</> - Search",
         ]
     );
     let searching = tooltip(scene(Preset::Default, InputMode::Search, None));

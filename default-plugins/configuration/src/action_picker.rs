@@ -369,6 +369,7 @@ pub const ACTION_SPECS: &[ActionSpec] = &[
         "CancelScrollSelection",
         "Cancel the selection, or leave scroll mode if there is none",
     ),
+    plain("StartScrollJump", "Jump to visible text while scrolling"),
     with_args(
         "SearchInput",
         "Type into the search field",

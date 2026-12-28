@@ -92,7 +92,8 @@ keybinds {
     scroll {
         bind "s" { SwitchToMode "Normal"; }
         bind "a" { EditScrollback; SwitchToMode "Locked"; }
-        bind "f" "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
+        bind "/" { SwitchToMode "EnterSearch"; SearchInput 0; }
+        bind "f" { StartScrollJump; }
         bind "Ctrl c" { ScrollToBottom; SwitchToMode "Locked"; }
         bind "h" "Left" { MoveScrollCursor "Left"; }
         bind "j" "Down" { MoveScrollCursor "Down"; }
@@ -151,6 +152,7 @@ keybinds {
         bind "v" { ToggleScrollSelection "Character"; }
         bind "V" { ToggleScrollSelection "Line"; }
         bind "y" { YankScrollSelection; }
+        bind "f" { StartScrollJump; }
         bind "Enter" { Copy; SwitchToMode "Locked"; }
         bind "Esc" { CancelScrollSelection; }
         bind "Ctrl f" "PageDown" { PageScrollDown; }

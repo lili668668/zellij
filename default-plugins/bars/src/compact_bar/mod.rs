@@ -562,7 +562,8 @@ impl CompactBar {
         let old_mode = client.mode_info.mode;
         let new_mode = mode_info.mode;
         let base_mode = mode_info.base_mode.unwrap_or(InputMode::Normal);
-        let selection_changed = client.mode_info.scroll_selection != mode_info.scroll_selection;
+        let scroll_state_changed = client.mode_info.scroll_selection != mode_info.scroll_selection
+            || client.mode_info.scroll_jump_active != mode_info.scroll_jump_active;
 
         client.mode_info = mode_info;
 
@@ -574,7 +575,7 @@ impl CompactBar {
                 old_mode,
                 new_mode,
                 base_mode,
-                selection_changed,
+                scroll_state_changed,
             );
         }
         self.handle_main_mode_update(client_id, new_mode, base_mode);
@@ -614,12 +615,12 @@ impl CompactBar {
         old_mode: InputMode,
         new_mode: InputMode,
         base_mode: InputMode,
-        selection_changed: bool,
+        scroll_state_changed: bool,
     ) {
         let persist = self.slots.get(&slot_id).map(|s| s.persist).unwrap_or(false);
         if !persist && (new_mode == base_mode || is_restricted_mode(new_mode)) {
             let _ = close_slot(slot_id);
-        } else if new_mode != old_mode || selection_changed || persist {
+        } else if new_mode != old_mode || scroll_state_changed || persist {
             self.update_tooltip_for_mode_change(slot_id, client_id, new_mode);
         }
     }

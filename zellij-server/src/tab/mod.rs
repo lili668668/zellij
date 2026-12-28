@@ -7942,6 +7942,41 @@ impl Tab {
         }
     }
 
+    pub fn scroll_view_of_pane(&self, pane_id: PaneId) -> Option<&ScrollView> {
+        self.get_pane_with_id(pane_id)
+            .into_iter()
+            .chain(
+                self.suppressed_panes
+                    .values()
+                    .map(|(_, pane)| pane.as_ref())
+                    .filter(|pane| pane.pid() == pane_id),
+            )
+            .find_map(|pane| pane.scroll_view())
+    }
+
+    pub fn update_scroll_view(
+        &mut self,
+        pane_id: PaneId,
+        update: impl FnOnce(&mut ScrollView),
+    ) -> bool {
+        let Some(pane) = self.pane_with_scroll_view_mut(pane_id) else {
+            return false;
+        };
+        let Some(scroll_view) = pane.scroll_view_mut() else {
+            return false;
+        };
+        update(scroll_view);
+        pane.set_should_render(true);
+        true
+    }
+
+    pub fn position_is_in_pane_content(&mut self, pane_id: PaneId, position: &Position) -> bool {
+        MouseHandler::get_pane_at(self, position, false)
+            .ok()
+            .flatten()
+            .is_some_and(|pane| pane.pid() == pane_id && !pane.position_is_on_frame(position))
+    }
+
     pub fn scroll_selection_kind(&self, pane_id: PaneId) -> Option<ScrollSelectionKind> {
         self.get_pane_with_id(pane_id)
             .and_then(|pane| pane.scroll_view())

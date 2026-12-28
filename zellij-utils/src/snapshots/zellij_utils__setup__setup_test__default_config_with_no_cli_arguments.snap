@@ -2965,14 +2965,7 @@ Config {
                 ),
                 key_modifiers: {},
             }: [
-                SwitchToMode {
-                    input_mode: EnterSearch,
-                },
-                SearchInput {
-                    input: [
-                        0,
-                    ],
-                },
+                StartScrollJump,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4037,6 +4030,14 @@ Config {
                 },
             }: [
                 Quit,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
+                    's',
+                ),
+                key_modifiers: {},
+            }: [
+                StartScrollJump,
             ],
             KeyWithModifier {
                 bare_key: Char(

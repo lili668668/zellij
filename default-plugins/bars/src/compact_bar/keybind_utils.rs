@@ -1,5 +1,7 @@
 use crate::compact_bar::action_types::ActionType;
-use crate::scroll_hints::{pressed_twice_label, selection_hints, shown_selection, yank_key};
+use crate::scroll_hints::{
+    jump_hints, jump_is_shown, pressed_twice_label, selection_hints, shown_selection, yank_key,
+};
 use std::collections::HashSet;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
@@ -193,6 +195,27 @@ impl KeybindProcessor {
             .collect()
     }
 
+    fn jump_entries() -> Vec<TooltipEntry> {
+        jump_hints()
+            .into_iter()
+            .map(|(description, _, keys)| {
+                let chunks = keys
+                    .iter()
+                    .map(|key| {
+                        TooltipKeyChunk::plain(&format!(
+                            "<{}>",
+                            key.pressed_label(PRESSED_KEY_SEPARATOR)
+                        ))
+                    })
+                    .collect();
+                TooltipEntry {
+                    chunks,
+                    description,
+                }
+            })
+            .collect()
+    }
+
     pub fn group_key_chunks(
         keys: &[(String, Vec<Action>)],
         should_add_brackets_to_keys: bool,
@@ -339,6 +362,9 @@ impl KeybindProcessor {
     }
 
     pub fn get_tooltip_entries(mode_info: &ModeInfo, mode: InputMode) -> Vec<TooltipEntry> {
+        if jump_is_shown(mode_info) && mode == mode_info.mode {
+            return Self::jump_entries();
+        }
         if shown_selection(mode_info).is_some() && mode == mode_info.mode {
             return Self::selection_entries(mode_info, mode);
         }
@@ -685,6 +711,7 @@ impl KeybindProcessor {
                     },
                     |action: &Action| matches!(action, Action::ToggleScrollSelection { .. }),
                     |action: &Action| matches!(action, Action::YankScrollSelection),
+                    |action: &Action| matches!(action, Action::StartScrollJump),
                     |action: &Action| {
                         matches!(
                             action,
@@ -710,6 +737,7 @@ impl KeybindProcessor {
                     },
                     |action: &Action| matches!(action, Action::ToggleScrollSelection { .. }),
                     |action: &Action| matches!(action, Action::YankScrollSelection),
+                    |action: &Action| matches!(action, Action::StartScrollJump),
                     |action: &Action| {
                         matches!(
                             action,

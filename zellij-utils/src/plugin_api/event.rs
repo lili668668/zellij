@@ -2849,6 +2849,7 @@ impl TryFrom<ProtobufModeUpdatePayload> for ModeInfo {
                     ProtobufScrollSelection::Character => ScrollSelectionKind::Character,
                     ProtobufScrollSelection::Line => ScrollSelectionKind::Line,
                 }),
+            scroll_jump_active: protobuf_mode_update_payload.scroll_jump_active,
         };
         Ok(mode_info)
     }
@@ -2898,6 +2899,7 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
             ScrollSelectionKind::Character => ProtobufScrollSelection::Character as i32,
             ScrollSelectionKind::Line => ProtobufScrollSelection::Line as i32,
         });
+        let scroll_jump_active = mode_info.scroll_jump_active;
         let protobuf_input_mode_keybinds = keybinds_to_protobuf(mode_info.keybinds);
         Ok(ProtobufModeUpdatePayload {
             current_mode: current_mode as i32,
@@ -2926,6 +2928,7 @@ impl TryFrom<ModeInfo> for ProtobufModeUpdatePayload {
             hidden_bars,
             prefix_pending,
             scroll_selection,
+            scroll_jump_active,
         })
     }
 }
@@ -3346,6 +3349,7 @@ fn serialize_mode_update_event_with_non_default_values() {
         hidden_bars: HiddenBars::from_names(&["tab-bar"]),
         prefix_pending: Some(true),
         scroll_selection: Some(ScrollSelectionKind::Line),
+        scroll_jump_active: true,
     });
     let protobuf_event: ProtobufEvent = mode_update_event.clone().try_into().unwrap();
     let serialized_protobuf_event = protobuf_event.encode_to_vec();

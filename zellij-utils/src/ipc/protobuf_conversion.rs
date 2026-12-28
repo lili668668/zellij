@@ -1644,6 +1644,7 @@ impl From<crate::input::actions::Action>
             StartOrReloadPluginAction,
             StartRenamePaneByPaneIdAction,
             StartRenameTabByTabIdAction,
+            StartScrollJumpAction,
             SwitchFocusAction,
             SwitchModeForAllClientsAction,
             SwitchSessionAction,
@@ -1851,6 +1852,9 @@ impl From<crate::input::actions::Action>
             },
             crate::input::actions::Action::CancelScrollSelection => {
                 ActionType::CancelScrollSelection(CancelScrollSelectionAction {})
+            },
+            crate::input::actions::Action::StartScrollJump => {
+                ActionType::StartScrollJump(StartScrollJumpAction {})
             },
             crate::input::actions::Action::CopyLastCommandOutput => {
                 ActionType::CopyLastCommandOutput(CopyLastCommandOutputAction {})
@@ -2965,6 +2969,7 @@ impl TryFrom<crate::client_server_contract::client_server_contract::Action>
             ActionType::CancelScrollSelection(_) => {
                 Ok(crate::input::actions::Action::CancelScrollSelection)
             },
+            ActionType::StartScrollJump(_) => Ok(crate::input::actions::Action::StartScrollJump),
             ActionType::CopyLastCommandOutput(_) => {
                 Ok(crate::input::actions::Action::CopyLastCommandOutput)
             },

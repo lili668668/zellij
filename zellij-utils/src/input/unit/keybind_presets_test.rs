@@ -995,12 +995,16 @@ fn an_explicit_command_line_default_mode_beats_the_command_line_preset() {
 #[test]
 fn scroll_and_search_modes_of_both_builtin_presets_move_the_cursor_and_select() {
     let motions = |motion| vec![Action::MoveScrollCursor { motion }];
-    for (config_text, base_mode) in [
-        ("", InputMode::Normal),
-        ("keybinds preset=\"unlock-first\"", InputMode::Locked),
+    for (config_text, base_mode, jump_key) in [
+        ("", InputMode::Normal, "s"),
+        ("keybinds preset=\"unlock-first\"", InputMode::Locked, "f"),
     ] {
         let config = user_config(config_text);
         for mode in [InputMode::Scroll, InputMode::Search] {
+            assert_eq!(
+                actions_for(&config, mode, jump_key),
+                Some(vec![Action::StartScrollJump])
+            );
             for (key_text, motion) in [
                 ("h", ScrollCursorMotion::Left),
                 ("Down", ScrollCursorMotion::Down),

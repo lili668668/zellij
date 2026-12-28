@@ -364,6 +364,7 @@ message Action {
     ToggleScrollSelectionAction toggle_scroll_selection = 198;
     YankScrollSelectionAction yank_scroll_selection = 199;
     CancelScrollSelectionAction cancel_scroll_selection = 200;
+    StartScrollJumpAction start_scroll_jump = 201;
   }
 }
 
@@ -396,6 +397,7 @@ message MoveScrollCursorAction { ScrollCursorMotion motion = 1; }
 message ToggleScrollSelectionAction { ScrollSelectionKind kind = 1; }
 message YankScrollSelectionAction {}
 message CancelScrollSelectionAction {}
+message StartScrollJumpAction {}
 message CopyLastCommandOutputAction {}
 message PageScrollUpAction {}
 message PageScrollDownAction {}

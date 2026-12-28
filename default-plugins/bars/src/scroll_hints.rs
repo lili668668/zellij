@@ -11,11 +11,33 @@ pub fn shown_selection(mode_info: &ModeInfo) -> Option<ScrollSelectionKind> {
         .filter(|_| has_scroll_cursor(mode_info.mode))
 }
 
-pub fn selection_label(mode_info: &ModeInfo) -> Option<&'static str> {
+pub fn jump_is_shown(mode_info: &ModeInfo) -> bool {
+    mode_info.scroll_jump_active && has_scroll_cursor(mode_info.mode)
+}
+
+pub fn scroll_state_label(mode_info: &ModeInfo) -> Option<&'static str> {
+    if jump_is_shown(mode_info) {
+        return Some("JUMP");
+    }
     shown_selection(mode_info).map(|kind| match kind {
         ScrollSelectionKind::Character => "VISUAL",
         ScrollSelectionKind::Line => "V-LINE",
     })
+}
+
+pub fn scroll_state_hints(mode_info: &ModeInfo) -> Option<Vec<KeyHint>> {
+    if jump_is_shown(mode_info) {
+        return Some(jump_hints());
+    }
+    shown_selection(mode_info).map(|_| selection_hints(&mode_info.get_mode_keybinds()))
+}
+
+pub fn jump_hints() -> Vec<KeyHint> {
+    vec![key_hint(
+        "Cancel",
+        "Cancel",
+        [KeyWithModifier::new(BareKey::Esc)],
+    )]
 }
 
 pub fn cursor_hints(keymap: &Keymap) -> Vec<KeyHint> {
@@ -23,6 +45,7 @@ pub fn cursor_hints(keymap: &Keymap) -> Vec<KeyHint> {
         key_hint("Move cursor", "Move", cursor_keys(keymap)),
         key_hint("Select", "Select", selection_toggle_keys(keymap)),
         key_hint("Copy line", "Copy", yank_key(keymap)),
+        key_hint("Jump", "Jump", jump_key(keymap)),
     ]
 }
 
@@ -65,6 +88,12 @@ pub fn pressed_twice_label(key: &KeyWithModifier, separator: &str) -> String {
 pub fn yank_key(keymap: &Keymap) -> Option<KeyWithModifier> {
     preferred_key(keymap, BareKey::Char('y'), |actions| {
         is_only(actions, &Action::YankScrollSelection)
+    })
+}
+
+fn jump_key(keymap: &Keymap) -> Option<KeyWithModifier> {
+    preferred_key(keymap, BareKey::Char('s'), |actions| {
+        is_only(actions, &Action::StartScrollJump)
     })
 }
 

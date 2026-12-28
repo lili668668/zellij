@@ -3014,6 +3014,8 @@ pub struct ModeInfo {
     pub prefix_pending: Option<bool>,
     #[serde(default)]
     pub scroll_selection: Option<ScrollSelectionKind>,
+    #[serde(default)]
+    pub scroll_jump_active: bool,
 }
 
 pub const ALL_BARS: &str = "all";

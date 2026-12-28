@@ -212,6 +212,7 @@ pub struct Scene {
     pub pane_frame_style: Option<PaneFrameStyle>,
     pub tabs: Vec<TabInfo>,
     pub scroll_selection: Option<ScrollSelectionKind>,
+    pub scroll_jump_active: bool,
     pub keybinds: Option<KeybindsVec>,
 }
 
@@ -235,6 +236,7 @@ impl Default for Scene {
             pane_frame_style: None,
             tabs: tabs(&["Tab #1", "Tab #2", "Tab #3"], 0),
             scroll_selection: None,
+            scroll_jump_active: false,
             keybinds: None,
         }
     }
@@ -271,6 +273,7 @@ impl Scene {
             nested_ascend_keys: self.nested_ascend_keys.clone(),
             nested_descend_keys: self.nested_descend_keys.clone(),
             scroll_selection: self.scroll_selection,
+            scroll_jump_active: self.scroll_jump_active,
             ..Default::default()
         }
     }

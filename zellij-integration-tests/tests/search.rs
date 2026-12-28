@@ -22,7 +22,7 @@ fn search_input_jumps_to_a_match() {
     });
 
     zellij.send_stdin(&keys::prefixed_ctrl('s'));
-    zellij.send_stdin(&keys::key('s'));
+    zellij.send_stdin(&keys::key('/'));
     zellij.wait_until("search input mode active", |grid_snapshot| {
         grid_snapshot.contains("ENTERING SEARCH TERM")
     });

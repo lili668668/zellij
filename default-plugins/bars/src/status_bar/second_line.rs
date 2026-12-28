@@ -1,6 +1,6 @@
 use crate::painting::Ink;
 use crate::painting::{PaintStyle, Painted, PaintedLine};
-use crate::scroll_hints::{cursor_hints, line_yank_key, selection_hints, shown_selection};
+use crate::scroll_hints::{cursor_hints, line_yank_key, scroll_state_hints};
 use crate::status_bar::one_line_ui::single_action_key;
 use crate::status_bar::unstyled_len;
 use zellij_tile::graphemes::display_width;
@@ -121,8 +121,8 @@ fn get_keys_and_hints(mi: &ModeInfo) -> Vec<(String, String, Vec<KeyWithModifier
         }
     }
 
-    if shown_selection(mi).is_some() {
-        selection_hints(&mi.get_mode_keybinds())
+    if let Some(hints) = scroll_state_hints(mi) {
+        hints
     } else if mi.mode == IM::Pane { vec![
         (s("New"), s("New"), action_key(&km, &[A::NewPane{direction: None, pane_name: None, start_suppressed: false}, TO_NORMAL])),
         (s("Change Focus"), s("Move"),

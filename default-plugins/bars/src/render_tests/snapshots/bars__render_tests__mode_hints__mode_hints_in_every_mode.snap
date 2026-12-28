@@ -117,15 +117,17 @@ d: fg=table_cell_unselected.base bold
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <yy>                                  - Copy line                      ││
    │a.ccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ </>/<s>                               - Search                         ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <d>/<u>                               - Scroll half Page               ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
-   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
- 7 ││ <a>                                   - Open pane scrollback in editor ││
+ 4 ││ <s>                                   - Jump                           ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 │╰────────────────────────────────────────────────────────────────────────╯│
+ 5 ││ </>                                   - Search                         ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <d>/<u>                               - Scroll half Page               ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
+   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
+ 8 ││ <a>                                   - Open pane scrollback in editor ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 9 │╰────────────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -154,19 +156,21 @@ c: fg=table_cell_unselected.e0 bold
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <yy>                                  - Copy line        ││
    │a.ccccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
+ 4 ││ <s>                                   - Jump             ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
    │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
- 5 ││ <d>/<u>                               - Scroll half Page ││
+ 6 ││ <d>/<u>                               - Scroll half Page ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <n>/<p>                               - Search           ││
+ 7 ││ <n>/<p>                               - Search           ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 7 ││ <c>                                   - Other action     ││
+ 8 ││ <c>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 ││ <w>                                   - Other action     ││
+ 9 ││ <w>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 9 ││ <o>                                   - Other action     ││
+10 ││ <o>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-10 │╰──────────────────────────────────────────────────────────╯│
+11 │╰──────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -387,15 +391,17 @@ d: fg=table_cell_unselected.base bold
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <yy>                                  - Copy line                      ││
    │a.ccccdddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ </>/<f>                               - Search                         ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 5 ││ <d>/<u>                               - Scroll half Page               ││
-   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
-   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
- 7 ││ <a>                                   - Open pane scrollback in editor ││
+ 4 ││ <f>                                   - Jump                           ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 │╰────────────────────────────────────────────────────────────────────────╯│
+ 5 ││ </>                                   - Search                         ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 6 ││ <d>/<u>                               - Scroll half Page               ││
+   │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 7 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page                    ││
+   │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddddddddddddddddd.a│
+ 8 ││ <a>                                   - Open pane scrollback in editor ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 9 │╰────────────────────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold
@@ -424,19 +430,21 @@ c: fg=table_cell_unselected.e0 bold
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
  3 ││ <yy>                                  - Copy line        ││
    │a.ccccdddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 4 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
+ 4 ││ <f>                                   - Jump             ││
+   │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
+ 5 ││ <PgUp|PgDn>/<Ctrl a> <b>/<Ctrl a> <f> - Scroll page      ││
    │a.cccccccccccccccccccccccccccccccccccccddddddddddddddddddd.a│
- 5 ││ <d>/<u>                               - Scroll half Page ││
+ 6 ││ <d>/<u>                               - Scroll half Page ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 6 ││ <n>/<p>                               - Search           ││
+ 7 ││ <n>/<p>                               - Search           ││
    │a.cccccccddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 7 ││ <c>                                   - Other action     ││
+ 8 ││ <c>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 8 ││ <w>                                   - Other action     ││
+ 9 ││ <w>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
- 9 ││ <o>                                   - Other action     ││
+10 ││ <o>                                   - Other action     ││
    │a.cccddddddddddddddddddddddddddddddddddddddddddddddddddddd.a│
-10 │╰──────────────────────────────────────────────────────────╯│
+11 │╰──────────────────────────────────────────────────────────╯│
    │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
 
 a: fg=text_unselected.base bold

@@ -476,6 +476,7 @@ impl MockScreen {
         let debug = false;
         let default_keybinds = std::sync::Arc::new(config.keybinds.to_keybinds_vec());
         let live_view_captures = self.session_metadata.live_view_captures.clone();
+        let scroll_jump_captures = self.session_metadata.scroll_jump_captures.clone();
         let screen_thread = std::thread::Builder::new()
             .name("screen_thread".to_string())
             .spawn(move || {
@@ -490,6 +491,7 @@ impl MockScreen {
                     default_keybinds,
                     "test-session-id".to_string(),
                     live_view_captures,
+                    scroll_jump_captures,
                 )
                 .expect("TEST")
             })
@@ -561,6 +563,7 @@ impl MockScreen {
         .should_silently_fail();
         let default_keybinds = std::sync::Arc::new(config.keybinds.to_keybinds_vec());
         let live_view_captures = self.session_metadata.live_view_captures.clone();
+        let scroll_jump_captures = self.session_metadata.scroll_jump_captures.clone();
         std::thread::Builder::new()
             .name("screen_thread".to_string())
             .spawn(move || {
@@ -575,6 +578,7 @@ impl MockScreen {
                     default_keybinds,
                     "test-session-id".to_string(),
                     live_view_captures,
+                    scroll_jump_captures,
                 )
                 .expect("TEST")
             })
@@ -602,6 +606,7 @@ impl MockScreen {
         let debug = false;
         let default_keybinds = std::sync::Arc::new(config.keybinds.to_keybinds_vec());
         let live_view_captures = self.session_metadata.live_view_captures.clone();
+        let scroll_jump_captures = self.session_metadata.scroll_jump_captures.clone();
         let screen_thread = std::thread::Builder::new()
             .name("screen_thread".to_string())
             .spawn(move || {
@@ -616,6 +621,7 @@ impl MockScreen {
                     default_keybinds,
                     "test-session-id".to_string(),
                     live_view_captures,
+                    scroll_jump_captures,
                 )
                 .expect("TEST")
             })
@@ -797,6 +803,7 @@ impl MockScreen {
             popup_clients: self.session_metadata.popup_clients.clone(),
             modal_popup_clients: self.session_metadata.modal_popup_clients.clone(),
             live_view_captures: self.session_metadata.live_view_captures.clone(),
+            scroll_jump_captures: self.session_metadata.scroll_jump_captures.clone(),
             pending_prefixes: Default::default(),
             terminal_command_submitted: self.session_metadata.terminal_command_submitted.clone(),
         }
@@ -862,6 +869,7 @@ impl MockScreen {
             popup_clients: Default::default(),
             modal_popup_clients: Default::default(),
             live_view_captures: Default::default(),
+            scroll_jump_captures: Default::default(),
             pending_prefixes: Default::default(),
             terminal_command_submitted: Default::default(),
         };
@@ -22146,6 +22154,9 @@ fn a_pending_prefix_is_dropped_when_key_passthrough_starts_or_the_client_leaves(
 
 #[path = "tab_naming_tests.rs"]
 mod tab_naming;
+
+#[path = "scroll_jump_screen_tests.rs"]
+mod scroll_jump;
 
 fn screen_with_two_panes_and_scrollback() -> (Screen, ServerReceiver) {
     let size = Size { cols: 80, rows: 10 };

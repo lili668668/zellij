@@ -75,6 +75,7 @@ mod not_wasm {
             hidden_bars: Default::default(),
             prefix_pending: None,
             scroll_selection: None,
+            scroll_jump_active: false,
         }
     }
 

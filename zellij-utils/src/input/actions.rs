@@ -265,6 +265,7 @@ pub enum Action {
     },
     YankScrollSelection,
     CancelScrollSelection,
+    StartScrollJump,
     /// Scroll down to bottom in focus pane.
     ScrollToBottom,
     /// Scroll up to top in focus pane.

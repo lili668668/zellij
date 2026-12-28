@@ -99,6 +99,7 @@ pub fn action_without_arguments(
         "CopyLastCommandOutput" => Ok(Action::CopyLastCommandOutput),
         "YankScrollSelection" => Ok(Action::YankScrollSelection),
         "CancelScrollSelection" => Ok(Action::CancelScrollSelection),
+        "StartScrollJump" => Ok(Action::StartScrollJump),
         "PageScrollUp" => Ok(Action::PageScrollUp),
         "PageScrollDown" => Ok(Action::PageScrollDown),
         "HalfPageScrollUp" => Ok(Action::HalfPageScrollUp),
@@ -864,6 +865,7 @@ impl Action {
             },
             Action::YankScrollSelection => Some(KdlNode::new("YankScrollSelection")),
             Action::CancelScrollSelection => Some(KdlNode::new("CancelScrollSelection")),
+            Action::StartScrollJump => Some(KdlNode::new("StartScrollJump")),
             Action::CopyLastCommandOutput => Some(KdlNode::new("CopyLastCommandOutput")),
             Action::PageScrollUp => Some(KdlNode::new("PageScrollUp")),
             Action::PageScrollDown => Some(KdlNode::new("PageScrollDown")),
@@ -2002,6 +2004,9 @@ impl TryFrom<(&KdlNode, &Options)> for Action {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
             },
             "CancelScrollSelection" => {
+                parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
+            },
+            "StartScrollJump" => {
                 parse_kdl_action_arguments!(action_name, action_arguments, kdl_action)
             },
             "MoveScrollCursor" => parse_kdl_action_char_or_string_arguments!(

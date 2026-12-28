@@ -1148,6 +1148,7 @@ pub(crate) struct SessionMetaData {
     pub popup_clients: HashSet<ClientId>,
     pub modal_popup_clients: HashSet<ClientId>,
     pub live_view_captures: crate::pane_mirror::SharedLiveViewCaptures,
+    pub scroll_jump_captures: crate::screen::SharedScrollJumpCaptures,
     pub pending_prefixes: crate::route::prefix_keys::PendingPrefixes,
     pub terminal_command_submitted: Arc<std::sync::atomic::AtomicBool>,
     pub web_sharing: WebSharing, // this is a special attribute explicitly set on session
@@ -1233,11 +1234,30 @@ impl SessionMetaData {
             _ => None,
         }
     }
+    pub fn scroll_jump_takes_keys(&self, client_id: ClientId) -> bool {
+        let live_view_takes_keys = self
+            .live_view_captures
+            .lock()
+            .is_ok_and(|captures| captures.is_capturing(client_id));
+        !live_view_takes_keys
+            && !self.popup_clients.contains(&client_id)
+            && self
+                .current_input_modes
+                .get(&client_id)
+                .is_some_and(|mode| crate::screen::mode_allows_scroll_jump(*mode))
+            && self
+                .scroll_jump_captures
+                .lock()
+                .is_ok_and(|captures| captures.contains(&client_id))
+    }
     pub fn remove_key_passthrough_client(&mut self, client_id: ClientId) {
         self.popup_clients.remove(&client_id);
         self.modal_popup_clients.remove(&client_id);
         if let Ok(mut captures) = self.live_view_captures.lock() {
             captures.forget_client(client_id);
+        }
+        if let Ok(mut captures) = self.scroll_jump_captures.lock() {
+            captures.remove(&client_id);
         }
         self.forget_pending_prefix(client_id);
         self.remove_key_passthrough_client_with_notify(client_id, true);
@@ -2962,6 +2982,7 @@ mod session_state_tests {
             popup_clients: HashSet::new(),
             modal_popup_clients: HashSet::new(),
             live_view_captures: Default::default(),
+            scroll_jump_captures: Default::default(),
             pending_prefixes: Default::default(),
             terminal_command_submitted: Arc::new(std::sync::atomic::AtomicBool::new(false)),
             web_sharing: WebSharing::Off,
@@ -5973,6 +5994,7 @@ fn init_session(
     let default_mode = config.options.default_mode.unwrap_or_default();
     let default_keybinds: SharedKeybinds = Arc::new(config.keybinds.to_keybinds_vec());
     let live_view_captures = crate::pane_mirror::SharedLiveViewCaptures::default();
+    let scroll_jump_captures = crate::screen::SharedScrollJumpCaptures::default();
     let applied_env = AppliedEnv::at_startup(config.env.inner());
 
     let pty_thread = thread::Builder::new()
@@ -6025,6 +6047,7 @@ fn init_session(
             let default_keybinds = default_keybinds.clone();
             let session_id = session_id.clone();
             let live_view_captures = live_view_captures.clone();
+            let scroll_jump_captures = scroll_jump_captures.clone();
             move || {
                 screen_thread_main(
                     screen_bus,
@@ -6036,6 +6059,7 @@ fn init_session(
                     default_keybinds,
                     session_id,
                     live_view_captures,
+                    scroll_jump_captures,
                 )
                 .fatal();
             }
@@ -6216,6 +6240,7 @@ fn init_session(
         popup_clients: HashSet::new(),
         modal_popup_clients: HashSet::new(),
         live_view_captures,
+        scroll_jump_captures,
         pending_prefixes: Default::default(),
         terminal_command_submitted: Arc::new(std::sync::atomic::AtomicBool::new(false)),
         applied_env,

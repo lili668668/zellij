@@ -264,6 +264,8 @@ use crate::output::{CharacterChunk, HighlightSelection, OutputBuffer, SixelImage
 use crate::panes::alacritty_functions::{parse_number, xparse_color};
 use crate::panes::grapheme_join;
 use crate::panes::hyperlink_tracker;
+use crate::panes::jump_overlay::{draw_jump_overlay, ChunkPlacement};
+use crate::panes::labeled_jump::JumpTarget;
 use crate::panes::link_handler::LinkHandler;
 use crate::panes::search::SearchResult;
 use crate::panes::terminal_character::{
@@ -1114,6 +1116,7 @@ pub struct Grid {
     style_cache: StyleCache,
     osc133_command_selection: bool,
     command_output_flash: Option<Selection>,
+    jump_targets: Option<Vec<JumpTarget>>,
     word_separators: String,
     is_frozen_copy: bool,
     pub osc7_payload: Option<String>,
@@ -1502,6 +1505,7 @@ impl Grid {
             style_cache: StyleCache::default(),
             osc133_command_selection: true,
             command_output_flash: None,
+            jump_targets: None,
             word_separators: DEFAULT_WORD_SEPARATORS.to_owned(),
             is_frozen_copy: false,
             osc7_payload: None,
@@ -1647,6 +1651,14 @@ impl Grid {
         }
         let new_selection = self.selection;
         self.update_selected_lines(&old_selection, &new_selection);
+        self.mark_for_rerender();
+    }
+    pub(crate) fn set_jump_targets(&mut self, jump_targets: Option<Vec<JumpTarget>>) {
+        if self.jump_targets == jump_targets {
+            return;
+        }
+        self.jump_targets = jump_targets;
+        self.render_full_viewport();
         self.mark_for_rerender();
     }
     pub(crate) fn cursor_cell(&self) -> (usize, usize) {
@@ -2430,6 +2442,7 @@ impl Grid {
             && self.kitty_grid.placement_count() == 0
             && self.search_results.selections.is_empty()
             && self.selection.is_empty()
+            && self.jump_targets.is_none()
             && self.viewport.len() == self.height
             && self.lines_below.is_empty();
         if !shiftable {
@@ -2607,6 +2620,19 @@ impl Grid {
                 self.pane_default_fg.map(AnsiCode::RgbCode),
                 self.pane_default_bg.map(AnsiCode::RgbCode),
             );
+            if let Some(jump_targets) = self.jump_targets.as_ref() {
+                let line = self.lines_above.len() + character_chunk.y.saturating_sub(content_y);
+                draw_jump_overlay(
+                    character_chunk,
+                    jump_targets,
+                    ChunkPlacement {
+                        line,
+                        content_x,
+                        content_y,
+                    },
+                    style,
+                );
+            }
             if self
                 .selection
                 .contains_row(character_chunk.y.saturating_sub(content_y))
@@ -2633,7 +2659,7 @@ impl Grid {
                     content_x,
                     content_y,
                 );
-            } else if !self.search_results.selections.is_empty() {
+            } else if self.jump_targets.is_none() && !self.search_results.selections.is_empty() {
                 for res in self.search_results.selections.iter() {
                     if res.contains_row(character_chunk.y.saturating_sub(content_y)) {
                         let (select_background_palette, select_foreground_palette) =
