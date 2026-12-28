@@ -260,6 +260,7 @@ impl MouseEffect {
 enum MouseAction {
     GroupToggle(PaneId),
     GroupAdd(PaneId),
+    EndGroupPress,
     Ungroup,
     StartResize {
         pane_id: PaneId,
@@ -1497,6 +1498,7 @@ impl MouseHandler {
             MouseAction::StopDrawingPane { position } => {
                 Self::execute_stop_drawing_pane(tab, position, client_id)
             },
+            MouseAction::EndGroupPress => Ok(MouseEffect::leave_clipboard_message()),
             MouseAction::NoAction => Ok(MouseEffect::default()),
         }
     }
@@ -2235,6 +2237,7 @@ impl MouseHandler {
             Some(MousePressOwner::Group) => {
                 match (event.left, event.event_type, ctx.pane_id_at_position) {
                     (true, MouseEventType::Motion, Some(pane_id)) => MouseAction::GroupAdd(pane_id),
+                    (true, MouseEventType::Release, _) => MouseAction::EndGroupPress,
                     _ => MouseAction::NoAction,
                 }
             },

@@ -4492,7 +4492,11 @@ fn write_chars(env: &PluginEnv, chars_to_write: String) {
 
 fn copy_to_clipboard(env: &PluginEnv, text: String) -> Result<()> {
     env.senders
-        .send_to_screen(ScreenInstruction::CopyTextToClipboard(text, env.plugin_id))
+        .send_to_screen(ScreenInstruction::CopyTextToClipboard(
+            text,
+            env.plugin_id,
+            acting_client(env),
+        ))
         .with_context(|| format!("failed to copy to clipboard in plugin {}", env.name()))
 }
 

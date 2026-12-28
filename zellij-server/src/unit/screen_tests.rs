@@ -10,6 +10,7 @@ use crate::{
     channels::SenderWithContext, os_input_output::ServerOsApi, route::route_action,
     thread_bus::Bus, ClientId, ServerInstruction, SessionMetaData, ThreadSenders,
 };
+use base64::engine::{general_purpose::STANDARD as BASE64_STANDARD, Engine as _};
 use insta::assert_snapshot;
 use std::net::{IpAddr, Ipv4Addr};
 use std::path::PathBuf;
@@ -2513,6 +2514,110 @@ fn left_clicks_sent_to_plugin(
         }
     }
     left_clicks
+}
+
+fn input_received_sent_to_plugin(
+    plugin_receiver: &Receiver<(PluginInstruction, ErrorContext)>,
+    plugin_id: u32,
+) -> usize {
+    let mut input_received = 0;
+    while let Ok((instruction, _)) = plugin_receiver.try_recv() {
+        if let PluginInstruction::Update(updates) = instruction {
+            input_received += updates
+                .iter()
+                .filter(|(pid, _, event)| {
+                    *pid == Some(plugin_id) && matches!(event, Event::InputReceived)
+                })
+                .count();
+        }
+    }
+    input_received
+}
+
+#[test]
+fn releasing_an_alt_click_is_not_reported_to_plugins_as_input() {
+    let size = Size {
+        cols: 121,
+        rows: 20,
+    };
+    let client_id = 1;
+    let (mut screen, plugin_receiver, _plugin_point) =
+        screen_with_an_unselectable_plugin_pane_in_the_first_of_two_tabs(size, client_id);
+    let terminal_pane = screen
+        .get_indexed_tab_mut(0)
+        .unwrap()
+        .get_pane_with_id(PaneId::Terminal(1))
+        .unwrap();
+    let terminal_point = Position::new(
+        (terminal_pane.y() + terminal_pane.rows() / 2) as i32,
+        (terminal_pane.x() + terminal_pane.cols() / 2) as u16,
+    );
+    let mut alt_release = MouseEvent::new_left_release_event(terminal_point);
+    alt_release.alt = true;
+
+    screen.handle_mouse_event(
+        MouseEvent::new_left_press_with_alt_event(terminal_point),
+        client_id,
+    );
+    assert_eq!(input_received_sent_to_plugin(&plugin_receiver, 7), 1);
+    screen.handle_mouse_event(alt_release, client_id);
+    assert_eq!(input_received_sent_to_plugin(&plugin_receiver, 7), 0);
+
+    screen.handle_mouse_event(MouseEvent::new_left_press_event(terminal_point), client_id);
+    assert_eq!(input_received_sent_to_plugin(&plugin_receiver, 7), 1);
+    screen.handle_mouse_event(
+        MouseEvent::new_left_release_event(terminal_point),
+        client_id,
+    );
+    assert_eq!(input_received_sent_to_plugin(&plugin_receiver, 7), 1);
+}
+
+#[test]
+fn a_plugin_without_a_pane_can_copy_to_the_clipboard() {
+    let size = Size {
+        cols: 121,
+        rows: 20,
+    };
+    let client_id = 1;
+    let plugin_id_without_a_pane = 999;
+    let mut mock_screen = MockScreen::new(size);
+    let screen_thread = mock_screen.run(None, vec![]);
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    let received_server_instructions = Arc::new(Mutex::new(vec![]));
+    let server_receiver = mock_screen.server_receiver.take().unwrap();
+    let server_thread = log_actions_in_thread!(
+        received_server_instructions,
+        ServerInstruction::KillSession,
+        server_receiver
+    );
+
+    for client_id in [client_id, client_id + 1] {
+        let _ = mock_screen
+            .to_screen
+            .send(ScreenInstruction::CopyTextToClipboard(
+                format!("copied for client {client_id}"),
+                plugin_id_without_a_pane,
+                client_id,
+            ));
+    }
+    std::thread::sleep(std::time::Duration::from_millis(100));
+    mock_screen.teardown(vec![server_thread, screen_thread]);
+
+    let output = received_server_instructions
+        .lock()
+        .unwrap()
+        .iter()
+        .filter_map(|instruction| match instruction {
+            ServerInstruction::Render(Some(outputs)) => {
+                outputs.get(&1).map(|payload| payload.ansi().to_owned())
+            },
+            _ => None,
+        })
+        .collect::<String>();
+    for client_id in [client_id, client_id + 1] {
+        let encoded = BASE64_STANDARD.encode(format!("copied for client {client_id}"));
+        assert!(output.contains(&format!("\u{1b}]52;c;{encoded}\u{1b}\\")));
+    }
 }
 
 #[test]

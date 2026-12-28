@@ -1,5 +1,5 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
-use std::path::{Path, PathBuf};
+use std::path::{Component, Path, PathBuf};
 use zellij_tile::prelude::*;
 
 macro_rules! path_char {
@@ -186,66 +186,31 @@ impl Link {
 
     fn handle_highlight_clicked(&self, matched_string: String, context: BTreeMap<String, String>) {
         let cwd = context.get(CWD_CONTEXT_KEY).map(String::as_str);
-        let (path_str, line_number) = parse_path_and_line(&matched_string);
-        let path_str = path_str.trim();
-
-        // tsc and MSBuild print locations as `src/app.ts(3,7)`. Try the path as
-        // printed first, so a file that really is named `notes(1)` still opens.
-        let found = self
-            .find_on_host(path_str, cwd)
-            .map(|(path, metadata)| (path, metadata, line_number))
-            .or_else(|| {
-                let (path_str, line) = split_paren_location(path_str)?;
-                self.find_on_host(path_str, cwd)
-                    .map(|(path, metadata)| (path, metadata, Some(line)))
-            });
-        let Some((absolute_path, metadata, line_number)) = found else {
-            return;
-        };
-
-        if metadata.is_dir() {
-            let mut args = BTreeMap::new();
-            let mut configuration = BTreeMap::new();
-            args.insert("open_directly".to_owned(), "true".to_owned());
-            configuration.insert("caller_cwd".to_owned(), absolute_path.display().to_string());
-            pipe_message_to_plugin(
-                MessageToPlugin::new("filepicker")
-                    .with_plugin_url("filepicker")
-                    .new_plugin_instance_should_have_pane_title(&format!(
-                        "Browse: {}",
-                        absolute_path.display()
-                    ))
-                    .new_plugin_instance_should_be_focused()
-                    .new_plugin_instance_should_have_cwd(absolute_path)
-                    .with_args(args)
-                    .with_plugin_config(configuration),
-            );
-        } else {
-            let mut file_to_open = FileToOpen::new(&absolute_path);
-            if let Some(line) = line_number {
-                file_to_open = file_to_open.with_line_number(line);
-            }
-            open_file_floating(file_to_open, None, BTreeMap::new());
+        if let Some(text) = self.clipboard_text(&matched_string, cwd, Path::new("/host")) {
+            copy_to_clipboard(text);
         }
     }
 
-    fn find_on_host(
+    fn clipboard_text(
         &self,
-        path_str: &str,
+        matched_string: &str,
         cwd: Option<&str>,
-    ) -> Option<(PathBuf, std::fs::Metadata)> {
+        host_root: &Path,
+    ) -> Option<String> {
+        let path_str = strip_line_suffix(matched_string).trim();
+
+        // tsc and MSBuild print locations as `src/app.ts(3,7)`. Try the path as
+        // printed first, so a file that really is named `notes(1)` still wins.
+        let absolute_path = self
+            .find_on_host(path_str, cwd, host_root)
+            .or_else(|| self.find_on_host(strip_paren_location(path_str)?, cwd, host_root))?;
+        Some(shell_quote(&absolute_path.display().to_string()))
+    }
+
+    fn find_on_host(&self, path_str: &str, cwd: Option<&str>, host_root: &Path) -> Option<PathBuf> {
         let expanded = expand_path(path_str, &self.env_vars);
-        let absolute_path = if expanded.starts_with('/') {
-            PathBuf::from(expanded)
-        } else if let Some(cwd) = cwd {
-            PathBuf::from(cwd).join(expanded)
-        } else {
-            PathBuf::from(expanded)
-        };
-        let host_path =
-            Path::new("/host").join(absolute_path.strip_prefix("/").unwrap_or(&absolute_path));
-        let metadata = std::fs::metadata(&host_path).ok()?;
-        Some((absolute_path, metadata))
+        let path = Path::new(cwd.unwrap_or_default()).join(expanded);
+        existing_absolute_path(&path, host_root)
     }
 
     fn set_all_highlights_for_pane(&self, pane_id: PaneId) {
@@ -297,7 +262,7 @@ fn link_highlight(pattern: String, context: BTreeMap<String, String>) -> RegexHi
         bold: false,
         italic: true,
         underline: true,
-        tooltip_text: Some("Open".to_string()),
+        tooltip_text: None,
     }
 }
 
@@ -413,42 +378,20 @@ fn expand_path(path: &str, env_vars: &BTreeMap<String, String>) -> String {
     result
 }
 
-fn parse_path_and_line(matched_string: &str) -> (&str, Option<usize>) {
-    let mut end = matched_string.len();
-    let mut numeric_segments: Vec<(usize, &str)> = Vec::new();
-
-    loop {
-        if end == 0 {
+fn strip_line_suffix(matched_string: &str) -> &str {
+    let mut path = matched_string;
+    while let Some((prefix, number)) = path.rsplit_once(':') {
+        if number.is_empty() || !number.bytes().all(|b| b.is_ascii_digit()) {
             break;
         }
-        let search_region = &matched_string[..end];
-        if let Some(colon_pos) = search_region.rfind(':') {
-            let segment = &matched_string[colon_pos + 1..end];
-            if !segment.is_empty() && segment.chars().all(|c| c.is_ascii_digit()) {
-                numeric_segments.push((colon_pos, segment));
-                end = colon_pos;
-            } else {
-                break;
-            }
-        } else {
-            break;
-        }
+        path = prefix;
     }
-
-    numeric_segments.reverse();
-
-    match numeric_segments.first() {
-        None => (matched_string, None),
-        Some(&(colon_pos, line_str)) => {
-            let path = &matched_string[..colon_pos];
-            (path, line_str.parse::<usize>().ok())
-        },
-    }
+    path
 }
 
-/// Splits a trailing `(line)` or `(line,col)` off a path, the way tsc and
-/// MSBuild print locations: `src/app.ts(3,7)` becomes `("src/app.ts", 3)`.
-fn split_paren_location(path: &str) -> Option<(&str, usize)> {
+/// Strips a trailing `(line)` or `(line,col)` off a path, the way tsc and
+/// MSBuild print locations: `src/app.ts(3,7)` becomes `src/app.ts`.
+fn strip_paren_location(path: &str) -> Option<&str> {
     let inner = path.strip_suffix(')')?;
     let open = inner.rfind('(')?;
     let (path, location) = (&inner[..open], &inner[open + 1..]);
@@ -459,7 +402,47 @@ fn split_paren_location(path: &str) -> Option<(&str, usize)> {
     if path.is_empty() || numbers.len() > 2 || !all_digits {
         return None;
     }
-    numbers[0].parse().ok().map(|line| (path, line))
+    Some(path)
+}
+
+fn existing_absolute_path(path: &Path, host_root: &Path) -> Option<PathBuf> {
+    if !path.is_absolute() {
+        return None;
+    }
+    let normalized = normalize_path(path);
+    let host_path = host_root.join(normalized.strip_prefix("/").ok()?);
+    std::fs::symlink_metadata(host_path).ok()?;
+    Some(normalized)
+}
+
+fn normalize_path(path: &Path) -> PathBuf {
+    let mut normalized = PathBuf::new();
+    for component in path.components() {
+        match component {
+            Component::CurDir => {},
+            Component::ParentDir => {
+                normalized.pop();
+            },
+            component => normalized.push(component),
+        }
+    }
+    normalized
+}
+
+fn shell_quote(path: &str) -> String {
+    if path.chars().all(is_shell_safe) {
+        path.to_owned()
+    } else {
+        format!("'{}'", path.replace('\'', r"'\''"))
+    }
+}
+
+fn is_shell_safe(character: char) -> bool {
+    if character.is_ascii() {
+        character.is_ascii_alphanumeric() || "/._-+,@%:=".contains(character)
+    } else {
+        !character.is_whitespace() && !character.is_control()
+    }
 }
 
 #[cfg(test)]
@@ -467,31 +450,16 @@ mod tests {
     use super::*;
 
     #[test]
-    fn parse_path_and_line_simple_path() {
-        let (path, line) = parse_path_and_line("src/main.rs");
-        assert_eq!(path, "src/main.rs");
-        assert_eq!(line, None);
-    }
-
-    #[test]
-    fn parse_path_and_line_with_line_number() {
-        let (path, line) = parse_path_and_line("src/main.rs:42");
-        assert_eq!(path, "src/main.rs");
-        assert_eq!(line, Some(42));
-    }
-
-    #[test]
-    fn parse_path_and_line_with_line_and_col() {
-        let (path, line) = parse_path_and_line("src/main.rs:42:10");
-        assert_eq!(path, "src/main.rs");
-        assert_eq!(line, Some(42));
-    }
-
-    #[test]
-    fn parse_path_and_line_no_trailing_number() {
-        let (path, line) = parse_path_and_line("src/main.rs:");
-        assert_eq!(path, "src/main.rs:");
-        assert_eq!(line, None);
+    fn strip_line_suffix_cases() {
+        for (matched, path) in [
+            ("src/main.rs", "src/main.rs"),
+            ("src/main.rs:42", "src/main.rs"),
+            ("src/main.rs:42:10", "src/main.rs"),
+            ("src/main.rs:", "src/main.rs:"),
+            ("src/a:b.rs:7", "src/a:b.rs"),
+        ] {
+            assert_eq!(strip_line_suffix(matched), path);
+        }
     }
 
     #[test]
@@ -800,19 +768,143 @@ mod tests {
         let pattern = dir_entries_pattern(&["src".to_owned()]).unwrap();
         let found = collect_matches(&pattern, "src/app.ts(3,7): error TS2322: oops");
         assert_eq!(found, vec!["src/app.ts(3,7)"]);
-        assert_eq!(split_paren_location(&found[0]), Some(("src/app.ts", 3)));
+        assert_eq!(strip_paren_location(&found[0]), Some("src/app.ts"));
     }
 
     #[test]
-    fn split_paren_location_cases() {
-        assert_eq!(split_paren_location("a.ts(12)"), Some(("a.ts", 12)));
-        assert_eq!(split_paren_location("a.ts(12,4)"), Some(("a.ts", 12)));
-        assert_eq!(split_paren_location("app/(protected)"), None);
-        assert_eq!(split_paren_location("notes(draft)"), None);
-        assert_eq!(split_paren_location("a.ts(1,2,3)"), None);
-        assert_eq!(split_paren_location("a.ts(,3)"), None);
-        assert_eq!(split_paren_location("(3,7)"), None);
-        assert_eq!(split_paren_location("a.ts"), None);
+    fn strip_paren_location_cases() {
+        assert_eq!(strip_paren_location("a.ts(12)"), Some("a.ts"));
+        assert_eq!(strip_paren_location("a.ts(12,4)"), Some("a.ts"));
+        assert_eq!(strip_paren_location("app/(protected)"), None);
+        assert_eq!(strip_paren_location("notes(draft)"), None);
+        assert_eq!(strip_paren_location("a.ts(1,2,3)"), None);
+        assert_eq!(strip_paren_location("a.ts(,3)"), None);
+        assert_eq!(strip_paren_location("(3,7)"), None);
+        assert_eq!(strip_paren_location("a.ts"), None);
+    }
+
+    #[test]
+    fn normalize_path_cases() {
+        for (path, normalized) in [
+            ("/home/u/./src/", "/home/u/src"),
+            ("/home/u/a/../b", "/home/u/b"),
+            ("/home/u/.", "/home/u"),
+            ("/home/u/..", "/home"),
+            ("/../../etc", "/etc"),
+            ("/..", "/"),
+            ("/", "/"),
+        ] {
+            assert_eq!(
+                normalize_path(Path::new(path)).to_str(),
+                Some(normalized),
+                "{path}"
+            );
+        }
+    }
+
+    #[test]
+    fn safe_paths_are_not_quoted() {
+        for path in [
+            "/",
+            "/srv/app-1/a_b+c,d@e%f:g=h.rs",
+            "/home/u/\u{9805}\u{76ee}/\u{6a94}\u{6848}.txt",
+            "/home/u/Cafe\u{301}.md",
+            "/home/u/\u{1f680}.rs",
+        ] {
+            assert_eq!(shell_quote(path), path);
+        }
+    }
+
+    #[test]
+    fn unsafe_paths_are_single_quoted() {
+        for path in [
+            "/tmp/a b",
+            "/tmp/$HOME",
+            "/tmp/(x)",
+            "/tmp/[id]",
+            "/tmp/~x",
+            "/tmp/#x",
+            "/tmp/!x",
+            "/tmp/a&b",
+            "/tmp/a\"b",
+            "/tmp/a\\b",
+            "/tmp/a\nb",
+            "/tmp/\u{3000}",
+        ] {
+            assert_eq!(shell_quote(path), format!("'{path}'"));
+        }
+        assert_eq!(shell_quote("/tmp/it's"), r"'/tmp/it'\''s'");
+    }
+
+    #[test]
+    fn link_highlights_have_no_tooltip() {
+        let highlight = link_highlight(FILE_PATH_REGEX.to_owned(), BTreeMap::new());
+        assert_eq!(highlight.tooltip_text, None);
+        assert!(highlight.on_hover && highlight.italic && highlight.underline);
+    }
+
+    fn empty_test_dir(name: &str) -> PathBuf {
+        let dir = std::env::temp_dir().join(format!("zellij_link_{name}_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        std::fs::create_dir_all(&dir).unwrap();
+        dir
+    }
+
+    #[test]
+    fn only_existing_absolute_paths_are_found() {
+        let root = empty_test_dir("existing");
+        std::fs::write(root.join("file.txt"), "").unwrap();
+        let find = |path: &str| existing_absolute_path(Path::new(path), &root);
+
+        assert_eq!(find("/file.txt"), Some(PathBuf::from("/file.txt")));
+        assert_eq!(
+            find("/missing/../file.txt"),
+            Some(PathBuf::from("/file.txt"))
+        );
+        assert_eq!(find("/missing"), None);
+        assert_eq!(find("/file.txt/../missing"), None);
+        assert_eq!(find("file.txt"), None);
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[cfg(unix)]
+    #[test]
+    fn a_symlink_without_a_reachable_target_exists() {
+        let root = empty_test_dir("dangling");
+        std::os::unix::fs::symlink("/no/such/target", root.join("dangling")).unwrap();
+
+        assert_eq!(
+            existing_absolute_path(Path::new("/dangling"), &root),
+            Some(PathBuf::from("/dangling"))
+        );
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn clipboard_text_is_the_quoted_absolute_path_without_location() {
+        let dir = empty_test_dir("clipboard");
+        std::fs::create_dir(dir.join("src")).unwrap();
+        for name in ["src/main.rs", "src/app.ts", "notes(1)", "notes", "a b"] {
+            std::fs::write(dir.join(name), "").unwrap();
+        }
+        let cwd = dir.to_str().unwrap();
+        let link = Link::default();
+        let copy =
+            |matched: &str, cwd: Option<&str>| link.clipboard_text(matched, cwd, Path::new("/"));
+
+        for (matched, copied) in [
+            ("./src/main.rs:42:10", format!("{cwd}/src/main.rs")),
+            ("src/app.ts(3,7)", format!("{cwd}/src/app.ts")),
+            ("./src/", format!("{cwd}/src")),
+            ("notes(1)", format!("'{cwd}/notes(1)'")),
+            ("notes(2)", format!("{cwd}/notes")),
+            ("a b", format!("'{cwd}/a b'")),
+        ] {
+            assert_eq!(copy(matched, Some(cwd)), Some(copied), "{matched}");
+        }
+        assert_eq!(copy("./missing", Some(cwd)), None);
+        assert_eq!(copy("src/main.rs", None), None);
+        let _ = std::fs::remove_dir_all(&dir);
     }
 
     #[test]

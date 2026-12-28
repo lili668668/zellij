@@ -953,7 +953,7 @@ pub enum ScreenInstruction {
         PaneId,
         Option<NotificationEnd>,
     ),
-    CopyTextToClipboard(String, u32), // String - text to copy, u32 - plugin_id
+    CopyTextToClipboard(String, u32, ClientId), // String - text to copy, u32 - plugin_id, ClientId - acting client
     MovePaneWithPaneId(PaneId),
     MovePaneWithPaneIdInDirection(PaneId, Direction),
     ClearScreenForPaneId(PaneId),
@@ -15468,21 +15468,25 @@ pub(crate) fn screen_thread_main(
                     screen.log_and_report_session_state()?;
                 }
             },
-            ScreenInstruction::CopyTextToClipboard(text, plugin_id) => {
+            ScreenInstruction::CopyTextToClipboard(text, plugin_id, client_id) => {
                 let plugin_pane_id = PaneId::Plugin(plugin_id);
-                let all_tabs = screen.get_tabs_mut();
-                for tab in all_tabs.values_mut() {
-                    if tab.has_pane_with_pid(&plugin_pane_id) {
-                        tab.copy_text_to_clipboard(&text)
-                            .with_context(|| {
-                                format!(
-                                    "failed to copy text to clipboard from plugin {}",
-                                    plugin_id
-                                )
-                            })
-                            .non_fatal();
-                        break;
-                    }
+                let target_tab = screen
+                    .tabs
+                    .values()
+                    .find(|tab| tab.has_pane_with_pid(&plugin_pane_id))
+                    .or_else(|| screen.get_active_tab(client_id).ok())
+                    .or_else(|| screen.tabs.values().next());
+                match target_tab {
+                    Some(tab) => tab
+                        .copy_text_to_clipboard(&text)
+                        .with_context(|| {
+                            format!("failed to copy text to clipboard from plugin {}", plugin_id)
+                        })
+                        .non_fatal(),
+                    None => log::error!(
+                        "failed to copy text to clipboard from plugin {}: there are no tabs",
+                        plugin_id
+                    ),
                 }
                 screen.render(None)?;
             },

@@ -12535,6 +12535,48 @@ fn test_alt_left_click_toggles_pane_group() {
 }
 
 #[test]
+fn releasing_an_alt_left_click_keeps_the_clipboard_message() {
+    let size = Size {
+        cols: 121,
+        rows: 20,
+    };
+    let client_id = 1;
+    let mut tab = create_new_tab(size, ModeInfo::default());
+    let position = Position::new(5, 30);
+    let mut alt_release = MouseEvent::new_left_release_event(position);
+    alt_release.alt = true;
+
+    for release in [alt_release, MouseEvent::new_left_release_event(position)] {
+        tab.handle_mouse_event(
+            &MouseEvent::new_left_press_with_alt_event(position),
+            client_id,
+        )
+        .unwrap();
+        let effect = tab.handle_mouse_event(&release, client_id).unwrap();
+        assert!(effect.leave_clipboard_message);
+    }
+}
+
+#[test]
+fn releasing_a_left_click_clears_the_clipboard_message() {
+    let size = Size {
+        cols: 121,
+        rows: 20,
+    };
+    let client_id = 1;
+    let mut tab = create_new_tab(size, ModeInfo::default());
+    let position = Position::new(5, 30);
+
+    tab.handle_mouse_event(&MouseEvent::new_left_press_event(position), client_id)
+        .unwrap();
+    let effect = tab
+        .handle_mouse_event(&MouseEvent::new_left_release_event(position), client_id)
+        .unwrap();
+
+    assert!(!effect.leave_clipboard_message);
+}
+
+#[test]
 fn test_alt_left_drag_adds_panes_to_group() {
     let size = Size {
         cols: 121,
