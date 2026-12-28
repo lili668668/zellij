@@ -1,5 +1,6 @@
 use super::fixtures::*;
 use super::harness::{Bar, Report};
+use crate::compact_bar::keybind_utils::KeybindProcessor;
 use insta::assert_snapshot;
 use zellij_tile::prelude::*;
 
@@ -123,6 +124,61 @@ fn status_bar_click_regions() {
 }
 
 #[test]
+fn every_preset_lists_each_mode_with_named_actions() {
+    for preset in [Preset::Default, Preset::UnlockFirst] {
+        for mode in ALL_MODES {
+            let entries = preset_entries(preset, mode);
+            assert_eq!(
+                entries.is_empty(),
+                mode == InputMode::Prompt,
+                "{:?} {:?}: {:?}",
+                preset,
+                mode,
+                entries
+            );
+            assert!(
+                !entries.iter().any(|entry| entry.contains("Other action")),
+                "{:?} {:?}: {:?}",
+                preset,
+                mode,
+                entries
+            );
+        }
+    }
+}
+
+#[test]
+fn unlock_first_lists_the_modes_in_normal_and_not_in_pane() {
+    let normal = preset_entries(Preset::UnlockFirst, InputMode::Normal);
+    for entry in ["<t> - Tab", "<o> - Session", "<m> - Move"] {
+        assert!(normal.contains(&entry.to_owned()), "{:?}", normal);
+    }
+    let pane = preset_entries(Preset::UnlockFirst, InputMode::Pane);
+    for key in ["<t>", "<o>", "<m>"] {
+        assert!(
+            !pane.iter().any(|entry| entry.starts_with(key)),
+            "{:?}",
+            pane
+        );
+    }
+    assert!(pane.contains(&"<p> - Normal mode".to_owned()), "{:?}", pane);
+}
+
+fn preset_entries(preset: Preset, mode: InputMode) -> Vec<String> {
+    let scene = Scene::default().with(|s| {
+        s.preset = preset;
+        s.mode = mode;
+        if preset == Preset::UnlockFirst {
+            s.base_mode = Some(InputMode::Locked);
+        }
+    });
+    KeybindProcessor::get_tooltip_entries(&scene.mode_info(), mode)
+        .iter()
+        .map(|entry| format!("{} - {}", entry.key_text(), entry.description))
+        .collect()
+}
+
+#[test]
 fn compact_tooltip_click_regions() {
     let mut report = Report::new();
     for mode in [InputMode::Resize, InputMode::Pane] {
@@ -135,7 +191,7 @@ fn compact_tooltip_click_regions() {
         s.mode = InputMode::Normal;
     });
     let mut bar = Bar::compact_tooltip(scene);
-    report.add("Normal", bar.screen_and_columns(3, 200));
+    report.add("Normal", bar.screen_and_columns(12, 200));
     assert_snapshot!(report.finish());
 }
 

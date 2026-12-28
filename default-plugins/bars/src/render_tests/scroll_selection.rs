@@ -190,14 +190,36 @@ fn the_tooltip_follows_the_selection() {
     );
     for mode in [InputMode::Scroll, InputMode::Search] {
         for (kind, _) in SELECTIONS {
+            let selecting = scene(Preset::Default, mode, Some(kind));
+            let entries: Vec<String> = Bar::compact_tooltip(selecting)
+                .text_rows(40, 80)
+                .into_iter()
+                .map(|row| row.split_whitespace().collect::<Vec<_>>().join(" "))
+                .filter(|row| !row.is_empty())
+                .collect();
             assert_eq!(
-                tooltip(scene(Preset::Default, mode, Some(kind))),
+                entries[..5],
                 [
                     "<y> - Copy",
                     "<ENTER> - Copy and exit",
                     "<ESC> - Cancel selection",
+                    "<hjkl>/<←↓↑→> - Move cursor",
+                    "<v>/<V> - Select",
                 ]
             );
+            for listed_once in ["<y>", "<ENTER>", "<ESC>"] {
+                assert_eq!(
+                    entries
+                        .iter()
+                        .filter(|entry| entry.contains(listed_once))
+                        .count(),
+                    1,
+                    "{:?}",
+                    entries
+                );
+            }
+            assert!(!entries.iter().any(|entry| entry.contains("<yy>")));
+            assert_eq!(entries.last().unwrap(), "<Ctrl a> <s> - Back");
         }
     }
 }
@@ -302,6 +324,8 @@ fn the_hints_name_the_keys_the_user_bound() {
                 "<Alt c> - Copy",
                 "<q> - Copy and exit",
                 "<z> - Cancel selection",
+                "<m> - Move cursor",
+                "<t> - Select",
             ]
         );
     }

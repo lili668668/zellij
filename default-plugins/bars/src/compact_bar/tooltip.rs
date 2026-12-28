@@ -1,10 +1,176 @@
 use crate::click_actions::ClickRegion;
-use crate::compact_bar::keybind_utils::{KeybindProcessor, TooltipEntry, PRESSED_KEY_SEPARATOR};
+use crate::compact_bar::action_types::clipped;
+use crate::compact_bar::keybind_utils::{
+    is_ribbon_mode, KeybindProcessor, TooltipEntry, TooltipKeyChunk, BACK_DESCRIPTION,
+    PRESSED_KEY_SEPARATOR,
+};
 use crate::painting::highlight_pending_prefix;
 use crate::status_bar::is_prefix_pending;
 use zellij_tile::graphemes::display_width;
 use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
+
+const COLUMN_GAP: usize = 2;
+const NARROWEST_DESCRIPTION: usize = 3;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct TableSpace {
+    pub entry_rows: usize,
+    pub cols: usize,
+}
+
+struct TableColumn {
+    x: usize,
+    rows: Vec<Option<TooltipEntry>>,
+    key_width: usize,
+    width: usize,
+}
+
+impl TableColumn {
+    fn new(x: usize, rows: Vec<Option<TooltipEntry>>, more_label: &str) -> Self {
+        let mut key_width = 1;
+        let mut description_width = 1;
+        for entry in rows.iter().flatten() {
+            key_width = key_width.max(display_width(&entry.key_text()));
+            description_width =
+                description_width.max(display_width(&format!("- {}", entry.description)));
+        }
+        let mut width = key_width + 1 + description_width;
+        if rows.iter().any(Option::is_none) {
+            width = width.max(display_width(more_label));
+        }
+        TableColumn {
+            x,
+            rows,
+            key_width,
+            width,
+        }
+    }
+}
+
+struct TableLayout {
+    columns: Vec<TableColumn>,
+    more_label: String,
+}
+
+impl TableLayout {
+    fn fit(entries: Vec<TooltipEntry>, space: TableSpace) -> Self {
+        if entries.len() > space.entry_rows {
+            let two_columns = Self::arrange(entries.clone(), space.entry_rows, 2);
+            if two_columns.width() <= space.cols {
+                return two_columns;
+            }
+        }
+        let mut one_column = Self::arrange(entries, space.entry_rows, 1);
+        if one_column.width() > space.cols {
+            one_column.clip(space.cols);
+        }
+        one_column
+    }
+
+    fn arrange(mut entries: Vec<TooltipEntry>, entry_rows: usize, column_count: usize) -> Self {
+        let capacity = entry_rows.saturating_mul(column_count);
+        let mut more_label = String::new();
+        let rows: Vec<Option<TooltipEntry>> = if entries.len() <= capacity {
+            entries.into_iter().map(Some).collect()
+        } else {
+            let back = if entries
+                .last()
+                .is_some_and(|entry| entry.description == BACK_DESCRIPTION)
+            {
+                entries.pop()
+            } else {
+                None
+            };
+            let shows_more = capacity > usize::from(back.is_some());
+            let shown = capacity
+                .saturating_sub(usize::from(back.is_some()) + usize::from(shows_more))
+                .min(entries.len());
+            more_label = format!("… +{} more", entries.len() - shown);
+            entries.truncate(shown);
+            entries
+                .into_iter()
+                .map(Some)
+                .chain(shows_more.then_some(None))
+                .chain(back.map(Some))
+                .take(capacity)
+                .collect()
+        };
+        let mut columns: Vec<TableColumn> = vec![];
+        let mut x = 0;
+        for column_rows in rows.chunks(entry_rows.max(1)) {
+            let column = TableColumn::new(x, column_rows.to_vec(), &more_label);
+            x += column.width + COLUMN_GAP;
+            columns.push(column);
+        }
+        TableLayout {
+            columns,
+            more_label,
+        }
+    }
+
+    fn clip(&mut self, max_width: usize) {
+        self.more_label = clipped(&self.more_label, max_width);
+        for column in &mut self.columns {
+            let longest_key = max_width.saturating_sub(NARROWEST_DESCRIPTION + 1).max(1);
+            let key_width = column.key_width.min(longest_key);
+            let longest_description = max_width.saturating_sub(key_width + 1);
+            let mut rows = std::mem::take(&mut column.rows);
+            for entry in rows.iter_mut().flatten() {
+                clip_keys(entry, longest_key);
+                entry.description =
+                    clipped(&entry.description, longest_description.saturating_sub(2));
+            }
+            *column = TableColumn::new(column.x, rows, &self.more_label);
+        }
+    }
+
+    fn width(&self) -> usize {
+        self.columns
+            .last()
+            .map(|column| column.x + column.width)
+            .unwrap_or(0)
+    }
+
+    fn row_count(&self) -> usize {
+        self.columns
+            .iter()
+            .map(|column| column.rows.len())
+            .max()
+            .unwrap_or(0)
+    }
+
+    fn origin(&self, rows: usize, cols: usize) -> (usize, usize) {
+        (
+            cols.saturating_sub(self.width()) / 2,
+            rows.saturating_sub(self.row_count() + 1) / 2,
+        )
+    }
+}
+
+fn clip_keys(entry: &mut TooltipEntry, max_width: usize) {
+    if display_width(&entry.key_text()) <= max_width {
+        return;
+    }
+    let mut room = max_width.saturating_sub(1);
+    for chunk in &mut entry.chunks {
+        let width = display_width(&chunk.text);
+        if width <= room {
+            room -= width;
+        } else {
+            chunk.text.clear();
+            room = 0;
+        }
+    }
+    entry.chunks.push(TooltipKeyChunk::plain("…"));
+}
+
+fn table_space(rows: usize, cols: usize) -> TableSpace {
+    TableSpace {
+        entry_rows: rows.saturating_sub(1),
+        cols,
+    }
+}
 
 #[derive(Debug, Clone, PartialEq)]
 pub struct TooltipRegion {
@@ -148,20 +314,10 @@ impl<'a> TooltipRenderer<'a> {
         (header, components, max_columns)
     }
 
-    fn table_widths(entries: &[TooltipEntry]) -> (usize, usize) {
-        let mut key_width = 0;
-        let mut action_width = 0;
-        for entry in entries {
-            key_width = key_width.max(display_width(&entry.key_text()));
-            action_width = action_width.max(display_width(&format!("- {}", entry.description)));
-        }
-        (key_width, action_width)
-    }
-
     pub fn regions(&self, rows: usize, cols: usize) -> Vec<TooltipRegion> {
         let current_mode = self.mode_info.mode;
         let mut regions = vec![];
-        if current_mode == InputMode::Normal {
+        if is_ribbon_mode(self.mode_info, current_mode) {
             let (_, components, tooltip_columns) = self.normal_components(current_mode);
             let base_x = cols.saturating_sub(tooltip_columns) / 2;
             let base_y = rows.saturating_sub(1) / 2;
@@ -197,37 +353,35 @@ impl<'a> TooltipRenderer<'a> {
                 }
             }
         } else {
-            let entries = self.entries(current_mode);
-            if entries.is_empty() {
-                return regions;
-            }
-            let (key_width, action_width) = Self::table_widths(&entries);
-            let total_width = key_width + action_width + 1;
-            let tooltip_rows = entries.len() + 1;
-            let base_x = cols.saturating_sub(total_width) / 2;
-            let base_y = rows.saturating_sub(tooltip_rows) / 2;
-            let key_column_width = key_width.max(1);
-            for (index, entry) in entries.iter().enumerate() {
-                let row = base_y + 1 + index;
-                for (chunk_start, chunk_end, chunk) in entry.column_ranges() {
-                    if let Some(actions) = &chunk.actions {
+            let layout = TableLayout::fit(self.entries(current_mode), table_space(rows, cols));
+            let (base_x, base_y) = layout.origin(rows, cols);
+            for column in &layout.columns {
+                let column_x = base_x + column.x;
+                for (index, entry) in column.rows.iter().enumerate() {
+                    let Some(entry) = entry else {
+                        continue;
+                    };
+                    let row = base_y + 1 + index;
+                    for (chunk_start, chunk_end, chunk) in entry.column_ranges() {
+                        if let Some(actions) = &chunk.actions {
+                            regions.push(TooltipRegion {
+                                row,
+                                region: ClickRegion::new(
+                                    column_x + chunk_start,
+                                    column_x + chunk_end,
+                                    actions.clone(),
+                                ),
+                            });
+                        }
+                    }
+                    if let Some(actions) = entry.description_actions() {
+                        let start = column_x + column.key_width + 1;
+                        let end = start + display_width(&format!("- {}", entry.description));
                         regions.push(TooltipRegion {
                             row,
-                            region: ClickRegion::new(
-                                base_x + chunk_start,
-                                base_x + chunk_end,
-                                actions.clone(),
-                            ),
+                            region: ClickRegion::new(start, end, actions),
                         });
                     }
-                }
-                if let Some(actions) = entry.description_actions() {
-                    let start = base_x + key_column_width + 1;
-                    let end = start + display_width(&format!("- {}", entry.description));
-                    regions.push(TooltipRegion {
-                        row,
-                        region: ClickRegion::new(start, end, actions),
-                    });
                 }
             }
         }
@@ -237,7 +391,7 @@ impl<'a> TooltipRenderer<'a> {
     pub fn render(&self, rows: usize, cols: usize, hovered: Option<&Vec<Action>>) {
         let current_mode = self.mode_info.mode;
 
-        if current_mode == InputMode::Normal {
+        if is_ribbon_mode(self.mode_info, current_mode) {
             let (header, components, tooltip_columns) = self.normal_components(current_mode);
             let base_x = cols.saturating_sub(tooltip_columns) / 2;
             let base_y = rows.saturating_sub(1) / 2;
@@ -301,74 +455,99 @@ impl<'a> TooltipRenderer<'a> {
                 ));
             }
         } else {
-            let (table, tooltip_rows, tooltip_columns) =
-                self.other_mode_tooltip(current_mode, hovered);
-            let base_x = cols.saturating_sub(tooltip_columns) / 2;
-            let base_y = rows.saturating_sub(tooltip_rows) / 2;
-            crate::output::emit(&serialize_table_with_coordinates(
-                &table,
-                self.origin.0 + base_x,
-                self.origin.1 + base_y,
-                None,
-                None,
-            ));
+            let entries = self.entries(current_mode);
+            if entries.is_empty() {
+                let text = self.text_without_entries();
+                let base_x = cols.saturating_sub(display_width(&text)) / 2;
+                let table = Table::new()
+                    .add_row(vec![" ".to_owned(); 2])
+                    .add_styled_row(vec![Text::from(text).color_all(0)]);
+                let base_y = rows.saturating_sub(2) / 2;
+                crate::output::emit(&serialize_table_with_coordinates(
+                    &table,
+                    self.origin.0 + base_x,
+                    self.origin.1 + base_y,
+                    None,
+                    None,
+                ));
+            } else {
+                let layout = TableLayout::fit(entries, table_space(rows, cols));
+                let (base_x, base_y) = layout.origin(rows, cols);
+                for column in &layout.columns {
+                    self.render_column(
+                        column,
+                        &layout.more_label,
+                        self.origin.0 + base_x + column.x,
+                        self.origin.1 + base_y,
+                        hovered,
+                    );
+                }
+            }
         }
     }
 
-    pub fn calculate_dimensions(&self, current_mode: InputMode) -> (usize, usize) {
-        match current_mode {
-            InputMode::Normal => {
-                let (_, _, tooltip_cols) = self.normal_components(current_mode);
-                (1, tooltip_cols)
-            },
-            _ => {
-                let (_, tooltip_rows, tooltip_cols) = self.other_mode_tooltip(current_mode, None);
-                (tooltip_rows + 1, tooltip_cols)
-            },
-        }
-    }
-
-    fn other_mode_tooltip(
+    pub fn calculate_dimensions(
         &self,
         current_mode: InputMode,
-        hovered: Option<&Vec<Action>>,
-    ) -> (Table, usize, usize) {
+        space: TableSpace,
+    ) -> (usize, usize) {
+        if is_ribbon_mode(self.mode_info, current_mode) {
+            let (_, _, tooltip_cols) = self.normal_components(current_mode);
+            return (1, tooltip_cols);
+        }
         let entries = self.entries(current_mode);
-
-        let mut table = Table::new().add_row(vec![" ".to_owned(); 2]);
-        let mut row_count = 1;
-
         if entries.is_empty() {
-            let tooltip_text = match self.mode_info.mode {
-                InputMode::EnterSearch => "Entering search term...".to_owned(),
-                InputMode::RenameTab => "Renaming tab...".to_owned(),
-                InputMode::RenamePane => "Renaming pane...".to_owned(),
-                InputMode::RenameSession => "Renaming session...".to_owned(),
-                _ => {
-                    format!("{:?}", self.mode_info.mode)
-                },
-            };
-            let total_width = display_width(&tooltip_text);
-            table = table.add_styled_row(vec![Text::from(tooltip_text).color_all(0)]);
-            row_count += 1;
-            (table, row_count, total_width)
-        } else {
-            let (key_width, action_width) = Self::table_widths(&entries);
-            for entry in entries.iter() {
-                let description = Text::from(format!("- {}", entry.description));
-                let description = if is_hovered(hovered, &entry.description_actions()) {
-                    description.selected()
-                } else {
-                    description
-                };
-                let (key, _) = styled_key_text(entry.key_text(), entry, 0, hovered);
-                let key = highlight_pending_prefix(key, is_prefix_pending(self.mode_info));
-                table = table.add_styled_row(vec![key, description]);
-                row_count += 1;
-            }
+            return (3, display_width(&self.text_without_entries()));
+        }
+        let layout = TableLayout::fit(entries, space);
+        (layout.row_count() + 2, layout.width())
+    }
 
-            let total_width = key_width + action_width + 1;
-            (table, row_count, total_width)
+    fn text_without_entries(&self) -> String {
+        match self.mode_info.mode {
+            InputMode::EnterSearch => "Entering search term...".to_owned(),
+            InputMode::RenameTab => "Renaming tab...".to_owned(),
+            InputMode::RenamePane => "Renaming pane...".to_owned(),
+            InputMode::RenameSession => "Renaming session...".to_owned(),
+            _ => format!("{:?}", self.mode_info.mode),
+        }
+    }
+
+    fn render_column(
+        &self,
+        column: &TableColumn,
+        more_label: &str,
+        x: usize,
+        y: usize,
+        hovered: Option<&Vec<Action>>,
+    ) {
+        let mut table = Table::new().add_row(vec![" ".to_owned(); 2]);
+        for entry in &column.rows {
+            let Some(entry) = entry else {
+                table = table.add_row(vec![" ".to_owned(); 2]);
+                continue;
+            };
+            let description = Text::from(format!("- {}", entry.description));
+            let description = if is_hovered(hovered, &entry.description_actions()) {
+                description.selected()
+            } else {
+                description
+            };
+            let (key, _) = styled_key_text(entry.key_text(), entry, 0, hovered);
+            let key = highlight_pending_prefix(key, is_prefix_pending(self.mode_info));
+            table = table.add_styled_row(vec![key, description]);
+        }
+        crate::output::emit(&serialize_table_with_coordinates(&table, x, y, None, None));
+        for (index, entry) in column.rows.iter().enumerate() {
+            if entry.is_none() {
+                crate::output::emit(&serialize_text_with_coordinates(
+                    &Text::from(more_label).color_all(0),
+                    x,
+                    y + 1 + index,
+                    None,
+                    None,
+                ));
+            }
         }
     }
 }
@@ -376,6 +555,11 @@ impl<'a> TooltipRenderer<'a> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    const UNBOUNDED_SPACE: TableSpace = TableSpace {
+        entry_rows: usize::MAX,
+        cols: usize::MAX,
+    };
 
     fn key(bare_key: BareKey) -> KeyWithModifier {
         KeyWithModifier::new(bare_key)
@@ -433,6 +617,154 @@ mod tests {
         }
     }
 
+    fn function_keys_mode_info(key_count: u8) -> ModeInfo {
+        let back = vec![Action::SwitchToMode {
+            input_mode: InputMode::Normal,
+        }];
+        ModeInfo {
+            mode: InputMode::Session,
+            base_mode: Some(InputMode::Normal),
+            keybinds: vec![(
+                InputMode::Session,
+                (1..=key_count)
+                    .map(|index| {
+                        let run = Action::Run {
+                            command: actions::RunCommandAction {
+                                command: format!("tool{:02}", index - 1).into(),
+                                ..Default::default()
+                            },
+                            near_current_pane: false,
+                            no_focus: false,
+                        };
+                        (key(BareKey::F(index)), vec![run])
+                    })
+                    .chain([(key(BareKey::Esc), back)])
+                    .collect(),
+            )],
+            ..Default::default()
+        }
+    }
+
+    fn screen_lines(layout: &TableLayout) -> Vec<Vec<String>> {
+        layout
+            .columns
+            .iter()
+            .map(|column| {
+                column
+                    .rows
+                    .iter()
+                    .map(|entry| match entry {
+                        Some(entry) => entry.description.clone(),
+                        None => layout.more_label.clone(),
+                    })
+                    .collect()
+            })
+            .collect()
+    }
+
+    fn fitted(key_count: u8, entry_rows: usize, cols: usize) -> Vec<Vec<String>> {
+        let mode_info = function_keys_mode_info(key_count);
+        let entries = KeybindProcessor::get_tooltip_entries(&mode_info, InputMode::Session);
+        screen_lines(&TableLayout::fit(entries, TableSpace { entry_rows, cols }))
+    }
+
+    #[test]
+    fn a_short_space_takes_a_second_column_and_fills_the_first_one_first() {
+        assert_eq!(fitted(4, 5, 80).len(), 1);
+        assert_eq!(
+            fitted(4, 3, 80),
+            [
+                vec!["Run tool00", "Run tool01", "Run tool02"],
+                vec!["Run tool03", "Back"],
+            ]
+        );
+    }
+
+    #[test]
+    fn what_does_not_fit_is_counted_above_the_way_back() {
+        assert_eq!(
+            fitted(9, 3, 80),
+            [
+                vec!["Run tool00", "Run tool01", "Run tool02"],
+                vec!["Run tool03", "… +5 more", "Back"],
+            ]
+        );
+        assert_eq!(
+            fitted(9, 4, 20),
+            [vec!["Run tool00", "Run tool01", "… +7 more", "Back"]]
+        );
+        let mut mode_info = function_keys_mode_info(9);
+        mode_info.keybinds[0].1.pop();
+        let entries = KeybindProcessor::get_tooltip_entries(&mode_info, InputMode::Session);
+        let layout = TableLayout::fit(
+            entries,
+            TableSpace {
+                entry_rows: 4,
+                cols: 20,
+            },
+        );
+        assert_eq!(
+            screen_lines(&layout),
+            [vec!["Run tool00", "Run tool01", "Run tool02", "… +6 more"]]
+        );
+    }
+
+    #[test]
+    fn a_tiny_space_is_never_overrun() {
+        let mode_info = function_keys_mode_info(9);
+        let renderer = TooltipRenderer::new(&mode_info);
+        for rows in 0..6 {
+            for cols in 0..30 {
+                let entries = KeybindProcessor::get_tooltip_entries(&mode_info, InputMode::Session);
+                let layout = TableLayout::fit(entries, table_space(rows, cols));
+                assert!(layout.row_count() <= rows.saturating_sub(1));
+                renderer.render(rows, cols, None);
+                for region in renderer.regions(rows, cols) {
+                    assert!(region.row < rows, "{}x{}: {:?}", rows, cols, region);
+                }
+                crate::output::take_captured();
+            }
+        }
+    }
+
+    #[test]
+    fn regions_of_the_second_column_start_after_the_first_one() {
+        let mode_info = function_keys_mode_info(4);
+        let renderer = TooltipRenderer::new(&mode_info);
+        let space = TableSpace {
+            entry_rows: 3,
+            cols: 80,
+        };
+        let (rows, cols) = renderer.calculate_dimensions(InputMode::Session, space);
+        assert_eq!(rows, 5);
+        let regions = renderer.regions(4, cols);
+        let first_column: Vec<&TooltipRegion> =
+            regions.iter().filter(|r| r.region.start == 0).collect();
+        assert_eq!(first_column.len(), 3);
+        let back = vec![Action::SwitchToMode {
+            input_mode: InputMode::Normal,
+        }];
+        let back_regions: Vec<&TooltipRegion> = regions
+            .iter()
+            .filter(|r| r.region.actions == back)
+            .collect();
+        let second_column_start = "<F1> - Run tool00".len() + COLUMN_GAP;
+        assert_eq!(back_regions[0].row, 2);
+        assert_eq!(back_regions[0].region.start, second_column_start);
+        assert_eq!(
+            tooltip_region_at(&regions, 2, second_column_start).map(|r| &r.actions),
+            Some(&back)
+        );
+        assert_eq!(
+            back_regions[1].region.start,
+            second_column_start + "<ESC> ".len()
+        );
+        assert_eq!(
+            back_regions[1].region.end,
+            second_column_start + "<ESC> - Back".len()
+        );
+    }
+
     #[test]
     fn each_arrow_and_plus_minus_in_the_tooltip_has_its_own_region() {
         let mode_info = resize_mode_info();
@@ -470,7 +802,7 @@ mod tests {
     fn table_regions_match_the_table_layout() {
         let mode_info = resize_mode_info();
         let renderer = TooltipRenderer::new(&mode_info);
-        let (rows, cols) = renderer.calculate_dimensions(InputMode::Resize);
+        let (rows, cols) = renderer.calculate_dimensions(InputMode::Resize, UNBOUNDED_SPACE);
         let regions = renderer.regions(rows, cols + 10);
         let first_row = regions.iter().map(|r| r.row).min().unwrap();
         assert_eq!(first_row, (rows - 3) / 2 + 1);

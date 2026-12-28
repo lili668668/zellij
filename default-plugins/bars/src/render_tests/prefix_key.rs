@@ -201,8 +201,7 @@ fn the_tooltip_and_the_mode_hints_recolour_the_prefix_without_moving_anything() 
 
 #[test]
 fn the_tooltip_writes_a_shared_prefix_once() {
-    let mut tooltip =
-        Bar::compact_tooltip(tooltip_scene(Preset::Default, InputMode::Normal, false));
+    let mut tooltip = Bar::mode_hints(scene(Preset::Default, InputMode::Normal, false));
     let rows = tooltip.text_rows(3, 200).join("\n");
     assert!(rows.contains("Ctrl a + g"), "{}", rows);
     assert_eq!(rows.matches("Ctrl a").count(), 1, "{}", rows);

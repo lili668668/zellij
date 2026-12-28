@@ -334,7 +334,7 @@ fn compact_tooltip_in_each_mode() {
         let mut bar = Bar::compact_tooltip(scene);
         report.add(
             &format!("{:?}, simplified_ui {}, Normal", theme, simplified_ui),
-            bar.width_sweep(3, [200, 120, 80, 40]),
+            bar.width_sweep(12, [200, 120, 80, 40]),
         );
     }
     assert_snapshot!(report.finish());

@@ -26,7 +26,7 @@ use crate::ClientSeed;
 use clipboard_utils::{system_clipboard_error, text_copied_hint};
 use line::{tab_line, CompactHover};
 use tab::tab_style;
-use tooltip::{tooltip_region_at, TooltipRegion, TooltipRenderer};
+use tooltip::{tooltip_region_at, TableSpace, TooltipRegion, TooltipRenderer};
 
 static ARROW_SEPARATOR: &str = "";
 
@@ -1032,12 +1032,24 @@ impl CompactBar {
         let default_client = ClientState::default();
         let client = self.clients.get(&client_id).unwrap_or(&default_client);
         let tooltip_renderer = TooltipRenderer::new(&client.mode_info);
-        let (tooltip_rows, tooltip_cols) =
-            tooltip_renderer.calculate_dimensions(client.mode_info.mode);
-
-        let width = tooltip_cols + 4;
-        let height = tooltip_rows + 2;
         let x_position = 2;
+        let max_width = match client.display_area_cols {
+            0 => usize::MAX,
+            cols => cols.saturating_sub(x_position),
+        };
+        let max_height = match client.display_area_rows {
+            0 => usize::MAX,
+            rows => rows.saturating_sub(2),
+        };
+        let space = TableSpace {
+            entry_rows: max_height.saturating_sub(3),
+            cols: max_width.saturating_sub(2),
+        };
+        let (tooltip_rows, tooltip_cols) =
+            tooltip_renderer.calculate_dimensions(client.mode_info.mode, space);
+
+        let width = (tooltip_cols + 4).min(max_width).max(1);
+        let height = (tooltip_rows + 2).min(max_height).max(1);
         let y_position = client.display_area_rows.saturating_sub(height + 2);
 
         FloatingPaneCoordinates::new(
@@ -1415,6 +1427,70 @@ mod tests {
         );
         assert!(bar.handle_mouse_event(0, 1, &Mouse::Release(0, 19)));
         assert!(bar.clients[&1].drag.is_none());
+    }
+
+    #[test]
+    fn a_tall_tooltip_stays_inside_the_display_area() {
+        let mut client = client_with_tabs(&[10], 0, InputMode::Pane);
+        client.display_area_rows = 12;
+        client.display_area_cols = 30;
+        client.mode_info.keybinds = vec![(
+            InputMode::Pane,
+            (1..=20)
+                .map(|index| {
+                    (
+                        KeyWithModifier::new(BareKey::F(index)),
+                        vec![actions::Action::GoToTabName {
+                            name: index.to_string(),
+                            create: false,
+                        }],
+                    )
+                })
+                .chain([
+                    (
+                        KeyWithModifier::new(BareKey::Char('x')),
+                        vec![actions::Action::CloseFocus],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('f')),
+                        vec![actions::Action::ToggleFocusFullscreen],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('w')),
+                        vec![actions::Action::ToggleFloatingPanes],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('z')),
+                        vec![actions::Action::TogglePaneFrames],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('i')),
+                        vec![actions::Action::TogglePanePinned],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('u')),
+                        vec![actions::Action::MutePane],
+                    ),
+                    (
+                        KeyWithModifier::new(BareKey::Char('v')),
+                        vec![actions::Action::WatchPane],
+                    ),
+                ])
+                .collect(),
+        )];
+        let coordinates = bar(client).calculate_tooltip_coordinates(1);
+        assert_eq!(
+            coordinates.y,
+            Some(zellij_utils::input::layout::PercentOrFixed::Fixed(0))
+        );
+        assert_eq!(
+            coordinates.height,
+            Some(zellij_utils::input::layout::PercentOrFixed::Fixed(10))
+        );
+        assert!(matches!(
+            coordinates.width,
+            Some(zellij_utils::input::layout::PercentOrFixed::Fixed(width)) if width <= 28
+        ));
     }
 
     #[test]
