@@ -1,3 +1,4 @@
+use crate::click_actions::{actions_for_key, ClickRegion};
 use crate::painting::Ink;
 use crate::painting::{PaintStyle, Painted, PaintedLine};
 use crate::scroll_hints::{cursor_hints, line_yank_key, scroll_state_hints};
@@ -8,7 +9,8 @@ use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
 
 use crate::status_bar::{
-    action_key, action_key_group, bars_hint, style_key_pressed_twice, style_key_with_modifier,
+    action_key, action_key_group, bars_hint, fit_hint_lists, more_hint_key,
+    style_key_pressed_twice, style_key_with_modifier,
     tip::{data::TIPS, TipFn},
     LinePart, MORE_MSG, TO_NORMAL,
 };
@@ -19,6 +21,14 @@ fn full_length_shortcut(
     action: &str,
 ) -> LinePart {
     shortcut_with_key_bits(is_first_shortcut, style_key_with_modifier(&key), action)
+}
+
+fn shortcut_separator(is_first_shortcut: bool) -> &'static str {
+    if is_first_shortcut {
+        " "
+    } else {
+        " / "
+    }
 }
 
 fn shortcut_with_key_bits(
@@ -32,7 +42,7 @@ fn shortcut_with_key_bits(
 
     let text_color = Ink::Base;
 
-    let separator = if is_first_shortcut { " " } else { " / " };
+    let separator = shortcut_separator(is_first_shortcut);
     let mut bits: Vec<Painted> = vec![PaintStyle::new().fg(text_color).paint(separator)];
     bits.extend(key_bits);
     bits.push(
@@ -77,6 +87,15 @@ fn add_shortcut(
     let mut new_linepart = LinePart::default();
     new_linepart.len += linepart.len + shortcut.len;
     new_linepart.part = format!("{}{}", linepart.part, shortcut);
+    new_linepart
+}
+
+fn append_more_hint(help: &ModeInfo, linepart: &LinePart, key: &KeyWithModifier) -> LinePart {
+    let start = linepart.len + display_width(shortcut_separator(linepart.len == 0));
+    let mut new_linepart = add_shortcut(help, linepart, "More", vec![key.clone()]);
+    if let Some(actions) = actions_for_key(&help.get_mode_keybinds(), key, &[]) {
+        new_linepart.clicks = vec![ClickRegion::new(start, new_linepart.len, actions)];
+    }
     new_linepart
 }
 
@@ -308,19 +327,30 @@ fn shortened_shortcut_list(help: &ModeInfo, tip: TipFn) -> LinePart {
     }
 }
 
-fn best_effort_shortcut_list_nonstandard_mode(help: &ModeInfo, max_len: usize) -> LinePart {
+fn best_effort_shortcut_list_nonstandard_mode(
+    help: &ModeInfo,
+    max_len: usize,
+    truncation_mark: bool,
+) -> LinePart {
+    let mark_len = if truncation_mark {
+        display_width(&MORE_MSG)
+    } else {
+        0
+    };
     let mut line_part = LinePart::default();
     let keys_and_hints = get_keys_and_hints(help);
 
     for (_, short, keys) in keys_and_hints.into_iter() {
         let new_line_part = add_shortcut(help, &line_part, &short, keys.to_vec());
-        if new_line_part.len + display_width(&MORE_MSG) > max_len {
-            line_part.part = format!(
-                "{}{}",
-                line_part.part,
-                PaintedLine(&[PaintStyle::new().paint(MORE_MSG)])
-            );
-            line_part.len += display_width(&MORE_MSG);
+        if new_line_part.len + mark_len > max_len {
+            if truncation_mark && line_part.len + mark_len <= max_len {
+                line_part.part = format!(
+                    "{}{}",
+                    line_part.part,
+                    PaintedLine(&[PaintStyle::new().paint(MORE_MSG)])
+                );
+                line_part.len += mark_len;
+            }
             break;
         }
         line_part = new_line_part;
@@ -328,7 +358,12 @@ fn best_effort_shortcut_list_nonstandard_mode(help: &ModeInfo, max_len: usize) -
     line_part
 }
 
-fn best_effort_shortcut_list(help: &ModeInfo, tip: TipFn, max_len: usize) -> LinePart {
+fn best_effort_shortcut_list(
+    help: &ModeInfo,
+    tip: TipFn,
+    max_len: usize,
+    truncation_mark: bool,
+) -> LinePart {
     match help.mode {
         InputMode::Normal => {
             let line_part = tip(help);
@@ -346,7 +381,7 @@ fn best_effort_shortcut_list(help: &ModeInfo, tip: TipFn, max_len: usize) -> Lin
                 LinePart::default()
             }
         },
-        _ => best_effort_shortcut_list_nonstandard_mode(help, max_len),
+        _ => best_effort_shortcut_list_nonstandard_mode(help, max_len, truncation_mark),
     }
 }
 
@@ -355,15 +390,17 @@ pub fn keybinds(help: &ModeInfo, tip_name: &str, max_width: usize) -> LinePart {
         .get(tip_name)
         .unwrap_or_else(|| TIPS.get("quicknav").unwrap());
 
-    let full_shortcut_list = full_shortcut_list(help, tip_body.full);
-    if full_shortcut_list.len <= max_width {
-        return full_shortcut_list;
-    }
-    let shortened_shortcut_list = shortened_shortcut_list(help, tip_body.medium);
-    if shortened_shortcut_list.len <= max_width {
-        return shortened_shortcut_list;
-    }
-    best_effort_shortcut_list(help, tip_body.short, max_width)
+    let append_more =
+        more_hint_key(help).map(|key| move |list: &LinePart| append_more_hint(help, list, &key));
+    fit_hint_lists(
+        max_width,
+        append_more,
+        || full_shortcut_list(help, tip_body.full),
+        || shortened_shortcut_list(help, tip_body.medium),
+        |width, truncation_mark| {
+            best_effort_shortcut_list(help, tip_body.short, width, truncation_mark)
+        },
+    )
 }
 
 pub fn descended_into_nested_session_hint(help: &ModeInfo, max_len: usize) -> LinePart {

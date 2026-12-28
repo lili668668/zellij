@@ -72,7 +72,7 @@ fn the_one_line_status_bar_offers_cursor_keys_while_scrolling() {
 
 #[test]
 fn the_one_line_status_bar_adds_cursor_keys_to_the_search_hints() {
-    let row = one_line(scene(Preset::Default, InputMode::Search, None), 220);
+    let row = one_line(scene(Preset::Default, InputMode::Search, None), 240);
     assert!(
         row.starts_with(
             " SEARCHING   ←↓↑→  Move cursor  v|V  Select  yy  Copy line  s  Jump  PgDn|PgUp  Scroll page "
@@ -90,7 +90,7 @@ fn the_one_line_status_bar_names_the_selection_and_how_to_end_it() {
             for (kind, label) in SELECTIONS {
                 let row = one_line(scene(preset, mode, Some(kind)), 220);
                 let expected = format!(
-                    " {}   y  Copy  ENTER  Copy and exit  ESC  Cancel selection",
+                    " {}   y  Copy  ENTER  Copy and exit  ESC  Cancel selection  ?  More",
                     label
                 );
                 assert!(row.trim_end().ends_with(&expected), "{:?}: {}", mode, row);
@@ -108,7 +108,7 @@ fn the_one_line_status_bar_names_the_selection_and_how_to_end_it() {
     );
     assert_eq!(
         narrow.trim_end(),
-        " V-LINE   y  Copy  ENTER  Copy & exit  ESC  Cancel"
+        " V-LINE   y  Copy  ENTER  Copy & exit  ?  More"
     );
 }
 
@@ -146,7 +146,7 @@ fn the_classic_status_bar_only_changes_its_hints() {
                 Bar::classic_status_bar(scene(Preset::Default, mode, Some(kind))).text_rows(2, 220);
             assert_eq!(
                 rows[1].trim_end(),
-                " <y> Copy / <ENTER> Copy and exit / <ESC> Cancel selection"
+                " <y> Copy / <ENTER> Copy and exit / <ESC> Cancel selection / <?> More"
             );
             assert!(!rows.join("").contains(label), "{:?}", rows);
         }

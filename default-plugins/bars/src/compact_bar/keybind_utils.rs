@@ -31,7 +31,7 @@ fn is_back(mode_info: &ModeInfo, mode: InputMode, actions: &[Action]) -> bool {
     mode != base && matches!(actions, [Action::SwitchToMode { input_mode }] if *input_mode == base)
 }
 
-fn toggles_mode_hints(actions: &[Action]) -> bool {
+pub(crate) fn toggles_mode_hints(actions: &[Action]) -> bool {
     matches!(actions.first(), Some(Action::ToggleModeHints))
 }
 

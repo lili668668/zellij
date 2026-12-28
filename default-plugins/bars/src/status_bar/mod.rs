@@ -6,8 +6,9 @@ mod session_hints;
 pub(crate) mod system_stats;
 mod tip;
 
+use crate::compact_bar::keybind_utils::toggles_mode_hints;
 use crate::painting::{Ink, PaintStyle, Painted, PaintedLine};
-use crate::scroll_hints::pressed_twice_label;
+use crate::scroll_hints::{jump_is_shown, preferred_key, pressed_twice_label};
 use std::collections::BTreeMap;
 use std::fmt::{Display, Error, Formatter};
 use zellij_tile::prelude::actions::Action;
@@ -129,7 +130,17 @@ impl ClientState {
 #[derive(Default)]
 struct SlotClientState {
     clicks: Vec<ClickRegion>,
+    click_row: Option<isize>,
     cols: usize,
+}
+
+impl SlotClientState {
+    fn click_at(&self, line: isize, col: usize) -> Option<&ClickRegion> {
+        if self.click_row.map(|row| row != line).unwrap_or(false) {
+            return None;
+        }
+        region_at(&self.clicks, col)
+    }
 }
 
 #[derive(Default)]
@@ -566,8 +577,8 @@ impl StatusBar {
                 Mouse::RightClick(line, col) => {
                     open_context_menu(ContextMenuTarget::Bar, (*line).max(0) as usize, *col);
                 },
-                Mouse::LeftClick(_, col) => {
-                    if let Some(region) = region_at(&slot_client.clicks, *col) {
+                Mouse::LeftClick(line, col) => {
+                    if let Some(region) = slot_client.click_at(*line, *col) {
                         self.runner
                             .run(RUNNER_OWNER, client_id, region.actions.clone());
                     }
@@ -587,7 +598,7 @@ impl StatusBar {
                                 None
                             };
                             let hovered = region_at(&slot_client.clicks, col)
-                                .filter(|_| on_screen)
+                                .filter(|_| on_screen && slot_client.click_row.is_none())
                                 .map(|region| region.actions.clone());
                             if client.hovered != hovered {
                                 client.hovered = hovered;
@@ -701,20 +712,21 @@ impl StatusBar {
             }
             let slot_client = self.slot_clients.entry((slot_id, client_id)).or_default();
             slot_client.clicks = std::mem::take(&mut line.clicks);
+            slot_client.click_row = None;
             slot_client.cols = cols;
             let fill = crate::painting::fill_line();
             crate::output::emit(&format!("{}{}", line, fill));
             return;
         }
-        let slot_client = self.slot_clients.entry((slot_id, client_id)).or_default();
-        slot_client.clicks.clear();
-        slot_client.cols = cols;
-
         let active_tab = client.tabs.iter().find(|t| t.active);
         let first_line = first_line(&client.mode_info, active_tab, cols, separator);
-        let second_line = second_line(client, &slot.tip_name, cols);
+        let mut second_line = second_line(client, &slot.tip_name, cols);
         let show_nested_session_hint = client.mode_info.session_dimmed.unwrap_or(false)
             || client.mode_info.session_ascended.unwrap_or(false);
+        let slot_client = self.slot_clients.entry((slot_id, client_id)).or_default();
+        slot_client.clicks = std::mem::take(&mut second_line.clicks);
+        slot_client.click_row = Some(if rows > 1 { 1 } else { 0 });
+        slot_client.cols = cols;
 
         let first_line_fill = crate::painting::fill_line();
         if rows > 1 {
@@ -779,6 +791,45 @@ pub fn bars_hint(mode_info: &ModeInfo) -> (&'static str, &'static str) {
     } else {
         ("Show bars", "Bars")
     }
+}
+
+pub(crate) fn more_hint_key(mode_info: &ModeInfo) -> Option<KeyWithModifier> {
+    if matches!(mode_info.mode, InputMode::Normal | InputMode::Locked) || jump_is_shown(mode_info) {
+        return None;
+    }
+    preferred_key(
+        &mode_info.get_mode_keybinds(),
+        BareKey::Char('?'),
+        toggles_mode_hints,
+    )
+}
+
+pub(crate) fn fit_hint_lists(
+    max_width: usize,
+    append_more: Option<impl Fn(&LinePart) -> LinePart>,
+    full: impl FnOnce() -> LinePart,
+    shortened: impl FnOnce() -> LinePart,
+    best_effort: impl FnOnce(usize, bool) -> LinePart,
+) -> LinePart {
+    let fill = |width: usize, truncation_mark: bool| {
+        let full = full();
+        if full.len <= width {
+            return full;
+        }
+        let shortened = shortened();
+        if shortened.len <= width {
+            return shortened;
+        }
+        best_effort(width, truncation_mark)
+    };
+    if let Some(append_more) = append_more {
+        let alone = append_more(&LinePart::default());
+        if alone.len <= max_width {
+            let reserved = append_more(&alone).len - alone.len;
+            return append_more(&fill(max_width.saturating_sub(reserved), false));
+        }
+    }
+    fill(max_width, true)
 }
 
 pub fn action_key(
@@ -1307,5 +1358,150 @@ mod hover_tests {
         assert!(bar.update_client(&Event::Mouse(Mouse::Hover(0, 65535)), 1, Some(0)));
         assert_eq!(bar.clients[&1].hovered, None);
         assert_eq!(bar.clients[&1].hover_at, None);
+    }
+}
+
+#[cfg(test)]
+mod more_hint_tests {
+    use super::*;
+    use zellij_utils::input::config::Config;
+
+    const OPERATING_MODES: [InputMode; 8] = [
+        InputMode::Pane,
+        InputMode::Tab,
+        InputMode::Resize,
+        InputMode::Move,
+        InputMode::Scroll,
+        InputMode::Search,
+        InputMode::Session,
+        InputMode::Tmux,
+    ];
+
+    fn mode_info(mode: InputMode) -> ModeInfo {
+        ModeInfo {
+            mode,
+            base_mode: Some(InputMode::Normal),
+            keybinds: Config::from_default_assets()
+                .unwrap()
+                .keybinds
+                .to_keybinds_vec(),
+            ..Default::default()
+        }
+    }
+
+    fn without_toggle(mut help: ModeInfo) -> ModeInfo {
+        for (_, binds) in help.keybinds.iter_mut() {
+            binds.retain(|(_, actions)| !toggles_mode_hints(actions));
+        }
+        help
+    }
+
+    fn layouts(help: &ModeInfo, width: usize) -> [LinePart; 2] {
+        [
+            one_line_ui::keybinds(help, width).unwrap(),
+            second_line::keybinds(help, "quicknav", width),
+        ]
+    }
+
+    fn is_cut_off(line: &LinePart) -> bool {
+        crate::painting::visible_text(&line.part).contains("...")
+    }
+
+    fn more_region(line: &LinePart) -> Option<&ClickRegion> {
+        line.clicks
+            .iter()
+            .find(|region| region.actions == [Action::ToggleModeHints])
+    }
+
+    #[test]
+    fn more_ends_the_hints_at_every_width_that_can_hold_it() {
+        for mode in OPERATING_MODES {
+            let help = mode_info(mode);
+            let widest = layouts(&help, 1000);
+            let alone = layouts(&help, 12);
+            let narrowest: Vec<usize> = alone.iter().map(|line| line.len).collect();
+            for width in 0..=widest[1].len + 5 {
+                for (layout, line) in layouts(&help, width).iter().enumerate() {
+                    let context = format!("{:?}, layout {}, width {}", mode, layout, width);
+                    assert!(line.len <= width, "{}", context);
+                    let region = more_region(line);
+                    assert_eq!(region.is_some(), width >= narrowest[layout], "{}", context);
+                    if let Some(region) = region {
+                        assert_eq!(region.end, line.len, "{}", context);
+                        assert!(!is_cut_off(line), "{}", context);
+                    }
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn the_hints_give_up_room_only_once_they_and_more_no_longer_fit() {
+        for mode in OPERATING_MODES {
+            let help = mode_info(mode);
+            for (layout, widest) in layouts(&help, 1000).iter().enumerate() {
+                let exact = &layouts(&help, widest.len)[layout];
+                assert_eq!(exact.part, widest.part, "{:?}", mode);
+                let squeezed = &layouts(&help, widest.len - 1)[layout];
+                assert_ne!(squeezed.part, widest.part, "{:?}", mode);
+                assert!(more_region(squeezed).is_some(), "{:?}", mode);
+            }
+        }
+    }
+
+    #[test]
+    fn without_a_binding_the_hints_are_cut_off_with_an_ellipsis() {
+        for mode in OPERATING_MODES {
+            let help = without_toggle(mode_info(mode));
+            for width in 0..=400 {
+                for line in layouts(&help, width) {
+                    assert!(line.len <= width, "{:?}, width {}", mode, width);
+                    assert!(more_region(&line).is_none());
+                }
+            }
+            for (layout, widest) in layouts(&help, 1000).iter().enumerate() {
+                let shortened =
+                    (0..widest.len).any(|width| is_cut_off(&layouts(&help, width)[layout]));
+                assert!(shortened, "{:?}, layout {}", mode, layout);
+            }
+        }
+    }
+
+    #[test]
+    fn a_classic_click_only_counts_on_the_row_of_the_hints() {
+        let mut bar = StatusBar::default();
+        bar.slots.insert(
+            0,
+            SlotConfig {
+                classic_ui: true,
+                ..Default::default()
+            },
+        );
+        bar.clients.insert(
+            1,
+            ClientState {
+                mode_info: mode_info(InputMode::Pane),
+                tabs: vec![TabInfo {
+                    active: true,
+                    ..Default::default()
+                }],
+                ..Default::default()
+            },
+        );
+        for (rows, hints_row) in [(2, 1), (1, 0)] {
+            bar.render_client(rows, 300, 0, 1);
+            let slot_client = &bar.slot_clients[&(0, 1)];
+            let region = slot_client.clicks[0].clone();
+            assert_eq!(region.actions, [Action::ToggleModeHints]);
+            assert_eq!(slot_client.click_at(hints_row, region.start), Some(&region));
+            assert_eq!(slot_client.click_at(1 - hints_row, region.start), None);
+            assert_eq!(slot_client.click_at(hints_row, region.end), None);
+            assert!(!bar.update_client(
+                &Event::Mouse(Mouse::Hover(hints_row, region.start)),
+                1,
+                Some(0)
+            ));
+            assert_eq!(bar.clients[&1].hovered, None);
+        }
     }
 }

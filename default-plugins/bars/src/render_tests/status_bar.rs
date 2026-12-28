@@ -1,6 +1,7 @@
 use super::fixtures::*;
 use super::harness::{Bar, Report};
 use insta::assert_snapshot;
+use zellij_tile::prelude::actions::Action;
 use zellij_tile::prelude::*;
 
 const TIP_NAMES: [&str; 10] = [
@@ -20,6 +21,147 @@ fn base_mode_for(preset: Preset) -> InputMode {
     match preset {
         Preset::UnlockFirst => InputMode::Locked,
         _ => InputMode::Normal,
+    }
+}
+
+const OPERATING_MODES: [InputMode; 8] = [
+    InputMode::Pane,
+    InputMode::Tab,
+    InputMode::Resize,
+    InputMode::Move,
+    InputMode::Scroll,
+    InputMode::Search,
+    InputMode::Session,
+    InputMode::Tmux,
+];
+
+fn operating_scene(preset: Preset, mode: InputMode) -> Scene {
+    Scene::default().with(|s| {
+        s.preset = preset;
+        s.mode = mode;
+        s.base_mode = Some(base_mode_for(preset));
+    })
+}
+
+fn with_toggle_keys(mut scene: Scene, keys: &[&str]) -> Scene {
+    let mode = scene.mode;
+    let mut keybinds = scene.mode_info().keybinds;
+    for (bound_mode, binds) in keybinds.iter_mut() {
+        if *bound_mode == mode {
+            binds.retain(|(_, actions)| actions != &[Action::ToggleModeHints]);
+            binds.extend(
+                keys.iter()
+                    .map(|text| (key(text), vec![Action::ToggleModeHints])),
+            );
+        }
+    }
+    scene.keybinds = Some(keybinds);
+    scene
+}
+
+fn one_line_text(scene: Scene, cols: usize) -> String {
+    Bar::status_bar(scene)
+        .text_rows(1, cols)
+        .remove(0)
+        .replace('\u{e0b0}', "")
+        .trim_end()
+        .to_owned()
+}
+
+fn classic_text(scene: Scene, cols: usize) -> String {
+    Bar::classic_status_bar(scene)
+        .text_rows(2, cols)
+        .remove(1)
+        .trim_end()
+        .to_owned()
+}
+
+fn offers_more(row: &str) -> bool {
+    row.contains("  More") || row.contains("> More")
+}
+
+#[test]
+fn every_operating_mode_ends_with_more() {
+    for preset in [Preset::Default, Preset::UnlockFirst] {
+        for mode in OPERATING_MODES {
+            if preset == Preset::UnlockFirst && mode == InputMode::Tmux {
+                continue;
+            }
+            for cols in [90, 400] {
+                let row = one_line_text(operating_scene(preset, mode), cols);
+                assert!(row.ends_with(" ?  More"), "{:?}: {}", mode, row);
+                let row = classic_text(operating_scene(preset, mode), cols);
+                assert!(row.ends_with("<?> More"), "{:?}: {}", mode, row);
+                assert!(!row.contains("..."), "{:?}: {}", mode, row);
+            }
+        }
+    }
+}
+
+#[test]
+fn more_names_the_key_that_is_bound_to_it() {
+    for (keys, shown) in [
+        (&["F1"][..], "F1"),
+        (&["F2", "F1"][..], "F1"),
+        (&["F1", "?"][..], "?"),
+    ] {
+        let scene = with_toggle_keys(operating_scene(Preset::Default, InputMode::Pane), keys);
+        let row = one_line_text(scene.clone(), 200);
+        assert!(row.ends_with(&format!(" {}  More", shown)), "{}", row);
+        let row = classic_text(scene, 200);
+        assert!(row.ends_with(&format!("<{}> More", shown)), "{}", row);
+    }
+    let scene = with_toggle_keys(operating_scene(Preset::Default, InputMode::Pane), &[]);
+    assert!(!offers_more(&one_line_text(scene.clone(), 200)));
+    assert!(!offers_more(&classic_text(scene, 200)));
+}
+
+#[test]
+fn more_is_left_out_while_jumping_and_kept_while_selecting() {
+    for mode in [InputMode::Scroll, InputMode::Search] {
+        let jumping = operating_scene(Preset::Default, mode).with(|s| s.scroll_jump_active = true);
+        assert!(!offers_more(&one_line_text(jumping.clone(), 200)));
+        assert!(!offers_more(&classic_text(jumping, 200)));
+        let selecting = operating_scene(Preset::Default, mode)
+            .with(|s| s.scroll_selection = Some(ScrollSelectionKind::Character));
+        assert!(one_line_text(selecting.clone(), 200).ends_with(" ?  More"));
+        assert!(classic_text(selecting, 200).ends_with("<?> More"));
+    }
+}
+
+#[test]
+fn normal_and_locked_never_offer_more() {
+    for preset in [Preset::Default, Preset::UnlockFirst] {
+        for mode in [InputMode::Normal, InputMode::Locked] {
+            let scene = with_toggle_keys(operating_scene(preset, mode), &["?"]);
+            assert!(!offers_more(&one_line_text(scene.clone(), 300)));
+            assert!(!offers_more(&classic_text(scene, 300)));
+        }
+    }
+}
+
+#[test]
+fn a_click_on_more_lands_on_its_text() {
+    let scene = operating_scene(Preset::Default, InputMode::Pane);
+    for cols in [80, 200] {
+        let mut bar = Bar::status_bar(scene.clone());
+        let key_column = bar.column_of(1, cols, "?");
+        let label_column = bar.column_of(1, cols, "More");
+        let region = format!(
+            "\n{}..{} [ToggleModeHints]",
+            key_column - 1,
+            label_column + "More".len() + 2
+        );
+        assert!(bar.column_map().contains(&region), "{}", bar.column_map());
+
+        let mut bar = Bar::classic_status_bar(scene.clone());
+        let start = bar.column_of(2, cols, "<?> More");
+        let region = format!(
+            "\n{}..{} [ToggleModeHints]",
+            start,
+            start + "<?> More".len()
+        );
+        assert!(bar.column_map().contains(&region), "{}", bar.column_map());
     }
 }
 

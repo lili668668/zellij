@@ -113,7 +113,7 @@ fn is_only(actions: &[Action], action: &Action) -> bool {
     matches!(actions, [only] if only == action)
 }
 
-fn preferred_key(
+pub(crate) fn preferred_key(
     keymap: &Keymap,
     preferred: BareKey,
     is_bound_to: impl Fn(&[Action]) -> bool,

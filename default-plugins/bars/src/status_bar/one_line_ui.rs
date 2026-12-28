@@ -16,7 +16,8 @@ use crate::status_bar::second_line::{
 };
 use crate::status_bar::system_stats::{stats_line, Stats};
 use crate::status_bar::{
-    action_key, action_key_group, bars_hint, color_elements, is_prefix_pending, MORE_MSG, TO_NORMAL,
+    action_key, action_key_group, bars_hint, color_elements, fit_hint_lists, is_prefix_pending,
+    more_hint_key, MORE_MSG, TO_NORMAL,
 };
 use crate::status_bar::{ColoredElements, LinePart};
 use zellij_tile::graphemes::display_width;
@@ -1059,16 +1060,23 @@ fn text_as_line_part_with_emphasis(
     }
 }
 
-fn keybinds(help: &ModeInfo, max_width: usize) -> Option<LinePart> {
-    let full_shortcut_list = full_shortcut_list(help);
-    if full_shortcut_list.len <= max_width {
-        return Some(full_shortcut_list);
-    }
-    let shortened_shortcut_list = shortened_shortcut_list(help);
-    if shortened_shortcut_list.len <= max_width {
-        return Some(shortened_shortcut_list);
-    }
-    Some(best_effort_shortcut_list(help, max_width))
+pub(super) fn keybinds(help: &ModeInfo, max_width: usize) -> Option<LinePart> {
+    let append_more = more_hint_key(help).map(|key| {
+        let more = add_hint(help, "More", &vec![key]);
+        move |list: &LinePart| {
+            let mut line_part = LinePart::default();
+            line_part.append(list);
+            line_part.append(&more);
+            line_part
+        }
+    });
+    Some(fit_hint_lists(
+        max_width,
+        append_more,
+        || full_shortcut_list(help),
+        || shortened_shortcut_list(help),
+        |width, truncation_mark| best_effort_shortcut_list(help, width, truncation_mark),
+    ))
 }
 
 fn key_targets(
@@ -1653,14 +1661,21 @@ fn shortened_shortcut_list(help: &ModeInfo) -> LinePart {
     }
 }
 
-fn best_effort_shortcut_list(help: &ModeInfo, max_len: usize) -> LinePart {
+fn best_effort_shortcut_list(help: &ModeInfo, max_len: usize, truncation_mark: bool) -> LinePart {
+    let mark_len = if truncation_mark {
+        display_width(&MORE_MSG)
+    } else {
+        0
+    };
     let mut line_part = LinePart::default();
     let keys_and_hints = get_keys_and_hints(help);
     for (_, short, keys) in keys_and_hints.into_iter() {
         let shortcut = add_hint(help, &short, &keys);
-        if line_part.len + shortcut.len + display_width(&MORE_MSG) > max_len {
-            line_part.part = format!("{}{}", line_part.part, MORE_MSG);
-            line_part.len += display_width(&MORE_MSG);
+        if line_part.len + shortcut.len + mark_len > max_len {
+            if truncation_mark && line_part.len + mark_len <= max_len {
+                line_part.part = format!("{}{}", line_part.part, MORE_MSG);
+                line_part.len += mark_len;
+            }
             break;
         } else {
             line_part.append(&shortcut);
