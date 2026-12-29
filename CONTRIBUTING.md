@@ -116,28 +116,14 @@ cargo xtask ci cross x86_64-unknown-linux-gnu
 bash .github/scripts/check-gnu-binary.sh target/x86_64-unknown-linux-gnu/release/zellij
 ```
 
-## Running the end-to-end tests
-Zellij includes some end-to-end tests which test the whole application as a black-box from the outside.
-These tests work by running a docker container which contains the Zellij binary, connecting to it via ssh, sending some commands and comparing the output received against predefined snapshots.
+## Running the plugin system tests
+The plugin system tests in `zellij-server` load real plugins, so they are ignored by `cargo test` by default. To run them, in the repository root:
 
-<details>
-<summary>macOS prerequisites (expand here):</summary>
+```sh
+cargo xtask ci plugin-tests
+```
 
-The build uses `cargo-zigbuild` to cross-compile a native musl binary (arm64 on Apple Silicon, amd64 on Intel) so the Docker container runs without emulation on any Mac.
-
-1. `cargo install cargo-zigbuild`
-2. `brew install zig`
-</details>
-
-
-To run these tests locally, you'll need to have either `docker` or `podman` and also `docker compose` installed.
-Once you do, in the repository root:
-
-1. `docker compose up -d` will start up the docker container
-2. `cargo xtask ci e2e --build` will build the Zellij binary in the target folder, which is shared with the container
-3. `cargo xtask ci e2e --test` will run the tests
-
-To re-run the tests after you've changed something in the code base, be sure to repeat steps 2 and 3.
+This builds the plugins in release mode, copies them to `target/e2e-data/plugins` and runs the ignored `zellij-server` tests. The release build also overwrites the `.wasm` files in `zellij-utils/assets/plugins`, so leave those changes out of your commits.
 
 ## Debugging / Troubleshooting while developing
 Zellij uses the excellent [`log`](https://crates.io/crates/log) crate to handle its internal logging. The output of these logs will go to `/$temp_dir/zellij-<UID>/zellij-log/zellij.log` which `$temp_dir` refers to [std::env::temp_dir()](https://doc.rust-lang.org/std/env/fn.temp_dir.html). On most of operating systems it points to `/tmp`, but there are exceptions, such as `/var/folders/dr/xxxxxxxxxxxxxx/T/` for Mac.

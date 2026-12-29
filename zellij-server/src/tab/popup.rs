@@ -557,33 +557,11 @@ impl Tab {
             .unwrap_or(false)
     }
     #[cfg(test)]
-    pub fn info_popup_geoms(&self, client_id: ClientId) -> Vec<(u32, PaneGeom)> {
-        self.popups
-            .get(&client_id)
-            .map(|stack| {
-                stack
-                    .iter()
-                    .filter(|popup| !popup.takes_focus())
-                    .filter_map(|popup| {
-                        popup
-                            .plugin_id()
-                            .map(|plugin_id| (plugin_id, popup.pane.current_geom()))
-                    })
-                    .collect()
-            })
-            .unwrap_or_default()
-    }
-    #[cfg(test)]
     pub fn popup_count_for_client(&self, client_id: ClientId) -> usize {
         self.popups
             .get(&client_id)
             .map(|stack| stack.len())
             .unwrap_or(0)
-    }
-    #[cfg(test)]
-    pub fn popup_geom(&self, client_id: ClientId) -> Option<PaneGeom> {
-        self.top_focused_popup(client_id)
-            .map(|popup| popup.pane.current_geom())
     }
     pub fn popup_geoms(&self, client_id: ClientId) -> Vec<PaneGeom> {
         self.popups

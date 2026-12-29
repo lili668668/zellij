@@ -14,13 +14,9 @@ xflags::xflags! {
 
         /// Tasks for the CI
         cmd ci {
-            /// end-to-end tests
-            cmd e2e {
-                /// Build E2E binary of zellij
-                optional --build
-                /// Run the E2E tests
-                optional --test
-                /// Additional arguments for `--test`
+            /// Run the plugin system tests
+            cmd plugin-tests {
+                /// Additional arguments for the test runner
                 repeated args: OsString
             }
 
@@ -112,17 +108,6 @@ xflags::xflags! {
             repeated args: OsString
         }
 
-        /// Run the in-process whole-app integration tests
-        cmd integration-test {
-            /// Build with the default dev profile instead of dev-opt
-            /// (skips the one-time optimized dependency build, tests run ~7x slower)
-            optional --no-opt
-            /// Run the tests one at a time instead of in parallel
-            optional --serial
-            /// Arguments to pass to the test runner
-            repeated args: OsString
-        }
-
         /// Build the application and all plugins
         cmd build {
             /// Build in release mode without debug symbols
@@ -161,7 +146,6 @@ pub enum XtaskCmd {
     Run(Run),
     Format(Format),
     Test(Test),
-    IntegrationTest(IntegrationTest),
     Build(Build),
 }
 
@@ -177,17 +161,14 @@ pub struct Ci {
 
 #[derive(Debug)]
 pub enum CiCmd {
-    E2e(E2e),
+    PluginTests(PluginTests),
     Cross(Cross),
     BuildRelease(BuildRelease),
 }
 
 #[derive(Debug)]
-pub struct E2e {
+pub struct PluginTests {
     pub args: Vec<OsString>,
-
-    pub build: bool,
-    pub test: bool,
 }
 
 #[derive(Debug)]
@@ -257,14 +238,6 @@ pub struct Test {
 
     pub no_web: bool,
     pub no_terminal: bool,
-}
-
-#[derive(Debug)]
-pub struct IntegrationTest {
-    pub args: Vec<OsString>,
-
-    pub no_opt: bool,
-    pub serial: bool,
 }
 
 #[derive(Debug)]

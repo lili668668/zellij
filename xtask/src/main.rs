@@ -11,7 +11,6 @@ mod build;
 mod ci;
 mod flags;
 mod format;
-mod integration_test;
 mod metadata;
 mod pipelines;
 #[path = "../../zellij-utils/codegen/protobuf.rs"]
@@ -152,7 +151,6 @@ fn main() -> anyhow::Result<()> {
         flags::XtaskCmd::Build(flags) => build::build(shell, flags),
         flags::XtaskCmd::Format(flags) => format::format(shell, flags),
         flags::XtaskCmd::Test(flags) => test::test(shell, flags),
-        flags::XtaskCmd::IntegrationTest(flags) => integration_test::integration_test(shell, flags),
         flags::XtaskCmd::Proto(_flags) => build::proto(shell),
         flags::XtaskCmd::Manpage(_flags) => build::manpage(shell),
         flags::XtaskCmd::Assets(flags) => assets::assets(shell, flags),

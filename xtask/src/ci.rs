@@ -1,7 +1,7 @@
 //! Tasks related to zellij CI
 use crate::{
     assets, build,
-    flags::{self, BuildRelease, CiCmd, Cross, E2e},
+    flags::{self, BuildRelease, CiCmd, Cross, PluginTests},
     metadata,
 };
 use anyhow::Context;
@@ -15,38 +15,15 @@ pub fn main(sh: &Shell, flags: flags::Ci) -> anyhow::Result<()> {
     let err_context = "failed to run CI task";
 
     match flags.subcommand {
-        CiCmd::E2e(E2e {
-            build: false,
-            test: false,
-            ..
-        }) => Err(anyhow::anyhow!(
-            "either '--build' or '--test' must be provided!"
-        )),
-        CiCmd::E2e(E2e {
-            build: true,
-            test: true,
-            ..
-        }) => Err(anyhow::anyhow!(
-            "flags '--build' and '--test' are mutually exclusive!"
-        )),
-        CiCmd::E2e(E2e {
-            build: true,
-            test: false,
-            ..
-        }) => e2e_build(sh),
-        CiCmd::E2e(E2e {
-            build: false,
-            test: true,
-            args,
-        }) => e2e_test(sh, args),
+        CiCmd::PluginTests(PluginTests { args }) => plugin_tests(sh, args),
         CiCmd::Cross(Cross { triple, no_web }) => cross_compile(sh, &triple, no_web),
         CiCmd::BuildRelease(BuildRelease { no_web }) => build_release(sh, no_web),
     }
     .context(err_context)
 }
 
-fn e2e_build(sh: &Shell) -> anyhow::Result<()> {
-    let err_context = "failed to build E2E binary";
+fn build_test_plugins(sh: &Shell) -> anyhow::Result<()> {
+    let err_context = "failed to build plugins for the plugin tests";
 
     build::build(
         sh,
@@ -62,7 +39,6 @@ fn e2e_build(sh: &Shell) -> anyhow::Result<()> {
 
     // Copy plugins to e2e data-dir
     let plugin_dir = crate::asset_dir().join("plugins");
-    let project_root = crate::project_root();
     let data_dir = crate::target_dir().join("e2e-data");
     let plugins: Vec<_> = std::fs::read_dir(plugin_dir)
         .context(err_context)?
@@ -89,56 +65,7 @@ fn e2e_build(sh: &Shell) -> anyhow::Result<()> {
             .context(err_context)?;
     }
 
-    let _pd = sh.push_dir(project_root);
-    // On Windows, build natively (MSVC).
-    // On macOS: use cargo-zigbuild which handles musl cross-compilation for any arch without
-    //   needing a separate linker toolchain. The target arch matches the host so the Docker
-    //   container runs natively without emulation (arm64 on Apple Silicon, amd64 on Intel).
-    //   Install with: cargo install cargo-zigbuild && brew install zig
-    // On Linux: cross-compile for musl.
-    if cfg!(windows) {
-        crate::cargo()
-            .and_then(|cargo| {
-                cmd!(sh, "{cargo} build --release")
-                    .run()
-                    .map_err(anyhow::Error::new)
-            })
-            .context(err_context)
-    } else if cfg!(target_os = "macos") {
-        let target = if cfg!(target_arch = "aarch64") {
-            "aarch64-unknown-linux-musl"
-        } else {
-            "x86_64-unknown-linux-musl"
-        };
-        crate::cargo()
-            .and_then(|cargo| {
-                if which::which("cargo-zigbuild").is_err() {
-                    eprintln!("!! 'cargo-zigbuild' wasn't found but is needed on macOS.");
-                    eprintln!("!! Please install it with:");
-                    eprintln!("!!   cargo install cargo-zigbuild");
-                    eprintln!("!!   brew install zig");
-                    return Err(anyhow::anyhow!("couldn't find 'cargo-zigbuild'"));
-                }
-                cmd!(sh, "rustup target add {target}")
-                    .run()
-                    .map_err(anyhow::Error::new)?;
-                cmd!(sh, "{cargo} zigbuild --release --target {target}")
-                    .run()
-                    .map_err(anyhow::Error::new)
-            })
-            .context(err_context)
-    } else {
-        crate::cargo()
-            .and_then(|cargo| {
-                cmd!(
-                    sh,
-                    "{cargo} build --release --target x86_64-unknown-linux-musl"
-                )
-                .run()
-                .map_err(anyhow::Error::new)
-            })
-            .context(err_context)
-    }
+    Ok(())
 }
 
 /// Native release build: builds plugins, generates protobufs, and runs
@@ -192,26 +119,15 @@ fn build_release(sh: &Shell, no_web: bool) -> anyhow::Result<()> {
         .context(err_context)
 }
 
-fn e2e_test(sh: &Shell, args: Vec<OsString>) -> anyhow::Result<()> {
-    let err_context = "failed to run E2E tests";
+fn plugin_tests(sh: &Shell, args: Vec<OsString>) -> anyhow::Result<()> {
+    let err_context = "failed to run plugin tests";
 
-    e2e_build(sh).context(err_context)?;
+    build_test_plugins(sh).context(err_context)?;
 
     let _pd = sh.push_dir(crate::project_root());
 
-    // set --no-default-features so the test binary gets built with the plugins from assets/plugins that just got built
     crate::cargo()
         .and_then(|cargo| {
-            // e2e tests
-            cmd!(
-                sh,
-                "{cargo} test --no-default-features -- --ignored --nocapture --test-threads 1"
-            )
-            .args(args.clone())
-            .run()
-            .map_err(anyhow::Error::new)?;
-
-            // plugin system tests are run here because they're medium-slow
             let _pd = sh.push_dir(Path::new("zellij-server"));
             println!();
             let msg = ">> Testing Plugin System".to_string();

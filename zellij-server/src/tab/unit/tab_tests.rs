@@ -1420,7 +1420,7 @@ pub fn toggle_focused_pane_fullscreen() {
         "Pane rows match fullscreen rows"
     );
     // we don't test if all other panes are hidden because this logic is done in the render
-    // function and we already test that in the e2e tests
+    // function
 }
 
 #[test]
@@ -1505,7 +1505,7 @@ pub fn toggle_focused_pane_fullscreen_with_stacked_resizes() {
         "Pane rows are back at their original position"
     );
     // we don't test if all other panes are hidden because this logic is done in the render
-    // function and we already test that in the e2e tests
+    // function
 }
 
 #[test]
