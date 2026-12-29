@@ -1149,3 +1149,58 @@ fn both_builtin_presets_survive_being_written_back_to_kdl() {
         }
     }
 }
+
+#[test]
+fn both_builtin_presets_use_alt_left_right_and_b_f_only_to_move_by_word() {
+    let every_mode = [
+        InputMode::Normal,
+        InputMode::Locked,
+        InputMode::Resize,
+        InputMode::Pane,
+        InputMode::Tab,
+        InputMode::Scroll,
+        InputMode::EnterSearch,
+        InputMode::Search,
+        InputMode::RenameTab,
+        InputMode::RenamePane,
+        InputMode::RenameSession,
+        InputMode::Session,
+        InputMode::Move,
+        InputMode::Prompt,
+        InputMode::Tmux,
+    ];
+    let previous_word = ScrollCursorMotion::PreviousWordStart;
+    let next_word = ScrollCursorMotion::NextWordStart;
+    for preset in ["default", "unlock-first"] {
+        for secondary in ["Alt", "Super"] {
+            let config_text = format!("keybinds preset=\"{}\" secondary=\"{}\"", preset, secondary);
+            let config = user_config(&config_text);
+            for mode in every_mode {
+                for (key_text, motion) in [
+                    ("Alt Left", previous_word),
+                    ("Alt b", previous_word),
+                    ("Alt Right", next_word),
+                    ("Alt f", next_word),
+                ] {
+                    let expected = match mode {
+                        InputMode::Scroll | InputMode::Search => {
+                            Some(vec![Action::MoveScrollCursor { motion }])
+                        },
+                        InputMode::RenameTab | InputMode::RenamePane | InputMode::RenameSession => {
+                            Some(vec![Action::NoOp])
+                        },
+                        _ => None,
+                    };
+                    assert_eq!(
+                        actions_for(&config, mode, key_text),
+                        expected,
+                        "{} {:?} {}",
+                        config_text,
+                        mode,
+                        key_text
+                    );
+                }
+            }
+        }
+    }
+}

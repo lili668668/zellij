@@ -16,7 +16,7 @@ const ARROW_RIGHT: &[u8] = b"\x1b[C";
 const ARROW_DOWN: &[u8] = b"\x1b[B";
 const ASCEND_KEY: &[u8] = b"]";
 const DESCEND_KEY: &[u8] = b"[";
-const ALT_ARROW_RIGHT: &[u8] = b"\x1b[1;3C";
+const ALT_L: &[u8] = b"\x1bl";
 
 fn sgr_mouse_report(column: usize, line: usize, button: u8) -> Vec<u8> {
     format!("\u{1b}[<{};{};{}M", button, column, line).into_bytes()
@@ -1217,10 +1217,10 @@ fn move_focus_or_tab_bubbles_only_when_the_guest_has_a_single_tab() {
     let requested = nested.mark_guest_to_host();
     let ascended = nested.mark_host_to_guest();
     nested.guest.wait_until(
-        "guest settled in normal mode before the alt-arrow is passed through",
+        "guest settled in normal mode before Alt l is passed through",
         guest_ui_settled,
     );
-    nested.host.send_stdin(ALT_ARROW_RIGHT);
+    nested.host.send_stdin(ALT_L);
     nested.guest_to_host().wait_for_after(
         requested,
         "a single-tab guest bubbles the move-or-tab off its right edge",
@@ -1268,7 +1268,7 @@ fn move_focus_or_tab_wraps_tabs_without_bubbling_when_the_guest_has_multiple_tab
     let focus_host_before = nested
         .guest_to_host()
         .count(|message| matches!(message, NestedSessionMessage::FocusHost { .. }));
-    nested.host.send_stdin(ALT_ARROW_RIGHT);
+    nested.host.send_stdin(ALT_L);
     nested.guest.wait_until(
         "guest wrapped back to the first tab instead of bubbling",
         |guest_grid| {
@@ -1295,7 +1295,7 @@ fn nested_fullscreen_exit_keeps_hidden_host_floating_panes_hidden() {
     nested.boot_and_descend_depth_three();
     nested.inner.wait_for_app_load();
 
-    nested.outer.send_stdin(&keys::alt('f'));
+    nested.outer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     let inner_float = nested.inner.expect_pty_spawn();
     inner_float.output(b"INNER-FLOAT ");
     nested
@@ -1315,7 +1315,7 @@ fn nested_fullscreen_exit_keeps_hidden_host_floating_panes_hidden() {
     nested.wait_for_inner_to_request_host_focus_after(requested);
     nested.wait_for_middle_to_ascend_from_inner_after(ascended);
 
-    nested.outer.send_stdin(&keys::alt('f'));
+    nested.outer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     let middle_float = nested.middle.expect_pty_spawn();
     middle_float.output(b"MIDDLE-FLOAT ");
     nested
@@ -1323,7 +1323,7 @@ fn nested_fullscreen_exit_keeps_hidden_host_floating_panes_hidden() {
         .wait_until("middle floating pane shown", |middle_grid| {
             middle_grid.contains("MIDDLE-FLOAT")
         });
-    nested.outer.send_stdin(&keys::alt('f'));
+    nested.outer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     nested
         .middle
         .wait_until("middle floating pane hidden", |middle_grid| {
@@ -1352,7 +1352,7 @@ fn nested_fullscreen_exit_keeps_hidden_host_floating_panes_hidden() {
     nested.outer.send_stdin(ASCEND_KEY);
     nested.wait_for_outer_to_ascend_from_middle_after(ascended_outer);
 
-    nested.outer.send_stdin(&keys::alt('f'));
+    nested.outer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     let outer_float = nested.outer.expect_pty_spawn();
     outer_float.output(b"OUTER-FLOAT ");
     nested
@@ -1360,7 +1360,7 @@ fn nested_fullscreen_exit_keeps_hidden_host_floating_panes_hidden() {
         .wait_until("outer floating pane shown", |outer_grid| {
             outer_grid.contains("OUTER-FLOAT")
         });
-    nested.outer.send_stdin(&keys::alt('f'));
+    nested.outer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     nested
         .outer
         .wait_until("outer floating pane hidden", |outer_grid| {

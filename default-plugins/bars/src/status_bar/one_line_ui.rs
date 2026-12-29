@@ -802,6 +802,59 @@ fn should_show_focus_and_resize_shortcuts(tab_info: Option<&TabInfo>) -> bool {
     }
 }
 
+fn move_focus_shortcuts(binds: &[(KeyWithModifier, Vec<Action>)]) -> Vec<KeyWithModifier> {
+    let directions = [
+        (
+            Action::MoveFocusOrTab {
+                direction: Direction::Left,
+            },
+            BareKey::Left,
+            BareKey::Char('h'),
+        ),
+        (
+            Action::MoveFocus {
+                direction: Direction::Down,
+            },
+            BareKey::Down,
+            BareKey::Char('j'),
+        ),
+        (
+            Action::MoveFocus {
+                direction: Direction::Up,
+            },
+            BareKey::Up,
+            BareKey::Char('k'),
+        ),
+        (
+            Action::MoveFocusOrTab {
+                direction: Direction::Right,
+            },
+            BareKey::Right,
+            BareKey::Char('l'),
+        ),
+    ]
+    .map(|(action, arrow, letter)| (action_key(binds, &[action]), arrow, letter));
+    let find = |keys: &[KeyWithModifier], bare_key: BareKey| {
+        keys.iter().find(|k| k.bare_key == bare_key).cloned()
+    };
+    let every_arrow: Option<Vec<_>> = directions
+        .iter()
+        .map(|(keys, arrow, _)| find(keys, *arrow))
+        .collect();
+    let every_letter = || {
+        directions
+            .iter()
+            .map(|(keys, _, letter)| find(keys, *letter))
+            .collect::<Option<Vec<_>>>()
+    };
+    every_arrow.or_else(every_letter).unwrap_or_else(|| {
+        directions
+            .iter()
+            .filter_map(|(keys, arrow, _)| find(keys, *arrow).or_else(|| keys.first().cloned()))
+            .collect()
+    })
+}
+
 fn secondary_keybinds(help: &ModeInfo, tab_info: Option<&TabInfo>, max_len: usize) -> LinePart {
     let binds = &help.get_mode_keybinds();
     let should_show_focus_and_resize_shortcuts = should_show_focus_and_resize_shortcuts(tab_info);
@@ -854,60 +907,7 @@ fn secondary_keybinds(help: &ModeInfo, tab_info: Option<&TabInfo>, max_len: usiz
         resize_shortcuts.push(resize_decrease_key.clone());
     }
 
-    let mut move_focus_shortcuts: Vec<KeyWithModifier> = vec![];
-
-    let move_focus_left_action_key = action_key(
-        binds,
-        &[Action::MoveFocusOrTab {
-            direction: Direction::Left,
-        }],
-    );
-    let move_focus_left_key = move_focus_left_action_key
-        .iter()
-        .find(|k| k.bare_key == BareKey::Left)
-        .or_else(|| move_focus_left_action_key.iter().next());
-    if let Some(move_focus_left_key) = move_focus_left_key {
-        move_focus_shortcuts.push(move_focus_left_key.clone());
-    }
-    let move_focus_left_action_key = action_key(
-        binds,
-        &[Action::MoveFocus {
-            direction: Direction::Down,
-        }],
-    );
-    let move_focus_left_key = move_focus_left_action_key
-        .iter()
-        .find(|k| k.bare_key == BareKey::Down)
-        .or_else(|| move_focus_left_action_key.iter().next());
-    if let Some(move_focus_left_key) = move_focus_left_key {
-        move_focus_shortcuts.push(move_focus_left_key.clone());
-    }
-    let move_focus_left_action_key = action_key(
-        binds,
-        &[Action::MoveFocus {
-            direction: Direction::Up,
-        }],
-    );
-    let move_focus_left_key = move_focus_left_action_key
-        .iter()
-        .find(|k| k.bare_key == BareKey::Up)
-        .or_else(|| move_focus_left_action_key.iter().next());
-    if let Some(move_focus_left_key) = move_focus_left_key {
-        move_focus_shortcuts.push(move_focus_left_key.clone());
-    }
-    let move_focus_left_action_key = action_key(
-        binds,
-        &[Action::MoveFocusOrTab {
-            direction: Direction::Right,
-        }],
-    );
-    let move_focus_left_key = move_focus_left_action_key
-        .iter()
-        .find(|k| k.bare_key == BareKey::Right)
-        .or_else(|| move_focus_left_action_key.iter().next());
-    if let Some(move_focus_left_key) = move_focus_left_key {
-        move_focus_shortcuts.push(move_focus_left_key.clone());
-    }
+    let move_focus_shortcuts = move_focus_shortcuts(binds);
 
     let toggle_floating_action_key = action_key(binds, &[Action::ToggleFloatingPanes]);
     let mut toggle_floating_action_key = toggle_floating_action_key
@@ -2146,6 +2146,64 @@ mod tests {
             }]
         )
         .is_some());
+    }
+
+    fn focus_keybinds(keys: [&[BareKey]; 4]) -> Vec<(KeyWithModifier, Vec<Action>)> {
+        let actions = [
+            Action::MoveFocusOrTab {
+                direction: Direction::Left,
+            },
+            Action::MoveFocus {
+                direction: Direction::Down,
+            },
+            Action::MoveFocus {
+                direction: Direction::Up,
+            },
+            Action::MoveFocusOrTab {
+                direction: Direction::Right,
+            },
+        ];
+        keys.iter()
+            .zip(actions)
+            .flat_map(|(bare_keys, action)| {
+                bare_keys
+                    .iter()
+                    .map(move |bare_key| (alt(*bare_key), vec![action.clone()]))
+            })
+            .collect()
+    }
+
+    #[test]
+    fn the_focus_hint_shows_arrows_only_when_every_direction_has_one() {
+        use BareKey::{Char, Down, Left, Right, Up};
+        let shown = |keys| {
+            move_focus_shortcuts(&focus_keybinds(keys))
+                .into_iter()
+                .map(|key| key.bare_key)
+                .collect::<Vec<_>>()
+        };
+        assert_eq!(
+            shown([
+                &[Char('h'), Left],
+                &[Char('j'), Down],
+                &[Char('k'), Up],
+                &[Char('l'), Right],
+            ]),
+            [Left, Down, Up, Right]
+        );
+        assert_eq!(
+            shown([
+                &[Char('h')],
+                &[Char('j'), Down],
+                &[Char('k'), Up],
+                &[Char('l')],
+            ]),
+            [Char('h'), Char('j'), Char('k'), Char('l')]
+        );
+        assert_eq!(
+            shown([&[Char('a')], &[Char('j'), Down], &[Char('k'), Up], &[]]),
+            [Char('a'), Down, Up]
+        );
     }
 
     #[test]

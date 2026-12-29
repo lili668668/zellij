@@ -317,8 +317,11 @@ impl KeybindProcessor {
         let mut description = action_type.description(mode);
         let chunks = match action_type {
             ActionType::GoToTab => Self::tab_chunks(bindings),
-            ActionType::MoveCursorByWord
-            | ActionType::MoveCursorByLongWord
+            ActionType::MoveCursorByWord => Self::separate_chunks(
+                &Self::labelled(&Self::word_motion_bindings(bindings)),
+                brackets,
+            ),
+            ActionType::MoveCursorByLongWord
             | ActionType::MoveCursorWithinLine
             | ActionType::MoveCursorToScrollbackEnd
             | ActionType::MoveCursorWithinViewport => {
@@ -345,6 +348,25 @@ impl KeybindProcessor {
             chunks,
             description,
         }
+    }
+
+    fn word_motion_bindings(mut bindings: Vec<Binding>) -> Vec<Binding> {
+        let alt = |bare_key| KeyWithModifier::new(bare_key).with_alt_modifier();
+        let doubles = [
+            (alt(BareKey::Char('b')), alt(BareKey::Left)),
+            (alt(BareKey::Char('f')), alt(BareKey::Right)),
+        ];
+        let all_bindings = bindings.clone();
+        bindings.retain(|(key, actions)| {
+            !doubles.iter().any(|(letter, arrow)| {
+                key == letter
+                    && all_bindings
+                        .iter()
+                        .any(|(other, other_actions)| other == arrow && other_actions == actions)
+            })
+        });
+        bindings.sort_by_key(|(key, _)| (!key.key_modifiers.is_empty()).then(|| key.clone()));
+        bindings
     }
 
     fn labelled(bindings: &[Binding]) -> Vec<(String, Vec<Action>)> {
@@ -691,6 +713,62 @@ mod tests {
             .iter()
             .map(|entry| format!("{} - {}", entry.key_text(), entry.description))
             .collect()
+    }
+
+    fn move_by(motion: ScrollCursorMotion) -> [Action; 1] {
+        [Action::MoveScrollCursor { motion }]
+    }
+
+    fn word_keys(keys: &[(&str, ScrollCursorMotion)]) -> Vec<String> {
+        let keys = keys
+            .iter()
+            .map(|(key, motion)| bound(key, &move_by(*motion)))
+            .collect();
+        listing(&mode_info(
+            InputMode::Search,
+            vec![(InputMode::Search, keys)],
+        ))
+    }
+
+    #[test]
+    fn alt_b_and_f_are_hidden_when_the_alt_arrows_move_the_same_way() {
+        let next = ScrollCursorMotion::NextWordStart;
+        let previous = ScrollCursorMotion::PreviousWordStart;
+        assert_eq!(
+            word_keys(&[
+                ("Alt f", next),
+                ("Alt b", previous),
+                ("Alt Right", next),
+                ("Alt Left", previous),
+                ("e", ScrollCursorMotion::NextWordEnd),
+                ("b", previous),
+                ("w", next),
+            ]),
+            ["<w>/<b>/<e>/<Alt ←>/<Alt →> - Move by word"]
+        );
+    }
+
+    #[test]
+    fn alt_b_and_f_are_listed_when_the_alt_arrows_do_something_else() {
+        let next = ScrollCursorMotion::NextWordStart;
+        let previous = ScrollCursorMotion::PreviousWordStart;
+        assert_eq!(
+            word_keys(&[("Alt b", previous), ("Alt f", next)]),
+            ["<Alt b>/<Alt f> - Move by word"]
+        );
+        assert_eq!(
+            word_keys(&[("Alt b", previous), ("Alt f", next), ("Alt Left", previous)]),
+            ["<Alt ←>/<Alt f> - Move by word"]
+        );
+        assert_eq!(
+            word_keys(&[
+                ("Alt b", previous),
+                ("Alt f", next),
+                ("Alt Left", next),
+                ("Alt Right", previous),
+            ]),
+            ["<Alt ←>/<Alt →>/<Alt b>/<Alt f> - Move by word"]
+        );
     }
 
     fn run(command: &str, args: &[&str]) -> Action {

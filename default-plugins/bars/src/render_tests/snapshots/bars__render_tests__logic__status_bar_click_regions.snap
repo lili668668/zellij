@@ -3,8 +3,8 @@ source: default-plugins/bars/src/render_tests/logic.rs
 expression: report.finish()
 ---
 == Default, Normal, width 200
- 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT            Alt +  <n> New Pane  <←↓↑→> Change Focus  <+-> Resize  <f> Floating  │
-   │aaaaaaaaabcddedddddddfcddedddddddfcddeddddddfcddedddddddddfcddedddddddfcddedddddddddfcddeddddddddddfcddedddddddfaaaaaaaaaaaggggggcddedddddddddddfcddeeeedddddddddddddddfcddeedddddddddfcddedddddddddddfh│
+ 0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                            Alt +  <n> New Pane  <hjkl> Change Focus  <+-> Resize  │
+   │aaaaaaaaabcddedddddddfcddedddddddfcddeddddddfcddedddddddddfcddedddddddfcddedddddddddfcddeddddddddddfcddedddddddfaaaaaaaaaaaaaaaaaaaaaaaaaaaggggggcddedddddddddddfcddeeeedddddddddddddddfcddeedddddddddfh│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -23,18 +23,17 @@ click regions
 71..85 [SwitchToMode { input_mode: Scroll }]
 85..100 [SwitchToMode { input_mode: Session }]
 100..112 [Quit]
-129..145 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
-148..149 [MoveFocusOrTab { direction: Left }]
-149..150 [MoveFocus { direction: Down }]
-150..151 [MoveFocus { direction: Up }]
-151..152 [MoveFocusOrTab { direction: Right }]
-171..172 [Resize { resize: Increase, direction: None }]
-172..173 [Resize { resize: Decrease, direction: None }]
-183..199 [ToggleFloatingPanes]
+145..161 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
+164..165 [MoveFocusOrTab { direction: Left }]
+165..166 [MoveFocus { direction: Down }]
+166..167 [MoveFocus { direction: Up }]
+167..168 [MoveFocusOrTab { direction: Right }]
+187..188 [Resize { resize: Increase, direction: None }]
+188..189 [Resize { resize: Decrease, direction: None }]
 
 == Default, Normal, width 100
- 0 │ Ctrl a + g  p  t  n  h  s  o  q                                                ...│
-   │aaaaaaaaabcdedfcdedfcdedfcdedfcdedfcdedfcdedfcdedfgggggggggggggggggggggggggggggggggggggggggggggggggg│
+ 0 │ Ctrl a + g  p  t  n  h  s  o  q  Alt +  <n> New  <hjkl> Focus  <+-> Resize  │
+   │aaaaaaaaabcdedfcdedfcdedfcdedfcdedfcdedfcdedfcdedfaggggggcddeddddddfcddeeeeddddddddfcddeedddddddddfh│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -43,6 +42,7 @@ d: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 e: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
 f: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 g: fg=text_unselected.e0 bg=text_unselected.bg bold
+h: bg=text_unselected.bg
 click regions
 10..15 [SwitchToMode { input_mode: Locked }]
 15..20 [SwitchToMode { input_mode: Pane }]
@@ -52,6 +52,13 @@ click regions
 35..40 [SwitchToMode { input_mode: Scroll }]
 40..45 [SwitchToMode { input_mode: Session }]
 45..50 [Quit]
+57..68 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
+71..72 [MoveFocusOrTab { direction: Left }]
+72..73 [MoveFocus { direction: Down }]
+73..74 [MoveFocus { direction: Up }]
+74..75 [MoveFocusOrTab { direction: Right }]
+87..88 [Resize { resize: Increase, direction: None }]
+88..89 [Resize { resize: Decrease, direction: None }]
 
 == Default, Normal, width 60
  0 │ Ctrl a + g  p  t  n  h  s  o  q        ...│
@@ -75,8 +82,8 @@ click regions
 45..50 [Quit]
 
 == Default, Pane, width 200
- 0 │ Ctrl a + <p> PANE   n  New  ←↓↑→  Move  x  Close  c  Rename  f  Fullscreen  Alt f  Floating  e  Embed  r  Right  d  Down  s  Stack  Shift s  Stack titles  ?  More        │
-   │aaaaaaaaabcddedddddddfghijjjklllllmjjjjjjkllllllmjjjklllllllmjjjkllllllllmjjjkllllllllllllmjjjjjjjkllllllllllmjjjklllllllmjjjklllllllmjjjkllllllmjjjklllllllmjjjjjjjjjkllllllllllllllmjjjkllllllmnnnnnnn│
+ 0 │ Ctrl a + <p> PANE   n  New  ←↓↑→  Move  x  Close  c  Rename  f  Fullscreen  w  Floating  e  Embed  r  Right  d  Down  s  Stack  Shift s  Stack titles  u  Mute  ?  More │
+   │aaaaaaaaabcddedddddddfghijjjklllllmjjjjjjkllllllmjjjklllllllmjjjkllllllllmjjjkllllllllllllmjjjkllllllllllmjjjklllllllmjjjklllllllmjjjkllllllmjjjklllllllmjjjjjjjjjkllllllllllllllmjjjkllllllmjjjkllllllm│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -91,7 +98,6 @@ j: fg=text_unselected.e2 bg=text_unselected.bg bold
 k: fg=text_unselected.bg bg=ribbon_unselected.bg bold
 l: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
 m: fg=ribbon_unselected.bg bg=text_unselected.bg bold
-n: bg=text_unselected.bg
 click regions
 10..22 [SwitchToMode { input_mode: Normal }]
 25..35 [NewPane { direction: None, pane_name: None, start_suppressed: false }, SwitchToMode { input_mode: Normal }]
@@ -102,13 +108,14 @@ click regions
 49..61 [CloseFocus, SwitchToMode { input_mode: Normal }]
 61..74 [SwitchToMode { input_mode: RenamePane }, PaneNameInput { input: [0] }]
 74..91 [ToggleFocusFullscreen, SwitchToMode { input_mode: Normal }]
-91..110 [ToggleFloatingPanes]
-110..122 [TogglePaneEmbedOrFloating, SwitchToMode { input_mode: Normal }]
-122..134 [NewPane { direction: Some(Right), pane_name: None, start_suppressed: false }, SwitchToMode { input_mode: Normal }]
-134..145 [NewPane { direction: Some(Down), pane_name: None, start_suppressed: false }, SwitchToMode { input_mode: Normal }]
-145..157 [NewStackedPane { command: None, pane_name: None, near_current_pane: false, no_focus: false, tab_id: None }, SwitchToMode { input_mode: Normal }]
-157..182 [ToggleStackListOrientation, SwitchToMode { input_mode: Normal }]
-182..193 [ToggleModeHints]
+91..106 [ToggleFloatingPanes, SwitchToMode { input_mode: Normal }]
+106..118 [TogglePaneEmbedOrFloating, SwitchToMode { input_mode: Normal }]
+118..130 [NewPane { direction: Some(Right), pane_name: None, start_suppressed: false }, SwitchToMode { input_mode: Normal }]
+130..141 [NewPane { direction: Some(Down), pane_name: None, start_suppressed: false }, SwitchToMode { input_mode: Normal }]
+141..153 [NewStackedPane { command: None, pane_name: None, near_current_pane: false, no_focus: false, tab_id: None }, SwitchToMode { input_mode: Normal }]
+153..178 [ToggleStackListOrientation, SwitchToMode { input_mode: Normal }]
+178..189 [MutePane, SwitchToMode { input_mode: Normal }]
+189..200 [ToggleModeHints]
 
 == Default, Pane, width 100
  0 │ Ctrl a + <p> PANE   n  New  ←↓↑→  Move  x  Close  c  Rename  ?  More                │
@@ -294,8 +301,8 @@ click regions
 27..38 [ToggleModeHints]
 
 == UnlockFirst, Normal, width 200
- 0 │ Ctrl a + g  UNLOCK  p  PANE  t  TAB  r  RESIZE  m  MOVE  s  SEARCH  o  SESSION  Ctrl a + q  QUIT          Alt +  <n> New Pane  <←↓↑→> Change Focus  <+-> Resize  <f> Floating  │
-   │aaaaaaaaaaaabccccccccdaaaeffffffgaaaefffffgaaaeffffffffgaaaeffffffgaaaeffffffffgaaaefffffffffgaaaaaaaaaaaaeffffffghhhhhhhhhiiiiiieffjfffffffffffgeffjjjjfffffffffffffffgeffjjfffffffffgeffjfffffffffffgk│
+ 0 │ Ctrl a + g  UNLOCK  p  PANE  t  TAB  r  RESIZE  m  MOVE  s  SEARCH  o  SESSION  Ctrl a + q  QUIT                          Alt +  <n> New Pane  <hjkl> Change Focus  <+-> Resize  │
+   │aaaaaaaaaaaabccccccccdaaaeffffffgaaaefffffgaaaeffffffffgaaaeffffffgaaaeffffffffgaaaefffffffffgaaaaaaaaaaaaeffffffghhhhhhhhhhhhhhhhhhhhhhhhhiiiiiieffjfffffffffffgeffjjjjfffffffffffffffgeffjjfffffffffgk│
 
 a: fg=text_unselected.e3 bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=ribbon_selected.bg bold
@@ -317,14 +324,13 @@ click regions
 67..80 [SwitchToMode { input_mode: Scroll }]
 80..94 [SwitchToMode { input_mode: Session }]
 94..114 [Quit]
-129..145 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
-148..149 [MoveFocusOrTab { direction: Left }]
-149..150 [MoveFocus { direction: Down }]
-150..151 [MoveFocus { direction: Up }]
-151..152 [MoveFocusOrTab { direction: Right }]
-171..172 [Resize { resize: Increase, direction: None }]
-172..173 [Resize { resize: Decrease, direction: None }]
-183..199 [ToggleFloatingPanes]
+145..161 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
+164..165 [MoveFocusOrTab { direction: Left }]
+165..166 [MoveFocus { direction: Down }]
+166..167 [MoveFocus { direction: Up }]
+167..168 [MoveFocusOrTab { direction: Right }]
+187..188 [Resize { resize: Increase, direction: None }]
+188..189 [Resize { resize: Decrease, direction: None }]
 
 == UnlockFirst, Normal, width 100
  0 │ Ctrl a + g  Un  p  Pa  t  Ta  r  Re  m  Mo  s  Se  o  Se  Ctrl a + q  Qu        ...│
@@ -349,8 +355,19 @@ click regions
 72..90 [Quit]
 
 == UnlockFirst, Normal, width 60
- 0 │                                                         ...│
-   │aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa│
+ 0 │Alt +  <n> New Pane  <hjkl> Change Focus  <+-> Resize │
+   │aaaaaabccdcccccccccccebccddddcccccccccccccccebccddccccccccce│
 
 a: fg=text_unselected.e0 bg=text_unselected.bg bold
+b: fg=text_unselected.bg bg=ribbon_unselected.bg bold
+c: fg=ribbon_unselected.base bg=ribbon_unselected.bg bold
+d: fg=ribbon_unselected.e0 bg=ribbon_unselected.bg bold
+e: fg=ribbon_unselected.bg bg=text_unselected.bg bold
 click regions
+6..22 [NewPane { direction: None, pane_name: None, start_suppressed: false }]
+25..26 [MoveFocusOrTab { direction: Left }]
+26..27 [MoveFocus { direction: Down }]
+27..28 [MoveFocus { direction: Up }]
+28..29 [MoveFocusOrTab { direction: Right }]
+48..49 [Resize { resize: Increase, direction: None }]
+49..50 [Resize { resize: Decrease, direction: None }]

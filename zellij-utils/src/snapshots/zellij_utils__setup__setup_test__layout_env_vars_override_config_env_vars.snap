@@ -6,16 +6,6 @@ Config {
     keybinds: {
         Normal: {
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {
                     Alt,
@@ -33,16 +23,6 @@ Config {
             }: [
                 MoveFocus {
                     direction: Up,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -115,16 +95,6 @@ Config {
                 SwitchToMode {
                     input_mode: Tmux,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -390,16 +360,6 @@ Config {
                 },
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
@@ -450,16 +410,6 @@ Config {
                     direction: Some(
                         Right,
                     ),
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -625,16 +575,6 @@ Config {
                 SwitchToMode {
                     input_mode: Tmux,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -951,16 +891,6 @@ Config {
                 },
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
@@ -1001,16 +931,6 @@ Config {
                 key_modifiers: {},
             }: [
                 MoveFocus {
-                    direction: Right,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
                     direction: Right,
                 },
             ],
@@ -1172,16 +1092,6 @@ Config {
                 SwitchToMode {
                     input_mode: Normal,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -1659,16 +1569,6 @@ Config {
                 GoToPreviousTab,
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
@@ -1705,16 +1605,6 @@ Config {
                 key_modifiers: {},
             }: [
                 GoToNextTab,
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
-                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -1962,16 +1852,6 @@ Config {
                 SwitchToMode {
                     input_mode: Tmux,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -2360,8 +2240,8 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Left,
+                MoveScrollCursor {
+                    motion: PreviousWordStart,
                 },
             ],
             KeyWithModifier {
@@ -2414,8 +2294,8 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Right,
+                MoveScrollCursor {
+                    motion: NextWordStart,
                 },
             ],
             KeyWithModifier {
@@ -2661,6 +2541,18 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {
+                    Alt,
+                },
+            }: [
+                MoveScrollCursor {
+                    motion: PreviousWordStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'c',
                 ),
                 key_modifiers: {},
@@ -2719,7 +2611,9 @@ Config {
                     Alt,
                 },
             }: [
-                ToggleFloatingPanes,
+                MoveScrollCursor {
+                    motion: NextWordStart,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3077,16 +2971,6 @@ Config {
         },
         EnterSearch: {
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {
                     Alt,
@@ -3104,16 +2988,6 @@ Config {
             }: [
                 MoveFocus {
                     direction: Up,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -3198,16 +3072,6 @@ Config {
                 SwitchToMode {
                     input_mode: Scroll,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -3489,8 +3353,8 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Left,
+                MoveScrollCursor {
+                    motion: PreviousWordStart,
                 },
             ],
             KeyWithModifier {
@@ -3543,8 +3407,8 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Right,
+                MoveScrollCursor {
+                    motion: NextWordStart,
                 },
             ],
             KeyWithModifier {
@@ -3722,6 +3586,18 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {
+                    Alt,
+                },
+            }: [
+                MoveScrollCursor {
+                    motion: PreviousWordStart,
+                },
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'c',
                 ),
                 key_modifiers: {},
@@ -3769,7 +3645,9 @@ Config {
                     Alt,
                 },
             }: [
-                ToggleFloatingPanes,
+                MoveScrollCursor {
+                    motion: NextWordStart,
+                },
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4162,9 +4040,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Down,
@@ -4192,9 +4068,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Right,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4269,6 +4143,16 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {
+                    Alt,
+                },
+            }: [
+                NoOp,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'c',
                 ),
                 key_modifiers: {
@@ -4287,7 +4171,7 @@ Config {
                     Alt,
                 },
             }: [
-                ToggleFloatingPanes,
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4550,9 +4434,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Down,
@@ -4580,9 +4462,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Right,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4657,6 +4537,16 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {
+                    Alt,
+                },
+            }: [
+                NoOp,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'c',
                 ),
                 key_modifiers: {
@@ -4675,7 +4565,7 @@ Config {
                     Alt,
                 },
             }: [
-                ToggleFloatingPanes,
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -4942,16 +4832,6 @@ Config {
                 },
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {
                     Alt,
@@ -4978,16 +4858,6 @@ Config {
                 GoToNextSession,
                 SwitchToMode {
                     input_mode: Normal,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -5171,16 +5041,6 @@ Config {
                 SwitchToMode {
                     input_mode: Normal,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -5660,16 +5520,6 @@ Config {
                 },
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
@@ -5717,16 +5567,6 @@ Config {
                     direction: Some(
                         Right,
                     ),
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -5807,16 +5647,6 @@ Config {
                 SwitchToMode {
                     input_mode: Tmux,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -6147,16 +5977,6 @@ Config {
         },
         Prompt: {
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {
                     Alt,
@@ -6174,16 +5994,6 @@ Config {
             }: [
                 MoveFocus {
                     direction: Up,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -6256,16 +6066,6 @@ Config {
                 SwitchToMode {
                     input_mode: Tmux,
                 },
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -6533,16 +6333,6 @@ Config {
                 },
             ],
             KeyWithModifier {
-                bare_key: Left,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
-            ],
-            KeyWithModifier {
                 bare_key: Down,
                 key_modifiers: {},
             }: [
@@ -6593,16 +6383,6 @@ Config {
                 },
                 SwitchToMode {
                     input_mode: Normal,
-                },
-            ],
-            KeyWithModifier {
-                bare_key: Right,
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                MoveFocusOrTab {
-                    direction: Right,
                 },
             ],
             KeyWithModifier {
@@ -6781,16 +6561,6 @@ Config {
                 key_modifiers: {},
             }: [
                 Detach,
-            ],
-            KeyWithModifier {
-                bare_key: Char(
-                    'f',
-                ),
-                key_modifiers: {
-                    Alt,
-                },
-            }: [
-                ToggleFloatingPanes,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -7156,9 +6926,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Left,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Down,
@@ -7186,9 +6954,7 @@ Config {
                     Alt,
                 },
             }: [
-                MoveFocusOrTab {
-                    direction: Right,
-                },
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(
@@ -7263,6 +7029,16 @@ Config {
             ],
             KeyWithModifier {
                 bare_key: Char(
+                    'b',
+                ),
+                key_modifiers: {
+                    Alt,
+                },
+            }: [
+                NoOp,
+            ],
+            KeyWithModifier {
+                bare_key: Char(
                     'c',
                 ),
                 key_modifiers: {
@@ -7281,7 +7057,7 @@ Config {
                     Alt,
                 },
             }: [
-                ToggleFloatingPanes,
+                NoOp,
             ],
             KeyWithModifier {
                 bare_key: Char(

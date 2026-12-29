@@ -596,7 +596,7 @@ fn closing_the_browser_sessions_all_keys_and_hiding_each_clear_the_view_and_give
     );
     zellij.send_stdin(&keys::ESC);
     type_until_resized(&zellij, &other, &terminal, text, view_size);
-    zellij.send_stdin(&keys::alt('f'));
+    zellij.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     wait_until_cleared(
         &zellij,
         &terminal,
@@ -604,7 +604,7 @@ fn closing_the_browser_sessions_all_keys_and_hiding_each_clear_the_view_and_give
         "hiding the floating panes while typing clears the view",
         text,
     );
-    zellij.send_stdin(&keys::alt('f'));
+    zellij.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     wait_for_the_view_of(&zellij, &other, text);
     source_client.detach();
     zellij.quit();

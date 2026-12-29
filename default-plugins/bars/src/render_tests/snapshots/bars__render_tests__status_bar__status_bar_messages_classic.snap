@@ -316,8 +316,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -333,8 +333,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -349,8 +349,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == clipboard message cleared by input, Rgb, one row
@@ -369,8 +379,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -386,8 +396,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -402,8 +412,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == clipboard message cleared by input, EightBit, one row
@@ -1566,8 +1586,8 @@ d: fg=text_unselected.e0 bold
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1583,8 +1603,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1599,8 +1619,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == a single pane, Rgb, one row
@@ -1619,8 +1649,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1636,8 +1666,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1652,8 +1682,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == a single pane, EightBit, one row
@@ -1836,8 +1876,8 @@ d: fg=text_unselected.e0 bold
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1853,8 +1893,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1869,8 +1909,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == a previous session to go back to, Rgb, one row
@@ -1889,8 +1939,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1906,8 +1956,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1922,8 +1972,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == a previous session to go back to, EightBit, one row
@@ -1942,8 +2002,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1959,8 +2019,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -1975,8 +2035,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == marking a pane group, Rgb, one row
@@ -1995,8 +2065,8 @@ g: bg=text_unselected.bg
 == width 200
  0 │ Ctrl a + <g> LOCK  <p> PANE  <t> TAB  <n> RESIZE  <h> MOVE  <s> SEARCH  <o> SESSION  <q> QUIT                                                                                         │
    │aaaaaaaaabcddedddddddfccceccdddddfcddeddddddfccceccdddddddfcddedddddddfccceccdddddddfcddeddddddddddfccceccdddddfgggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggggg│
- 1 │ Tip: Alt + <n> => open new pane. Alt + <←↓↑→> or Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                   │
-   │......hhhiiiiji...................hhhiiiijjjji....hhhiiiijjjji............................hhhiiiijiji...................................................................................................│
+ 1 │ Tip: Alt + <n> => open new pane. Alt + <hjkl> => navigate between panes. Alt + <+|-> => increase/decrease pane size.                                                                                   │
+   │......hhhiiiiji...................hhhiiiijjjji............................hhhiiiijiji...................................................................................................................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -2012,8 +2082,8 @@ j: fg=text_unselected.e2 bold
 == width 90
  0 │ Ctrl a + g  p  t  n  h  s  o  q                                         │
    │aaaaaaaaabcdddecdddecdddecdddecdddecdddecdddecdddeffffffffffffffffffffffffffffffffffffffff│
- 1 │ QuickNav: Alt + <n> / Alt + <←↓↑→> or Alt + <hjkl> / Alt + <+|->                         │
-   │...........ggghhhhih...ggghhhhiiiih....ggghhhhiiiih...ggghhhhihih.........................│
+ 1 │ Tip: Alt + <n> => new pane. Alt + <hjkl> => navigate. Alt + <+|-> => resize pane.        │
+   │......ggghhhhih..............ggghhhhiiiih..............ggghhhhihih........................│
 
 a: fg=text_unselected.base bg=text_unselected.bg bold
 b: fg=text_unselected.bg bg=text_unselected.bg
@@ -2028,8 +2098,18 @@ i: fg=text_unselected.e2 bold
 == width 50
  0 │                                                  │
    │..................................................│
- 1 │                                                  │
-   │..................................................│
+ 1 │ QuickNav: Alt + <n> / Alt + <hjkl> / Alt + <+|-> │
+   │...........aaabbbbcb...aaabbbbccccb...aaabbbbcbcb.│
+
+a: fg=text_unselected.e0 bold
+b: fg=text_unselected.base
+c: fg=text_unselected.e2 bold
+
+== width 24
+ 0 │                        │
+   │........................│
+ 1 │                        │
+   │........................│
 
 
 == marking a pane group, EightBit, one row

@@ -190,18 +190,18 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
  8 │<a>                                   - Open pane scrollbac…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<0>/<^>/<$>                           - Line start/end      │
+ 9 │<w>/<b>/<e>/<Alt ←>/<Alt →>           - Move by word        │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccc│
+10 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<W>/<B>/<E>                           - Move by long word   │
+11 │<W>/<B>/<E>                           - Move by long word   │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<gg>/<G>                              - Scrollback top/bott…│
+12 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<H>/<M>/<L>                           - Screen top/middle/b…│
+13 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<[]>                                  - Jump to prompt      │
+14 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<w>/<b>/<e>                           - Move by word        │
-   │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 16 │… +5 more                                                   │
@@ -237,17 +237,17 @@ d: fg=text_unselected.e0 bold
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 10 │<o>                                   - Toggle whole word   │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<0>/<^>/<$>                           - Line start/end      │
+11 │<Alt ←>/<Alt →>                       - Move by word        │
+   │bbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<gg>/<G>                              - Scrollback top/bott…│
+13 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<H>/<M>/<L>                           - Screen top/middle/b…│
+14 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<[]>                                  - Jump to prompt      │
+15 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-15 │<Ctrl a> <c>                          - Scroll to bottom    │
-   │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -610,18 +610,18 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
  8 │<a>                                   - Open pane scrollbac…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<0>/<^>/<$>                           - Line start/end      │
+ 9 │<w>/<b>/<e>/<Alt ←>/<Alt →>           - Move by word        │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccc│
+10 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<W>/<B>/<E>                           - Move by long word   │
+11 │<W>/<B>/<E>                           - Move by long word   │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<gg>/<G>                              - Scrollback top/bott…│
+12 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<H>/<M>/<L>                           - Screen top/middle/b…│
+13 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<[]>                                  - Jump to prompt      │
+14 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<w>/<b>/<e>                           - Move by word        │
-   │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 16 │… +5 more                                                   │
@@ -657,17 +657,17 @@ d: fg=text_unselected.e0 bold
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 10 │<o>                                   - Toggle whole word   │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<0>/<^>/<$>                           - Line start/end      │
+11 │<Alt ←>/<Alt →>                       - Move by word        │
+   │bbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<gg>/<G>                              - Scrollback top/bott…│
+13 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<H>/<M>/<L>                           - Screen top/middle/b…│
+14 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<[]>                                  - Jump to prompt      │
+15 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-15 │<Ctrl a> <c>                          - Scroll to bottom    │
-   │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
@@ -1030,18 +1030,18 @@ c: fg=table_cell_unselected.base bold
    │bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccc│
  8 │<a>                                   - Open pane scrollbac…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
- 9 │<0>/<^>/<$>                           - Line start/end      │
+ 9 │<w>/<b>/<e>/<Alt ←>/<Alt →>           - Move by word        │
+   │bbbbbbbbbbbbbbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccc│
+10 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-10 │<W>/<B>/<E>                           - Move by long word   │
+11 │<W>/<B>/<E>                           - Move by long word   │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<gg>/<G>                              - Scrollback top/bott…│
+12 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<H>/<M>/<L>                           - Screen top/middle/b…│
+13 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<[]>                                  - Jump to prompt      │
+14 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<w>/<b>/<e>                           - Move by word        │
-   │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
 15 │<c>                                   - Copy last command o…│
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 16 │… +5 more                                                   │
@@ -1077,17 +1077,17 @@ d: fg=text_unselected.e0 bold
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
 10 │<o>                                   - Toggle whole word   │
    │bbbccccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-11 │<0>/<^>/<$>                           - Line start/end      │
+11 │<Alt ←>/<Alt →>                       - Move by word        │
+   │bbbbbbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccc│
+12 │<0>/<^>/<$>                           - Line start/end      │
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-12 │<gg>/<G>                              - Scrollback top/bott…│
+13 │<gg>/<G>                              - Scrollback top/bott…│
    │bbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccccccc│
-13 │<H>/<M>/<L>                           - Screen top/middle/b…│
+14 │<H>/<M>/<L>                           - Screen top/middle/b…│
    │bbbbbbbbbbbccccccccccccccccccccccccccccccccccccccccccccccccc│
-14 │<[]>                                  - Jump to prompt      │
+15 │<[]>                                  - Jump to prompt      │
    │bbbbcccccccccccccccccccccccccccccccccccccccccccccccccccccccc│
-15 │<Ctrl a> <c>                          - Scroll to bottom    │
-   │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│
-16 │… +4 more                                                   │
+16 │… +5 more                                                   │
    │dddddddddccccccccccccccccccccccccccccccccccccccccccccccccccc│
 17 │<Ctrl a> <s>                          - Back                │
    │bbbbbbbbbbbbcccccccccccccccccccccccccccccccccccccccccccccccc│

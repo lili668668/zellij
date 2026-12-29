@@ -29,6 +29,7 @@ pub const F8: [u8; 5] = *b"\x1b[19~";
 pub const F9: [u8; 5] = *b"\x1b[20~";
 pub const INBOX_KEY: [u8; 3] = [PREFIX[0], b'o', b'i'];
 pub const INBOX_KEY_FROM_LOCKED: [u8; 4] = [PREFIX[0], b'g', b'o', b'i'];
+pub const TOGGLE_FLOATING_PANES: [u8; 3] = [PREFIX[0], b'p', b'w'];
 pub const UP: [u8; 3] = *b"\x1b[A";
 pub const DOWN: [u8; 3] = *b"\x1b[B";
 pub const RIGHT: [u8; 3] = *b"\x1b[C";

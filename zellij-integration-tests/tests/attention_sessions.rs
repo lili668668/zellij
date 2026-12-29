@@ -477,13 +477,13 @@ fn showing_a_hidden_session_manager_again_selects_the_newest_item() {
                 && grid_snapshot.contains(background.session_name())
         },
     );
-    zellij.send_stdin(&keys::alt('f'));
+    zellij.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     zellij.wait_until("the session manager is hidden", |grid_snapshot| {
         !grid_snapshot.contains(SESSIONS_HELP) && grid_snapshot.status_bar_appears()
     });
     terminal.output(&needs_you("While hidden?"));
     wait_for_indicator(&zellij, "the item is counted", "● 1");
-    zellij.send_stdin(&keys::alt('f'));
+    zellij.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     zellij.wait_until(
         "the session manager shows the newest item",
         |grid_snapshot| {

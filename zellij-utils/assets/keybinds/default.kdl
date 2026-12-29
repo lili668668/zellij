@@ -105,6 +105,8 @@ keybinds {
         bind "W" { MoveScrollCursor "NextLongWordStart"; }
         bind "B" { MoveScrollCursor "PreviousLongWordStart"; }
         bind "E" { MoveScrollCursor "NextLongWordEnd"; }
+        bind "Alt Left" "Alt b" { MoveScrollCursor "PreviousWordStart"; }
+        bind "Alt Right" "Alt f" { MoveScrollCursor "NextWordStart"; }
         bind "0" { MoveScrollCursor "LineStart"; }
         bind "^" { MoveScrollCursor "FirstNonBlank"; }
         bind "$" { MoveScrollCursor "LineEnd"; }
@@ -136,6 +138,8 @@ keybinds {
         bind "j" "Down" { MoveScrollCursor "Down"; }
         bind "k" "Up" { MoveScrollCursor "Up"; }
         bind "l" "Right" { MoveScrollCursor "Right"; }
+        bind "Alt Left" "Alt b" { MoveScrollCursor "PreviousWordStart"; }
+        bind "Alt Right" "Alt f" { MoveScrollCursor "NextWordStart"; }
         bind "0" { MoveScrollCursor "LineStart"; }
         bind "^" { MoveScrollCursor "FirstNonBlank"; }
         bind "$" { MoveScrollCursor "LineEnd"; }
@@ -170,14 +174,17 @@ keybinds {
     renametab {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenameTab; SwitchToMode "Tab"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     renamepane {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenamePane; SwitchToMode "Pane"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     renamesession {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenameSession; SwitchToMode "Session"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     session {
         bind "Ctrl o" { SwitchToMode "Normal"; }
@@ -269,12 +276,11 @@ keybinds {
     shared_except "locked" {
         bind "Ctrl g" { SwitchToMode "Locked"; }
         bind "Ctrl q" { Quit; }
-        bind "{secondary} f" { ToggleFloatingPanes; }
         bind "{secondary} n" { NewPane; }
         bind "{secondary} i" { MoveTab "Left"; }
         bind "{secondary} o" { MoveTab "Right"; }
-        bind "{secondary} h" "{secondary} Left" { MoveFocusOrTab "Left"; }
-        bind "{secondary} l" "{secondary} Right" { MoveFocusOrTab "Right"; }
+        bind "{secondary} h" { MoveFocusOrTab "Left"; }
+        bind "{secondary} l" { MoveFocusOrTab "Right"; }
         bind "{secondary} j" "{secondary} Down" { MoveFocus "Down"; }
         bind "{secondary} k" "{secondary} Up" { MoveFocus "Up"; }
         bind "{secondary} =" "{secondary} +" { Resize "Increase"; }

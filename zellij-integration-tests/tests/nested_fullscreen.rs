@@ -765,7 +765,7 @@ fn host_floating_layer_is_hidden_during_nested_fullscreen_and_reappears_on_exit(
         |host_grid| host_grid.contains(FLOATING_MARKER),
     );
 
-    observer.send_stdin(&keys::alt('f'));
+    observer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     observer.wait_until("observer hid the host floating pane", |host_grid| {
         !host_grid.contains(FLOATING_MARKER)
     });
@@ -795,7 +795,7 @@ fn host_floating_layer_is_hidden_during_nested_fullscreen_and_reappears_on_exit(
                 && !host_own_name_present(host_grid, &host_session_name)
         });
 
-    observer.send_stdin(&keys::alt('f'));
+    observer.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     observer.wait_until(
         "the host floating layer stays hidden while the guest covers the display, even though show_panes was set",
         |host_grid| !host_grid.contains(FLOATING_MARKER) && !host_grid.contains("HOST-SIBLING"),

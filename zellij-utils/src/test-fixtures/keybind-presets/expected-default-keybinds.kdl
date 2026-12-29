@@ -96,6 +96,8 @@ keybinds {
         bind "W" { MoveScrollCursor "NextLongWordStart"; }
         bind "B" { MoveScrollCursor "PreviousLongWordStart"; }
         bind "E" { MoveScrollCursor "NextLongWordEnd"; }
+        bind "Alt Left" "Alt b" { MoveScrollCursor "PreviousWordStart"; }
+        bind "Alt Right" "Alt f" { MoveScrollCursor "NextWordStart"; }
         bind "0" { MoveScrollCursor "LineStart"; }
         bind "^" { MoveScrollCursor "FirstNonBlank"; }
         bind "$" { MoveScrollCursor "LineEnd"; }
@@ -127,6 +129,8 @@ keybinds {
         bind "j" "Down" { MoveScrollCursor "Down"; }
         bind "k" "Up" { MoveScrollCursor "Up"; }
         bind "l" "Right" { MoveScrollCursor "Right"; }
+        bind "Alt Left" "Alt b" { MoveScrollCursor "PreviousWordStart"; }
+        bind "Alt Right" "Alt f" { MoveScrollCursor "NextWordStart"; }
         bind "0" { MoveScrollCursor "LineStart"; }
         bind "^" { MoveScrollCursor "FirstNonBlank"; }
         bind "$" { MoveScrollCursor "LineEnd"; }
@@ -161,14 +165,17 @@ keybinds {
     renametab {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenameTab; SwitchToMode "Tab"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     renamepane {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenamePane; SwitchToMode "Pane"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     renamesession {
         bind "Ctrl c" { SwitchToMode "Normal"; }
         bind "Esc" { UndoRenameSession; SwitchToMode "Session"; }
+        bind "Alt Left" "Alt Right" "Alt b" "Alt f" { NoOp; }
     }
     session {
         bind "Ctrl o" { SwitchToMode "Normal"; }
@@ -260,12 +267,11 @@ keybinds {
     shared_except "locked" {
         bind "Ctrl g" { SwitchToMode "Locked"; }
         bind "Ctrl q" { Quit; }
-        bind "Alt f" { ToggleFloatingPanes; }
         bind "Alt n" { NewPane; }
         bind "Alt i" { MoveTab "Left"; }
         bind "Alt o" { MoveTab "Right"; }
-        bind "Alt h" "Alt Left" { MoveFocusOrTab "Left"; }
-        bind "Alt l" "Alt Right" { MoveFocusOrTab "Right"; }
+        bind "Alt h" { MoveFocusOrTab "Left"; }
+        bind "Alt l" { MoveFocusOrTab "Right"; }
         bind "Alt j" "Alt Down" { MoveFocus "Down"; }
         bind "Alt k" "Alt Up" { MoveFocus "Up"; }
         bind "Alt =" "Alt +" { Resize "Increase"; }

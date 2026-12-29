@@ -21,7 +21,7 @@ fn hidden_startup_tip_stays_hidden_after_terminal_resize() {
     zellij.wait_until("startup tip floating pane shown", |grid_snapshot| {
         grid_snapshot.contains(PIN_MARKER)
     });
-    zellij.send_stdin(&keys::alt('f'));
+    zellij.send_stdin(&keys::TOGGLE_FLOATING_PANES);
     zellij.wait_until("floating panes hidden", |grid_snapshot| {
         !grid_snapshot.contains(PIN_MARKER) && grid_snapshot.status_bar_appears()
     });

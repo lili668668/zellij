@@ -139,6 +139,18 @@ fn add_keybinds<'a>(help: &'a ModeInfo) -> Keygroups<'a> {
             letters.push(key);
         }
     }
+    let covers = |keys: &[KeyWithModifier], wanted: [BareKey; 4]| {
+        wanted
+            .iter()
+            .all(|bare_key| keys.iter().any(|k| k.bare_key == *bare_key))
+    };
+    if !covers(
+        &arrows,
+        [BareKey::Left, BareKey::Down, BareKey::Up, BareKey::Right],
+    ) && covers(&letters, ['h', 'j', 'k', 'l'].map(BareKey::Char))
+    {
+        arrows.clear();
+    }
     let arrows = style_key_with_modifier(&arrows);
     let letters = style_key_with_modifier(&letters);
     let move_focus = if arrows.is_empty() && letters.is_empty() {

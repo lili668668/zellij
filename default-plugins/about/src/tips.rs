@@ -23,7 +23,7 @@ impl Page {
         } else if tip_index == 3 {
             Page::tip_4(link_executable, base_mode)
         } else if tip_index == 4 {
-            Page::tip_5(link_executable)
+            Page::tip_5(link_executable, base_mode)
         } else if tip_index == 5 {
             Page::tip_6(link_executable, base_mode)
         } else if tip_index == 6 {
@@ -237,7 +237,7 @@ impl Page {
                 tips_help_text(hovering_over_link)
             }))
     }
-    pub fn tip_5(link_executable: Rc<RefCell<String>>) -> Page {
+    pub fn tip_5(link_executable: Rc<RefCell<String>>, base_mode: Rc<RefCell<InputMode>>) -> Page {
         Page::new()
             .main_screen()
             .with_title(Text::from("Zellij Tip #5").color_range(0, ..))
@@ -248,11 +248,14 @@ impl Page {
             ])
             .with_bulletin_list(BulletinList::new(Text::from("To try it out:").color_range(2, ..))
                 .with_items(vec![
-                    ActiveComponent::new(TextOrCustomRender::Text(
-                            Text::from("Hide this pane with Alt f (you can bring it back with Alt f again)")
-                                .color_range(3, 20..=24)
-                                .color_range(3, 54..=58)
-                    )),
+                    ActiveComponent::new(TextOrCustomRender::Text(match *base_mode.borrow() {
+                            InputMode::Locked => Text::from("Hide this pane with Ctrl a + g + p + w (the same keys bring it back)")
+                                .color_range(3, 20..=25)
+                                .color_indices(3, vec![29, 33, 37]),
+                            _ => Text::from("Hide this pane with Ctrl a + p + w (the same keys bring it back)")
+                                .color_range(3, 20..=25)
+                                .color_indices(3, vec![29, 33]),
+                    })),
                     ActiveComponent::new(TextOrCustomRender::Text(
                             Text::from("Open 4-5 panes with Alt n")
                                 .color_range(3, 20..=24)
@@ -439,11 +442,9 @@ impl Page {
             .with_paragraph(vec![
                 ComponentLine::new(vec![
                     ActiveComponent::new(TextOrCustomRender::Text(
-                        Text::from("If you change the pane focus with Alt + <←↓↑→> or Alt + <hjkl> beyond the")
+                        Text::from("If you change the pane focus with Alt + <hl> beyond the")
                             .color_range(0, 34..=36)
-                            .color_range(2, 40..=45)
-                            .color_range(0, 50..=52)
-                            .color_range(2, 56..=61)
+                            .color_range(2, 40..=43)
                     ))
                 ]),
                 ComponentLine::new(vec![
