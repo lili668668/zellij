@@ -9,10 +9,7 @@ fn wanted_screen(scene: Scene) -> String {
         .tabs
         .iter()
         .find(|tab| tab.active)
-        .map(|tab| ViewportSize {
-            rows: tab.viewport_rows,
-            cols: tab.viewport_columns,
-        });
+        .map(ViewportSize::for_hints_in);
     let (cols, rows) = wanted_size(&scene.mode_info(), viewport);
     Bar::mode_hints(scene).screen(rows, cols)
 }

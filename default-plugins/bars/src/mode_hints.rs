@@ -19,6 +19,19 @@ pub struct ViewportSize {
     pub cols: usize,
 }
 
+impl ViewportSize {
+    pub fn for_hints_in(tab: &TabInfo) -> Self {
+        let rows_below_the_top_row = match tab.display_area_rows.saturating_sub(1) {
+            0 => tab.viewport_rows,
+            rows => rows,
+        };
+        ViewportSize {
+            rows: tab.viewport_rows.min(rows_below_the_top_row),
+            cols: tab.viewport_columns,
+        }
+    }
+}
+
 const UNKNOWN_VIEWPORT: ViewportSize = ViewportSize {
     rows: usize::MAX,
     cols: usize::MAX,
@@ -169,20 +182,11 @@ impl ModeHints {
         let Some(tab) = tabs.iter().find(|tab| tab.active) else {
             return false;
         };
-        let viewport = ViewportSize {
-            rows: tab.viewport_rows,
-            cols: tab.viewport_columns,
-        };
+        let viewport = ViewportSize::for_hints_in(tab);
         if viewport.rows == 0 || viewport.cols == 0 {
             self.viewports.remove(&client_id).is_some()
         } else {
             self.viewports.insert(client_id, viewport) != Some(viewport)
-        }
-    }
-
-    fn request_size(&mut self, slot_id: SlotId, wanted: (usize, usize)) {
-        if self.requested_sizes.insert(slot_id, wanted) != Some(wanted) {
-            set_popup_size(wanted.0, wanted.1);
         }
     }
 
@@ -200,6 +204,9 @@ impl ModeHints {
         };
         let lent = keybinds.swap(client_id, &mut mode_info.keybinds);
         let wanted = wanted_size(mode_info, viewport);
+        if self.requested_sizes.insert(slot_id, wanted) != Some(wanted) {
+            crate::output::send_command(|| set_popup_size(wanted.0, wanted.1));
+        }
         if rows > 2 && cols > 4 {
             let (content_rows, content_y) = if is_ribbon_mode(mode_info, mode_info.mode) {
                 (rows - 2, 1)
@@ -215,7 +222,6 @@ impl ModeHints {
         if lent {
             keybinds.swap(client_id, &mut mode_info.keybinds);
         }
-        self.request_size(slot_id, wanted);
     }
 }
 
@@ -304,6 +310,7 @@ mod tests {
         hints.update(&Event::ModeUpdate(pane_mode_info(0)), context);
         let mut requested_after = |event: Event, rows: usize, cols: usize| {
             hints.update(&event, context);
+            crate::output::take_captured();
             hints.render(rows, cols, 7, 1, &mut keybinds);
             hints.requested_sizes[&7]
         };
@@ -351,6 +358,22 @@ mod tests {
                 assert!(wanted_rows <= rows, "{:?}: {}", viewport, wanted_rows);
             }
         }
+    }
+
+    #[test]
+    fn the_hints_leave_the_top_row_of_the_terminal_free() {
+        let hint_rows = |display_area_rows: usize, viewport_rows: usize| {
+            let viewport = ViewportSize::for_hints_in(&TabInfo {
+                display_area_rows,
+                viewport_rows,
+                viewport_columns: 40,
+                ..Default::default()
+            });
+            wanted_size(&pane_mode_info(12), Some(viewport)).1
+        };
+        assert_eq!(hint_rows(6, 6), 5);
+        assert_eq!(hint_rows(6, 5), 5);
+        assert_eq!(hint_rows(6, 4), 4);
     }
 
     #[test]
